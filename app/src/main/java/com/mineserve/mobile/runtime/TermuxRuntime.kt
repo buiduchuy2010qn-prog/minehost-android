@@ -4371,13 +4371,15 @@ class TermuxRuntime(context: Context) {
 
     private fun observeConsoleLineForShutdown(line: String) {
         if (lastUserStopRequestAtMs == 0L) return
-        if (line.contains("All dimensions are saved", ignoreCase = true) ||
-            line.contains("AllChunkStorage: All dimensions are saved", ignoreCase = true) ||
-            line.contains("Closing Server", ignoreCase = true) ||
-            line.contains("Thread RCON Listener stopped", ignoreCase = true) ||
-            line.contains("Allay server stopped", ignoreCase = true) ||
-            line.contains("Stopping server", ignoreCase = true) ||
-            line.contains("Stopped server", ignoreCase = true)
+        val clean = ConsoleLineParser.stripAnsi(line)
+        if (clean.contains("All dimensions are saved", ignoreCase = true) ||
+            clean.contains("AllChunkStorage: All dimensions are saved", ignoreCase = true) ||
+            clean.contains("Closing Server", ignoreCase = true) ||
+            clean.contains("Thread RCON Listener stopped", ignoreCase = true) ||
+            clean.contains("Allay server stopped", ignoreCase = true) ||
+            clean.contains("The server has stopped", ignoreCase = true) ||
+            clean.contains("Stopping server", ignoreCase = true) ||
+            clean.contains("Stopped server", ignoreCase = true)
         ) {
             lastWorldSaveCompletedAtMs = System.currentTimeMillis()
         }

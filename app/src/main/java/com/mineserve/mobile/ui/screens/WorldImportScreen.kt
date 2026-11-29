@@ -42,7 +42,8 @@ private class LocalOnlyOpenDocument : ActivityResultContracts.OpenDocument() {
 fun WorldImportScreen(vm: McViewModel, onBack: () -> Unit, onWorlds: () -> Unit) {
     val context = LocalContext.current
     val config by vm.config.collectAsState()
-    val ready by vm.isBootstrapped.collectAsState()
+    val termuxReady by vm.isBootstrapped.collectAsState()
+    val rustStatus by vm.rustEngineStatus.collectAsState()
     val busy by vm.worldImportBusy.collectAsState()
     val result by vm.worldImportStatus.collectAsState()
     val localArchives by vm.localWorldArchives.collectAsState()
@@ -52,6 +53,10 @@ fun WorldImportScreen(vm: McViewModel, onBack: () -> Unit, onWorlds: () -> Unit)
     val runningFlow = remember(vm) { vm.serverState.map { it.isRunning }.distinctUntilChanged() }
     val running by runningFlow.collectAsState(initial = true)
     val selected = config.installedCores.firstOrNull { it.name == config.activeCoreName }
+    val isRustServer = selected?.core == com.mineserve.mobile.data.ServerCore.Pumpkin ||
+        rustStatus.isNativeRustActive ||
+        selected?.serverFile == "pumpkin"
+    val ready = termuxReady || isRustServer
     var hasStoragePerm by remember { mutableStateOf(ExternalBackupStore.hasPermission(context)) }
     var pendingUri by rememberSaveable { mutableStateOf<String?>(null) }
     var pendingFolderTreeUri by rememberSaveable { mutableStateOf<String?>(null) }
@@ -81,10 +86,10 @@ fun WorldImportScreen(vm: McViewModel, onBack: () -> Unit, onWorlds: () -> Unit)
         }
     }
 
-    LaunchedEffect(config.activeCoreName, ready, hasStoragePerm) {
+    LaunchedEffect(config.activeCoreName, termuxReady, isRustServer, hasStoragePerm) {
         hasStoragePerm = ExternalBackupStore.hasPermission(context)
         vm.refreshLocalWorldArchives()
-        if (ready) vm.refreshWorldModCount()
+        if (termuxReady && !isRustServer) vm.refreshWorldModCount()
     }
 
     val picker = rememberLauncherForActivityResult(LocalOnlyOpenDocument()) { uri ->
@@ -450,10 +455,13 @@ fun WorldImportScreen(vm: McViewModel, onBack: () -> Unit, onWorlds: () -> Unit)
                     onClick = {
                         modPicker.launch(arrayOf("application/java-archive", "application/zip", "application/x-zip-compressed", "application/octet-stream", "*/*"))
                     },
-                    enabled = ready && selected != null && !running && !busy && !modBusy,
+                    enabled = termuxReady && !isRustServer && selected != null && !running && !busy && !modBusy,
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text("🧩 Chọn tệp Mod (.jar) hoặc gói mods.zip")
+                    Text(
+                        if (isRustServer) "Mod .jar chỉ dành cho Server Java (Rust dùng Plugin .wasm)"
+                        else "Chọn tệp Mod (.jar) hoặc gói mods.zip"
+                    )
                 }
             }
         }

@@ -4323,6 +4323,18 @@ object ProHostFeatures {
         lines.add(insertIdx, newLine)
     }
 
+    private fun removeKeyInTomlBlock(lines: MutableList<String>, key: String) {
+        val keyRegex = Regex("""^\s*${Regex.escape(key)}\s*=.*$""")
+        lines.removeAll { keyRegex.matches(it) }
+    }
+
+    private fun tomlEscapeString(raw: String): String =
+        raw.replace("\\", "\\\\")
+            .replace("\"", "\\\"")
+            .replace("\r", " ")
+            .replace("\n", " ")
+            .trim()
+
     private fun ensureTomlSectionBlock(
         blocks: MutableList<PumpkinTomlBlock>,
         sectionName: String
@@ -4352,8 +4364,17 @@ object ProHostFeatures {
         var propViewDistance: Int? = null
         var propSimulationDistance: Int? = null
         var propWhiteList: Boolean? = null
+        var propEnforceWhitelist: Boolean? = null
         var propGamemode: String? = null
         var propHardcore: Boolean? = null
+        var propMotd: String? = null
+        var propOnlineMode: Boolean? = null
+        var propDifficulty: String? = null
+        var propPvp: Boolean? = null
+        var propAllowNether: Boolean? = null
+        var propForceGamemode: Boolean? = null
+        var propSpawnProtection: Int? = null
+        var propOpLevel: Int? = null
         if (propFile.isFile) {
             runCatching {
                 propFile.readLines().forEach { line ->
@@ -4367,8 +4388,17 @@ object ProHostFeatures {
                         "view-distance" -> propViewDistance = v.toIntOrNull()?.coerceIn(2, 32)
                         "simulation-distance" -> propSimulationDistance = v.toIntOrNull()?.coerceIn(2, 32)
                         "white-list" -> propWhiteList = v.equals("true", ignoreCase = true)
+                        "enforce-whitelist" -> propEnforceWhitelist = v.equals("true", ignoreCase = true)
                         "gamemode" -> if (v.isNotBlank()) propGamemode = v
                         "hardcore" -> propHardcore = v.equals("true", ignoreCase = true)
+                        "motd" -> if (v.isNotBlank()) propMotd = v
+                        "online-mode" -> propOnlineMode = v.equals("true", ignoreCase = true)
+                        "difficulty" -> if (v.isNotBlank()) propDifficulty = v
+                        "pvp" -> propPvp = v.equals("true", ignoreCase = true)
+                        "allow-nether" -> propAllowNether = v.equals("true", ignoreCase = true)
+                        "force-gamemode" -> propForceGamemode = v.equals("true", ignoreCase = true)
+                        "spawn-protection" -> propSpawnProtection = v.toIntOrNull()?.coerceAtLeast(0)
+                        "op-permission-level" -> propOpLevel = v.toIntOrNull()?.coerceIn(1, 4)
                     }
                 }
             }
@@ -4382,13 +4412,22 @@ object ProHostFeatures {
             "survival", "hardcore", "0" -> "Survival"
             else -> null
         }
+        val pascalDifficulty = when (propDifficulty?.trim()?.lowercase()) {
+            "peaceful", "0" -> "Peaceful"
+            "easy", "1" -> "Easy"
+            "hard", "3" -> "Hard"
+            "normal", "2" -> "Normal"
+            else -> null
+        }
         val maxPlayers = propMaxPlayers ?: 30
         val viewDistance = propViewDistance ?: 8
         val simulationDistance = propSimulationDistance ?: 6
         val whiteList = propWhiteList ?: false
-        val safeWorldName = worldName.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", " ").trim().ifBlank { "world" }
-        val safeServerName = serverName.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", " ").trim().ifBlank { "MineHost Server" }
-        val cleanMotd = "🦀 $safeServerName • Nhân Rust Thuần 100% (0% Java • 20 TPS)"
+        val hasFavicon = File(serverDir, "server-icon.png").isFile
+        val safeWorldName = tomlEscapeString(worldName).ifBlank { "world" }
+        val safeServerName = tomlEscapeString(serverName).ifBlank { "MineHost Server" }
+        val cleanMotd = propMotd?.let(::tomlEscapeString)?.takeIf { it.isNotEmpty() }
+            ?: "$safeServerName • MineHost Rust"
 
         val tomlFile = File(serverDir, "pumpkin.toml")
         val existingRaw = if (tomlFile.isFile) runCatching { tomlFile.readText(Charsets.UTF_8) }.getOrDefault("") else ""
@@ -4416,11 +4455,44 @@ object ProHostFeatures {
             if (pascalGamemode != null) {
                 upsertKeyInTomlBlock(rootBlock.lines, "default_gamemode", "\"$pascalGamemode\"")
             }
+            if (pascalDifficulty != null) {
+                upsertKeyInTomlBlock(rootBlock.lines, "default_difficulty", "\"$pascalDifficulty\"")
+            }
             if (explicitGamemode != null || propHardcore != null) {
                 upsertKeyInTomlBlock(rootBlock.lines, "hardcore", isHardcore.toString())
             }
+            if (propForceGamemode != null) {
+                upsertKeyInTomlBlock(rootBlock.lines, "force_gamemode", propForceGamemode.toString())
+            }
+            if (propAllowNether != null) {
+                upsertKeyInTomlBlock(rootBlock.lines, "allow_nether", propAllowNether.toString())
+            }
+            if (propSpawnProtection != null) {
+                upsertKeyInTomlBlock(rootBlock.lines, "spawn_protection", propSpawnProtection.toString())
+            }
+            if (propOpLevel != null) {
+                upsertKeyInTomlBlock(rootBlock.lines, "op_permission_level", propOpLevel.toString())
+            }
             if (propWhiteList != null || rootBlock.lines.any { Regex("""^\s*white_list\s*=.*$""").matches(it) }) {
                 upsertKeyInTomlBlock(rootBlock.lines, "white_list", whiteList.toString())
+            }
+            if (propEnforceWhitelist != null) {
+                upsertKeyInTomlBlock(rootBlock.lines, "enforce_whitelist", propEnforceWhitelist.toString())
+            }
+            if (propOnlineMode == false) {
+                upsertKeyInTomlBlock(rootBlock.lines, "allow_chat_reports", "false")
+            }
+            if (hasFavicon) {
+                upsertKeyInTomlBlock(rootBlock.lines, "use_favicon", "true")
+                upsertKeyInTomlBlock(rootBlock.lines, "favicon_path", "\"server-icon.png\"")
+            } else {
+                upsertKeyInTomlBlock(rootBlock.lines, "use_favicon", "false")
+                removeKeyInTomlBlock(rootBlock.lines, "favicon_path")
+            }
+
+            if (propPvp != null) {
+                val pvpBlock = ensureTomlSectionBlock(blocks, "pvp")
+                upsertKeyInTomlBlock(pvpBlock.lines, "enabled", propPvp.toString())
             }
 
             val cmdBlock = ensureTomlSectionBlock(blocks, "commands")
@@ -4439,15 +4511,24 @@ object ProHostFeatures {
             val javaBlock = ensureTomlSectionBlock(blocks, "networking.java")
             upsertKeyInTomlBlock(javaBlock.lines, "address", "\"0.0.0.0:$javaPort\"")
             upsertKeyInTomlBlock(javaBlock.lines, "motd", "\"$cleanMotd\"")
+            if (propOnlineMode != null) {
+                upsertKeyInTomlBlock(javaBlock.lines, "online_mode", propOnlineMode.toString())
+                upsertKeyInTomlBlock(javaBlock.lines, "encryption", propOnlineMode.toString())
+            }
             if (propMaxPlayers != null) upsertKeyInTomlBlock(javaBlock.lines, "max_players", maxPlayers.toString())
             if (propViewDistance != null) upsertKeyInTomlBlock(javaBlock.lines, "view_distance", viewDistance.toString())
             if (propSimulationDistance != null) upsertKeyInTomlBlock(javaBlock.lines, "simulation_distance", simulationDistance.toString())
 
             blocks.firstOrNull { it.sectionName == "networking.bedrock" }?.let { peBlock ->
                 upsertKeyInTomlBlock(peBlock.lines, "motd", "\"$cleanMotd\"")
+                if (propOnlineMode != null) upsertKeyInTomlBlock(peBlock.lines, "online_mode", propOnlineMode.toString())
                 if (propMaxPlayers != null) upsertKeyInTomlBlock(peBlock.lines, "max_players", maxPlayers.toString())
                 if (propViewDistance != null) upsertKeyInTomlBlock(peBlock.lines, "view_distance", viewDistance.toString())
                 if (propSimulationDistance != null) upsertKeyInTomlBlock(peBlock.lines, "simulation_distance", simulationDistance.toString())
+            }
+            if (propOnlineMode != null) {
+                val bedrockAuthBlock = ensureTomlSectionBlock(blocks, "networking.bedrock.authentication")
+                upsertKeyInTomlBlock(bedrockAuthBlock.lines, "enabled", propOnlineMode.toString())
             }
 
             val patched = buildString {
@@ -4465,14 +4546,31 @@ object ProHostFeatures {
         }
 
         val finalGm = pascalGamemode ?: "Survival"
+        val finalDiff = pascalDifficulty ?: "Normal"
+        val onlineModeVal = propOnlineMode ?: false
+        val enforceWlVal = propEnforceWhitelist ?: false
+        val allowNetherVal = propAllowNether ?: true
+        val forceGmVal = propForceGamemode ?: false
+        val spawnProtVal = propSpawnProtection ?: 0
+        val opLevelVal = propOpLevel ?: 4
+        val pvpVal = propPvp ?: true
+        val faviconPathLine = if (hasFavicon) "\n            favicon_path = \"server-icon.png\"" else ""
         val tomlContent = """
             default_level_name = "$safeWorldName"
             default_gamemode = "$finalGm"
+            default_difficulty = "$finalDiff"
             hardcore = $isHardcore
+            force_gamemode = $forceGmVal
+            allow_nether = $allowNetherVal
             allow_chat_reports = false
-            spawn_protection = 0
+            spawn_protection = $spawnProtVal
+            op_permission_level = $opLevelVal
             white_list = $whiteList
-            enforce_whitelist = false
+            enforce_whitelist = $enforceWlVal
+            use_favicon = $hasFavicon$faviconPathLine
+
+            [pvp]
+            enabled = $pvpVal
 
             [commands]
             use_console = true
@@ -4490,8 +4588,8 @@ object ProHostFeatures {
             [networking.java]
             enabled = true
             address = "0.0.0.0:$javaPort"
-            online_mode = false
-            encryption = false
+            online_mode = $onlineModeVal
+            encryption = $onlineModeVal
             max_players = $maxPlayers
             view_distance = $viewDistance
             simulation_distance = $simulationDistance
@@ -4499,14 +4597,14 @@ object ProHostFeatures {
 
             [networking.bedrock]
             enabled = true
-            online_mode = false
+            online_mode = $onlineModeVal
             max_players = $maxPlayers
             view_distance = $viewDistance
             simulation_distance = $simulationDistance
             motd = "$cleanMotd"
 
             [networking.bedrock.authentication]
-            enabled = false
+            enabled = $onlineModeVal
 
             [networking.bedrock.nethernet]
             enabled = true

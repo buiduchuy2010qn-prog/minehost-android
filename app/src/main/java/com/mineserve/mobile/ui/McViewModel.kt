@@ -53,6 +53,7 @@ import com.mineserve.mobile.server.SafeTextFile
 import com.mineserve.mobile.server.McServerController
 import com.mineserve.mobile.server.PlayerManager
 import com.mineserve.mobile.server.PluginManager
+import com.mineserve.mobile.server.ProHostFeatures
 import com.mineserve.mobile.server.ServerPropertiesManager
 import com.mineserve.mobile.server.tunnel.StunDiagnostics
 import com.mineserve.mobile.server.tunnel.frpc.FrpcEngineConfig
@@ -430,7 +431,7 @@ class McViewModel(
 
     /** 更换服务器图标：读取 Uri → 居中裁剪缩放 64×64 → PNG 写入 server-icon.png */
     fun setServerIcon(uri: Uri) {
-        if (!isBootstrapped.value) {
+        if (!canManageServerFiles()) {
             _errorFlow.tryEmit(str(R.string.s192))
             return
         }
@@ -472,6 +473,7 @@ class McViewModel(
                     } finally {
                         if (!src.isRecycled) src.recycle()
                     }
+                    syncActiveRustConfigIfNeeded(dirName)
                 }
                 _messageFlow.tryEmit(str(R.string.ui_server_icon_updated))
                 _serverIconVersion.value++
@@ -483,7 +485,7 @@ class McViewModel(
 
     /** Đặt ảnh đại diện Server (server-icon.png 64x64) từ bộ 8 biểu tượng Pixel Art Minecraft có sẵn */
     fun setServerIconFromMinecraftArt(kind: MinecraftArtKind) {
-        if (!isBootstrapped.value) {
+        if (!canManageServerFiles()) {
             _errorFlow.tryEmit(str(R.string.s192))
             return
         }
@@ -504,6 +506,7 @@ class McViewModel(
                     } finally {
                         if (!bmp.isRecycled) bmp.recycle()
                     }
+                    syncActiveRustConfigIfNeeded(dirName)
                 }
                 _messageFlow.tryEmit("✅ Đã áp dụng ảnh đại diện Minecraft「${kind.titleVi}」(server-icon.png 64×64)!")
                 _serverIconVersion.value++
@@ -547,7 +550,12 @@ class McViewModel(
                         val currentProps = propertiesManager.readProperties(dirName).toMutableMap()
                         currentProps["motd"] = motd.trim()
                         propertiesManager.writeProperties(currentProps, dirName)
+                        syncActiveRustConfigIfNeeded(dirName)
                         _serverProperties.value = currentProps
+                    }
+                } else {
+                    withContext(Dispatchers.IO) {
+                        syncActiveRustConfigIfNeeded(dirName)
                     }
                 }
                 _messageFlow.tryEmit("✅ Đã cập nhật tên hiển thị server thành「$cleanName」& lưu mô tả MOTD (dữ liệu thế giới giữ nguyên 100%)!")
@@ -559,7 +567,7 @@ class McViewModel(
 
     /** 恢复默认：删除 server-icon.png */
     fun removeServerIcon() {
-        if (!isBootstrapped.value) {
+        if (!canManageServerFiles()) {
             _errorFlow.tryEmit(str(R.string.s192))
             return
         }
@@ -575,6 +583,7 @@ class McViewModel(
             try {
                 withContext(Dispatchers.IO) {
                     File(repo.termuxRuntime.serverDirFor(dirName), "server-icon.png").delete()
+                    syncActiveRustConfigIfNeeded(dirName)
                 }
                 _messageFlow.tryEmit(str(R.string.ui_server_icon_reset_done))
                 _serverIconVersion.value++
@@ -3552,6 +3561,30 @@ class McViewModel(
             _rustEngineStatus.value.isNativeRustEnabled ||
             activeCoreObj()?.serverFile == "pumpkin"
 
+    private fun canManageServerFiles(): Boolean =
+        isBootstrapped.value ||
+            isNativeRustActive() ||
+            config.value.installedCores.any { it.core == ServerCore.Pumpkin || it.serverFile == "pumpkin" }
+
+    private fun syncActiveRustConfigIfNeeded(dirName: String) {
+        val coreObj = config.value.installedCores.firstOrNull { it.dirName == dirName }
+        val srvDir = repo.termuxRuntime.serverDirFor(dirName)
+        if (coreObj?.core == ServerCore.Pumpkin ||
+            coreObj?.serverFile == "pumpkin" ||
+            ProHostFeatures.isNativeRustServerModeEnabled(srvDir)
+        ) {
+            val props = runCatching { propertiesManager.readProperties(dirName) }.getOrDefault(emptyMap())
+            val port = ServerPort.parse(props["server-port"]) ?: config.value.localPort
+            runCatching {
+                ProHostFeatures.syncPumpkinRustTomlConfig(
+                    serverDir = srvDir,
+                    javaPort = port,
+                    serverName = coreObj?.name ?: dirName
+                )
+            }
+        }
+    }
+
     private fun isBedrockServerActive(): Boolean =
         activeCoreObj()?.core?.isBedrock == true
 
@@ -5326,7 +5359,7 @@ class McViewModel(
 
     /** 创建 world 目录快照（zip 打包），返回快照文件路径或 null */
     suspend fun createSnapshot(): String? {
-        if (!isBootstrapped.value) return null
+        if (!canManageServerFiles()) return null
         val dirName = activeDirName() ?: return null
         return withContext(Dispatchers.IO) {
             backupManager.backupWorldToExternal(dirName, BackupManager.BackupOrigin.Manual)
@@ -5351,7 +5384,7 @@ class McViewModel(
 
     /** 外部备份整个世界（world+nether+end+mods → 外部目录） */
     fun backupWorldToExternal(shareToDrive: Boolean = false) {
-        if (!isBootstrapped.value) { _errorFlow.tryEmit(str(R.string.s192)); return }
+        if (!canManageServerFiles()) { _errorFlow.tryEmit(str(R.string.s192)); return }
         val dirName = activeDirName() ?: run { _errorFlow.tryEmit(str(R.string.s212)); return }
         viewModelScope.launch {
             try {
@@ -5383,7 +5416,7 @@ class McViewModel(
 
     /** Sao lưu riêng bộ Mod + Config cho Map & Server hiện tại */
     fun backupModsForCurrentServer(shareToDrive: Boolean = false) {
-        if (!isBootstrapped.value) { _errorFlow.tryEmit(str(R.string.s192)); return }
+        if (!canManageServerFiles()) { _errorFlow.tryEmit(str(R.string.s192)); return }
         val dirName = activeDirName() ?: run { _errorFlow.tryEmit(str(R.string.s212)); return }
         val mapName = _activeWorldName.value.ifBlank {
             _serverProperties.value["level-name"]?.trim()?.takeIf { it.isNotBlank() } ?: "world"
@@ -5418,7 +5451,7 @@ class McViewModel(
 
     /** Khôi phục bộ Mod + Config từ bản sao lưu ZIP bên ngoài vào Server hiện tại */
     fun restoreModsFromExternal(zipName: String) {
-        if (!isBootstrapped.value) { _errorFlow.tryEmit(str(R.string.s192)); return }
+        if (!canManageServerFiles()) { _errorFlow.tryEmit(str(R.string.s192)); return }
         val dirName = activeDirName() ?: run { _errorFlow.tryEmit(str(R.string.s212)); return }
         if (!requireServerStopped("khôi phục bản sao lưu Mod")) return
         if (isServerMutationInFlight()) {
@@ -5452,7 +5485,7 @@ class McViewModel(
 
     /** 外部备份整个服务器（world+核心+配置+插件 → 外部目录，文件名带核心类型） */
     fun backupServerToExternal() {
-        if (!isBootstrapped.value) { _errorFlow.tryEmit(str(R.string.s192)); return }
+        if (!canManageServerFiles()) { _errorFlow.tryEmit(str(R.string.s192)); return }
         val dirName = activeDirName() ?: run { _errorFlow.tryEmit(str(R.string.s212)); return }
         // 当前服务器核心类型写入文件名（还原时据此识别核心）
         val coreTag = config.value.installedCores
@@ -5578,7 +5611,7 @@ class McViewModel(
 
     /** 从外部 zip 还原世界（zip 内 world/ 或自定义 level-name 前缀） */
     fun restoreWorldFromExternal(zipName: String) {
-        if (!isBootstrapped.value) { _errorFlow.tryEmit(str(R.string.s192)); return }
+        if (!canManageServerFiles()) { _errorFlow.tryEmit(str(R.string.s192)); return }
         val dirName = activeDirName() ?: run { _errorFlow.tryEmit(str(R.string.s212)); return }
         if (!requireServerStopped("khôi phục thế giới")) return
         if (isServerMutationInFlight()) {
@@ -5590,7 +5623,11 @@ class McViewModel(
         viewModelScope.launch {
             _isRestoringBackup.value = true
             try {
-                val ok = withContext(Dispatchers.IO) { backupManager.restoreWorldFromExternal(file, dirName) }
+                val ok = withContext(Dispatchers.IO) {
+                    backupManager.restoreWorldFromExternal(file, dirName).also { restored ->
+                        if (restored) syncActiveRustConfigIfNeeded(dirName)
+                    }
+                }
                 if (ok) {
                     loadWorlds()
                     refreshMods()
@@ -5609,7 +5646,7 @@ class McViewModel(
 
     /** 请求还原服务器：解析目标目录名与核心类型，存在同名则发冲突事件（UI 弹框） */
     fun requestRestoreServer(zipName: String) {
-        if (!isBootstrapped.value) { _errorFlow.tryEmit(str(R.string.s192)); return }
+        if (!canManageServerFiles()) { _errorFlow.tryEmit(str(R.string.s192)); return }
         if (!requireServerStopped("khôi phục toàn bộ máy chủ")) return
         if (isServerMutationInFlight()) {
             _errorFlow.tryEmit("Đang có tác vụ cài đặt/khôi phục khác đang chạy. Vui lòng đợi hoàn tất.")
@@ -5710,7 +5747,7 @@ class McViewModel(
 
     /** 从外部存储文件夹（SAF tree）导入为新的服务器；displayName 为空时自动解析文件夹名 */
     fun importServerFromFolder(uri: android.net.Uri, displayName: String? = null) {
-        if (!isBootstrapped.value) { _errorFlow.tryEmit(str(R.string.s192)); return }
+        if (!canManageServerFiles()) { _errorFlow.tryEmit(str(R.string.s192)); return }
         viewModelScope.launch {
             _isImportingServer.value = true
             _importProgress.value = null
@@ -5733,7 +5770,7 @@ class McViewModel(
 
     /** 从外部存储压缩包（zip/tar/tar.gz/tar.xz/tar.bz2/7z）导入为新的服务器；displayName 为空时自动解析 */
     fun importServerFromArchive(uri: android.net.Uri, displayName: String? = null) {
-        if (!isBootstrapped.value) { _errorFlow.tryEmit(str(R.string.s192)); return }
+        if (!canManageServerFiles()) { _errorFlow.tryEmit(str(R.string.s192)); return }
         viewModelScope.launch {
             _isImportingServer.value = true
             _importProgress.value = null
@@ -5830,7 +5867,7 @@ class McViewModel(
 
     /** 加载快照列表 */
     fun loadSnapshots() {
-        if (!isBootstrapped.value) return
+        if (!canManageServerFiles()) return
         viewModelScope.launch {
             try {
                 _snapshots.value = withContext(Dispatchers.IO) { backupManager.listSnapshots() }
@@ -5842,7 +5879,7 @@ class McViewModel(
 
     /** 删除当前激活核心的世界文件夹（含自定义 level-name 及 world / world_nether / world_the_end），不可恢复 */
     fun deleteWorldDirs() {
-        if (!isBootstrapped.value) {
+        if (!canManageServerFiles()) {
             _errorFlow.tryEmit(str(R.string.s192))
             return
         }
@@ -5893,7 +5930,7 @@ class McViewModel(
 
     /** 恢复快照（需先停止服务器） */
     fun restoreSnapshot(name: String) {
-        if (!isBootstrapped.value) {
+        if (!canManageServerFiles()) {
             _errorFlow.tryEmit(str(R.string.s192))
             return
         }
@@ -5910,7 +5947,11 @@ class McViewModel(
             _isRestoringBackup.value = true
             try {
                 _messageFlow.tryEmit(str(R.string.s250))
-                val ok = withContext(Dispatchers.IO) { backupManager.restoreSnapshot(name, dirName) }
+                val ok = withContext(Dispatchers.IO) {
+                    backupManager.restoreSnapshot(name, dirName).also { restored ->
+                        if (restored) syncActiveRustConfigIfNeeded(dirName)
+                    }
+                }
                 if (ok) {
                     _messageFlow.tryEmit(str(R.string.s251))
                     loadSnapshots()
@@ -6048,8 +6089,8 @@ class McViewModel(
             _serverPropertiesExist.value = false
             return
         }
-        val pnx = config.value.installedCores
-            .firstOrNull { it.name == requestedCoreName }?.core == ServerCore.PowerNukkitX
+        val coreObj = config.value.installedCores.firstOrNull { it.name == requestedCoreName }
+        val pnx = coreObj?.core == ServerCore.PowerNukkitX
         val token = ++propertiesLoadGeneration
         try {
             val (exists, loaded) = withContext(Dispatchers.IO) {
@@ -6057,7 +6098,37 @@ class McViewModel(
                 else propertiesManager.exists(requestedDir)
                 val map = if (pnx) powerNukkitXConfigManager.read(requestedDir)
                 else propertiesManager.readProperties(requestedDir)
-                ex to map
+                val srvDir = repo.termuxRuntime.serverDirFor(requestedDir)
+                val isRust = !pnx && (coreObj?.core == ServerCore.Pumpkin ||
+                    coreObj?.serverFile == "pumpkin" ||
+                    ProHostFeatures.isNativeRustServerModeEnabled(srvDir))
+                if (!ex && isRust) {
+                    val seeded = linkedMapOf(
+                        "server-port" to config.value.localPort.toString(),
+                        "motd" to (requestedCoreName ?: requestedDir),
+                        "max-players" to "30",
+                        "gamemode" to "survival",
+                        "difficulty" to "normal",
+                        "online-mode" to "false",
+                        "pvp" to "true",
+                        "white-list" to "false",
+                        "enforce-whitelist" to "false",
+                        "view-distance" to "8",
+                        "simulation-distance" to "6",
+                        "level-name" to "world",
+                        "allow-nether" to "true",
+                        "spawn-protection" to "0",
+                        "hardcore" to "false"
+                    )
+                    if (propertiesManager.writeProperties(seeded, requestedDir)) {
+                        syncActiveRustConfigIfNeeded(requestedDir)
+                        true to seeded
+                    } else {
+                        ex to map
+                    }
+                } else {
+                    ex to map
+                }
             }
             if (token != propertiesLoadGeneration ||
                 activeDirName() != requestedDir ||
@@ -6081,7 +6152,7 @@ class McViewModel(
 
     /** 保存 server.properties */
     fun saveServerProperties(props: Map<String, String>) {
-        if (!isBootstrapped.value && !isNativeRustActive()) {
+        if (!canManageServerFiles()) {
             _errorFlow.tryEmit(str(R.string.s192))
             return
         }
@@ -6112,7 +6183,9 @@ class McViewModel(
                         val core = activeCoreType() ?: config.value.selectedCore
                         val effectivePort = props["server-port"] ?: current["server-port"]
                             ?: ServerPort.defaultFor(core).toString()
-                        propertiesManager.writeProperties(props, dirName) to effectivePort
+                        val ok = propertiesManager.writeProperties(props, dirName)
+                        if (ok) syncActiveRustConfigIfNeeded(dirName)
+                        ok to effectivePort
                     }
                 }
                 if (result.first) {
@@ -6285,7 +6358,7 @@ class McViewModel(
         maxPlayers: Int? = null,
         autoRestartIfRunning: Boolean = false
     ) {
-        if (!isBootstrapped.value) {
+        if (!canManageServerFiles()) {
             _errorFlow.tryEmit(str(R.string.s192))
             return
         }
@@ -6361,6 +6434,7 @@ class McViewModel(
                         check(propertiesManager.writeProperties(map, dirName)) { "Không lưu được cấu hình server." }
                     } else {
                         check(propertiesManager.writeProperties(map, dirName)) { "Không lưu được cấu hình server." }
+                        syncActiveRustConfigIfNeeded(dirName)
                     }
                     map
                 }
@@ -7425,16 +7499,37 @@ class McViewModel(
 
     /** 切换白名单开关 */
     fun toggleWhitelist(enabled: Boolean) {
-        val sent = if (enabled) playerManager.whitelistOn() else playerManager.whitelistOff()
-        if (sent) {
-            _whitelistEnabled.value = enabled
-            // 同步镜像：概览页的白名单提示读的是 [serverProperties]，只改 _whitelistEnabled
-            // 的话要等下一次读配置文件才会更新，提示会慢半拍。
-            _serverProperties.value = _serverProperties.value.toMutableMap()
-                .apply { put("white-list", enabled.toString()) }
-            _messageFlow.tryEmit(if (enabled) str(R.string.msg_whitelist_toggled_on) else str(R.string.msg_whitelist_toggled_off))
-        } else {
-            _errorFlow.tryEmit(str(R.string.s274))
+        val dirName = activeDirName() ?: run {
+            _errorFlow.tryEmit(str(R.string.s249))
+            return
+        }
+        viewModelScope.launch {
+            val sentOnline = if (serverState.value.isRunning) {
+                withContext(Dispatchers.IO) {
+                    if (enabled) playerManager.whitelistOn() else playerManager.whitelistOff()
+                }
+            } else {
+                false
+            }
+            val savedOffline = withContext(Dispatchers.IO) {
+                if (isPowerNukkitXActive()) {
+                    powerNukkitXConfigManager.write(dirName, mapOf("white-list" to enabled.toString()))
+                } else {
+                    propertiesManager.setProperty(dirName, "white-list", enabled.toString()).also { ok ->
+                        if (ok) syncActiveRustConfigIfNeeded(dirName)
+                    }
+                }
+            }
+            if (sentOnline || savedOffline) {
+                _whitelistEnabled.value = enabled
+                // 同步镜像：概览页的白名单提示读的是 [serverProperties]，只改 _whitelistEnabled
+                // 的话要等下一次读配置文件才会更新，提示会慢半拍。
+                _serverProperties.value = _serverProperties.value.toMutableMap()
+                    .apply { put("white-list", enabled.toString()) }
+                _messageFlow.tryEmit(if (enabled) str(R.string.msg_whitelist_toggled_on) else str(R.string.msg_whitelist_toggled_off))
+            } else {
+                _errorFlow.tryEmit(str(R.string.s274))
+            }
         }
     }
 
@@ -7446,8 +7541,13 @@ class McViewModel(
 
     fun banPlayer(name: String, reason: String = "Banned by admin") {
         if (name.isBlank()) return
-        val sent = playerManager.banPlayer(name, reason)
-        afterCmd(sent, str(R.string.msg_banned, name))
+        val dirName = activeDirName()
+        viewModelScope.launch {
+            val sent = withContext(Dispatchers.IO) {
+                playerManager.banPlayer(name, reason, dirName)
+            }
+            afterCmd(sent, str(R.string.msg_banned, name))
+        }
     }
 
     /** 限时封禁 */
@@ -7459,8 +7559,13 @@ class McViewModel(
 
     fun pardonPlayer(name: String) {
         if (name.isBlank()) return
-        val sent = playerManager.pardonPlayer(name)
-        afterCmd(sent, str(R.string.msg_pardoned, name))
+        val dirName = activeDirName()
+        viewModelScope.launch {
+            val sent = withContext(Dispatchers.IO) {
+                playerManager.pardonPlayer(name, dirName)
+            }
+            afterCmd(sent, str(R.string.msg_pardoned, name))
+        }
     }
 
     /** 请求在线玩家列表（发送 list 命令） */
@@ -7566,7 +7671,7 @@ class McViewModel(
      * 服务端运行中时改动不会立刻生效，需要重启，这里明确提示而不是静默写入。
      */
     fun setActiveWorld(name: String, backupCurrentFirst: Boolean = false) {
-        if (!isBootstrapped.value || _worldImportBusy.value) return
+        if (!canManageServerFiles() || _worldImportBusy.value) return
         val dirName = activeDirName() ?: return
         viewModelScope.launch {
             try {
@@ -7581,6 +7686,7 @@ class McViewModel(
                         check(java.io.File(worldManager.worldsRoot(dirName), Worlds.sanitize(name)).isDirectory) { "Không tìm thấy world." }
                         check(worldManager.setLevelName(dirName, name)) { "Không lưu được lựa chọn world." }
                     }
+                    syncActiveRustConfigIfNeeded(dirName)
                 }
                 _activeWorldName.value = name
                 val backupNote = if (backupCurrentFirst && prevActive.isNotBlank() && prevActive != name) {
@@ -7597,7 +7703,7 @@ class McViewModel(
 
     /** 清空 level-seed，让服务端下次生成地图时使用随机种子。 */
     fun clearWorldSeed() {
-        if (!isBootstrapped.value) { _errorFlow.tryEmit(str(R.string.s192)); return }
+        if (!canManageServerFiles()) { _errorFlow.tryEmit(str(R.string.s192)); return }
         val dirName = activeDirName() ?: return
         viewModelScope.launch {
             try {
@@ -7612,7 +7718,7 @@ class McViewModel(
 
     /** 导出世界到用户选择的位置（先打包到导出目录，再复制到 SAF 目标）。 */
     fun exportWorldToUri(worldName: String, uri: Uri) {
-        if (!isBootstrapped.value) { _errorFlow.tryEmit(str(R.string.s192)); return }
+        if (!canManageServerFiles()) { _errorFlow.tryEmit(str(R.string.s192)); return }
         val dirName = activeDirName() ?: return
         if (!requireServerStopped("xuất thế giới")) return
         viewModelScope.launch {
@@ -7800,7 +7906,7 @@ class McViewModel(
 
     /** Quét tất cả thế giới (world) bên trong mọi Server đã cài trên máy để quản lý & xóa giảm dung lượng */
     fun refreshAllServerWorlds() {
-        if (!isBootstrapped.value) return
+        if (!canManageServerFiles()) return
         viewModelScope.launch(Dispatchers.IO) {
             val activeCoreName = config.value.activeCoreName
             val cores = config.value.installedCores
@@ -7928,7 +8034,7 @@ class McViewModel(
      * (dùng khi người dùng muốn giải phóng dung lượng máy ngay lập tức).
      */
     fun deleteWorldDirectlyFromServer(serverDirName: String, worldName: String) {
-        if (!isBootstrapped.value) { _errorFlow.tryEmit(str(R.string.s192)); return }
+        if (!canManageServerFiles()) { _errorFlow.tryEmit(str(R.string.s192)); return }
         if (!requireServerStopped("xóa thế giới khỏi máy")) return
         viewModelScope.launch {
             try {
@@ -7991,7 +8097,7 @@ class McViewModel(
 
     fun importWorldFromLocalPath(path: String, preferredName: String = "", expectedServerName: String? = null) {
         if (_worldImportBusy.value || _applyingDeviceTuning.value) return
-        if (!isBootstrapped.value) { _errorFlow.tryEmit("Hãy cài môi trường chạy trước."); return }
+        if (!canManageServerFiles()) { _errorFlow.tryEmit("Hãy cài môi trường chạy trước."); return }
         val selected = config.value.activeCoreName
         if (expectedServerName != null && expectedServerName != selected) {
             _errorFlow.tryEmit("Server đã thay đổi. Hãy chọn lại tệp."); return
@@ -8044,7 +8150,9 @@ class McViewModel(
                         }
                     }
                     com.mineserve.mobile.server.WorldArchive.normalizeWorldZipIfNeeded(archive, app.cacheDir)
-                    worldManager.importWorld(dirName, archive, name) ?: error("Không nhập được world.")
+                    worldManager.importWorld(dirName, archive, name)?.also {
+                        syncActiveRustConfigIfNeeded(dirName)
+                    } ?: error("Không nhập được world.")
                 }
                 val addons = worldManager.lastBundledAddons
                 val addonNote = if (addons.modsInstalled > 0 || addons.configsInstalled > 0) {
@@ -8154,7 +8262,7 @@ class McViewModel(
 
     fun importWorldFromUri(uri: Uri, preferredName: String = "", expectedServerName: String? = null) {
         if (_worldImportBusy.value || _applyingDeviceTuning.value) return
-        if (!isBootstrapped.value) { _errorFlow.tryEmit("Hãy cài môi trường chạy trước."); return }
+        if (!canManageServerFiles()) { _errorFlow.tryEmit("Hãy cài môi trường chạy trước."); return }
         val selected = config.value.activeCoreName
         if (expectedServerName != null && expectedServerName != selected) {
             _errorFlow.tryEmit("Server đã thay đổi. Hãy chọn lại tệp."); return
@@ -8223,7 +8331,9 @@ class McViewModel(
                         }
                     }
                     com.mineserve.mobile.server.WorldArchive.normalizeWorldZipIfNeeded(archive, app.cacheDir)
-                    worldManager.importWorld(dirName, archive, name) ?: error("Không nhập được world.")
+                    worldManager.importWorld(dirName, archive, name)?.also {
+                        syncActiveRustConfigIfNeeded(dirName)
+                    } ?: error("Không nhập được world.")
                 }
                 val addons = worldManager.lastBundledAddons
                 val addonNote = if (addons.modsInstalled > 0 || addons.configsInstalled > 0) {
@@ -8261,7 +8371,7 @@ class McViewModel(
      * 也避免把「已删除但没备份」提示成「已中止」。
      */
     fun resetWorld(worldName: String) {
-        if (!isBootstrapped.value) { _errorFlow.tryEmit(str(R.string.s192)); return }
+        if (!canManageServerFiles()) { _errorFlow.tryEmit(str(R.string.s192)); return }
         val dirName = activeDirName() ?: return
         if (!requireServerStopped("đặt lại thế giới")) return
         viewModelScope.launch {
@@ -8291,7 +8401,7 @@ class McViewModel(
 
     /** Kiểm tra tình trạng thế giới (không sửa đổi bất kỳ dữ liệu nào). */
     fun checkWorldHealth(worldName: String) {
-        if (!isBootstrapped.value) { _errorFlow.tryEmit(str(R.string.s192)); return }
+        if (!canManageServerFiles()) { _errorFlow.tryEmit(str(R.string.s192)); return }
         val dirName = activeDirName() ?: return
         viewModelScope.launch {
             try {
@@ -8305,12 +8415,16 @@ class McViewModel(
 
     /** Đổi tên thư mục thế giới (kèm các chiều đi kèm) và đồng bộ level-name khi server dừng. */
     fun renameWorld(oldName: String, newName: String) {
-        if (!isBootstrapped.value) { _errorFlow.tryEmit(str(R.string.s192)); return }
+        if (!canManageServerFiles()) { _errorFlow.tryEmit(str(R.string.s192)); return }
         val dirName = activeDirName() ?: return
         if (!requireServerStopped("đổi tên thế giới")) return
         viewModelScope.launch {
             try {
-                val renamed = worldManager.renameWorld(dirName, oldName, newName)
+                val renamed = withContext(Dispatchers.IO) {
+                    worldManager.renameWorld(dirName, oldName, newName).also {
+                        syncActiveRustConfigIfNeeded(dirName)
+                    }
+                }
                 _messageFlow.tryEmit("✅ Đã đổi tên thế giới '$oldName' thành '$renamed' (đồng bộ cả Nether/The End & level-name)!")
                 loadWorlds()
                 loadServerProperties()
@@ -8323,7 +8437,7 @@ class McViewModel(
     /** Nhập thế giới trực tiếp từ Thư mục (SAF DocumentTree), hỗ trợ cả thư mục cha chứa world con và mods/ đi kèm. */
     fun importWorldFromFolderUri(treeUri: Uri, preferredName: String = "", expectedServerName: String? = null) {
         if (_worldImportBusy.value || _applyingDeviceTuning.value) return
-        if (!isBootstrapped.value) { _errorFlow.tryEmit("Hãy cài môi trường chạy trước."); return }
+        if (!canManageServerFiles()) { _errorFlow.tryEmit("Hãy cài môi trường chạy trước."); return }
         val selected = config.value.activeCoreName
         if (expectedServerName != null && expectedServerName != selected) {
             _errorFlow.tryEmit("Server đã thay đổi. Hãy chọn lại thư mục."); return
@@ -8417,7 +8531,9 @@ class McViewModel(
                         serverName = selected
                     )
                     com.mineserve.mobile.server.WorldArchive.normalizeWorldZipIfNeeded(archive, app.cacheDir)
-                    worldManager.importWorld(dirName, archive, name) ?: error("Thư mục không chứa dữ liệu thế giới hợp lệ (thiếu level.dat / region / db).")
+                    worldManager.importWorld(dirName, archive, name)?.also {
+                        syncActiveRustConfigIfNeeded(dirName)
+                    } ?: error("Thư mục không chứa dữ liệu thế giới hợp lệ (thiếu level.dat / region / db).")
                 }
                 val addons = worldManager.lastBundledAddons
                 val addonNote = if (addons.modsInstalled > 0 || addons.configsInstalled > 0) {
@@ -8456,7 +8572,7 @@ class McViewModel(
 
     /** 加载崩溃报告列表 */
     fun loadCrashReports() {
-        if (!isBootstrapped.value) return
+        if (!canManageServerFiles()) return
         viewModelScope.launch {
             try {
                 _crashReports.value = withContext(Dispatchers.IO) {
@@ -8951,7 +9067,7 @@ class McViewModel(
     }
 
     fun refreshServerStorage() {
-        if (!isBootstrapped.value) return
+        if (!canManageServerFiles()) return
         viewModelScope.launch(Dispatchers.IO) {
             if (!storageScanMutex.tryLock()) return@launch
             try {
@@ -9568,10 +9684,24 @@ class McViewModel(
     fun verifyOrRepairCore(dirName: String) {
         val cfg = config.value
         val core = cfg.installedCores.firstOrNull { it.dirName == dirName } ?: return
-        if (!isBootstrapped.value) { _errorFlow.tryEmit(str(R.string.s192)); return }
+        val isRust = core.core == ServerCore.Pumpkin || core.serverFile == "pumpkin"
+        if (!isRust && !isBootstrapped.value) { _errorFlow.tryEmit(str(R.string.s192)); return }
         viewModelScope.launch {
             try {
                 val serverDir = repo.termuxRuntime.serverDirFor(dirName)
+                if (isRust) {
+                    val status = withContext(Dispatchers.IO) {
+                        ProHostFeatures.inspectRustEngineStatus(repo.termuxRuntime.installer.rootDir, serverDir).also { st ->
+                            if (st.isNativeBinaryInstalled) syncActiveRustConfigIfNeeded(dirName)
+                        }
+                    }
+                    if (status.isNativeBinaryInstalled) {
+                        _messageFlow.tryEmit("Nhân Rust Thuần (${status.mcVersionLabel}, ${status.binarySizeMb}) đang nguyên vẹn và sẵn sàng khởi chạy!")
+                    } else {
+                        _errorFlow.tryEmit("Chưa tìm thấy tệp thực thi Pumpkin Rust ARM64. Hãy mở mục Đổi phiên bản Rust để tải lại.")
+                    }
+                    return@launch
+                }
                 val entryName = core.serverFile?.trim()?.substringAfterLast('/')?.substringAfterLast('\\')?.takeIf { it.isNotBlank() }
                 if (entryName == null) {
                     _errorFlow.tryEmit(str(R.string.err_core_unknown_no_repair, "Chưa chỉ định tệp khởi động"))
@@ -10073,7 +10203,7 @@ class McViewModel(
 
     /** 加载文件管理根目录 */
     fun loadFilesRoot() {
-        if (!isBootstrapped.value) {
+        if (!canManageServerFiles()) {
             _errorFlow.tryEmit(str(R.string.s192))
             return
         }

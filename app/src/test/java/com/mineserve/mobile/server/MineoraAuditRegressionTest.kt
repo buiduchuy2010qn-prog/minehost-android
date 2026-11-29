@@ -1803,6 +1803,96 @@ class MineoraAuditRegressionTest {
         }
     }
 
+    @Test
+    fun v331_pumpkinDataJsonAndTomlSyncAndShutdownAnsi() {
+        val ctx = context()
+        val termux = com.mineserve.mobile.runtime.TermuxRuntime(ctx)
+        val dirName = "test_pumpkin_v331_${System.nanoTime()}"
+        val serverDir = termux.serverDirFor(dirName).apply { mkdirs() }
+        try {
+            File(serverDir, ".minehost_rust_native").writeText("rust-native=pumpkin-arm64\n", Charsets.UTF_8)
+
+            // 1. PlayerManager must read & write Pumpkin JSON files under data/
+            val pm = PlayerManager(termux)
+            assertTrue(pm.opPlayer("RustAdmin", dirName, level = 4))
+            assertTrue(pm.whitelistAdd("RustFriend", dirName))
+            assertTrue(pm.banPlayer("Griefer1", "Khong pha map", dirName))
+
+            val opsFile = File(serverDir, "data/ops.json")
+            val wlFile = File(serverDir, "data/whitelist.json")
+            val banFile = File(serverDir, "data/banned-players.json")
+            assertTrue("Pumpkin ops.json phai nam trong data/", opsFile.isFile)
+            assertTrue("Pumpkin whitelist.json phai nam trong data/", wlFile.isFile)
+            assertTrue("Pumpkin banned-players.json phai nam trong data/", banFile.isFile)
+            assertTrue("ops.json phai ghi ro level:4", opsFile.readText().contains("\"level\":4"))
+            assertTrue("banned-players.json phai co truong created", banFile.readText().contains("\"created\""))
+
+            assertEquals(listOf("RustAdmin"), pm.readOps(dirName).map { it.name })
+            assertEquals(listOf("RustFriend"), pm.readWhitelist(dirName).map { it.name })
+            assertEquals(listOf("Griefer1"), pm.readBanned(dirName).map { it.name })
+
+            assertTrue(pm.pardonPlayer("Griefer1", dirName))
+            assertTrue(pm.readBanned(dirName).isEmpty())
+
+            // 2. syncPumpkinRustTomlConfig must respect custom MOTD, online-mode/encryption pair, pvp, difficulty & favicon
+            File(serverDir, "server-icon.png").writeBytes(byteArrayOf(1, 2, 3, 4))
+            File(serverDir, "server.properties").writeText(
+                """
+                server-port=25577
+                motd=Custom Survival VN
+                online-mode=true
+                difficulty=hard
+                pvp=false
+                allow-nether=false
+                force-gamemode=true
+                enforce-whitelist=true
+                spawn-protection=12
+                op-permission-level=3
+                level-name=world_vip
+                """.trimIndent() + "\n",
+                Charsets.UTF_8
+            )
+            ProHostFeatures.syncPumpkinRustTomlConfig(serverDir, javaPort = 25577, serverName = "MyRust")
+            val toml1 = File(serverDir, "pumpkin.toml").readText(Charsets.UTF_8)
+            assertTrue(toml1.contains("default_level_name = \"world_vip\""))
+            assertTrue(toml1.contains("default_difficulty = \"Hard\""))
+            assertTrue(toml1.contains("force_gamemode = true"))
+            assertTrue(toml1.contains("allow_nether = false"))
+            assertTrue(toml1.contains("spawn_protection = 12"))
+            assertTrue(toml1.contains("op_permission_level = 3"))
+            assertTrue(toml1.contains("enforce_whitelist = true"))
+            assertTrue(toml1.contains("use_favicon = true"))
+            assertTrue(toml1.contains("favicon_path = \"server-icon.png\""))
+            assertTrue(toml1.contains("[pvp]"))
+            assertTrue(toml1.contains("enabled = false"))
+            assertTrue(toml1.contains("motd = \"Custom Survival VN\""))
+            assertTrue(toml1.contains("online_mode = true"))
+            assertTrue("Khi online_mode=true bat buoc encryption=true", toml1.contains("encryption = true"))
+
+            // Flip online-mode back to false and remove icon
+            File(serverDir, "server-icon.png").delete()
+            File(serverDir, "server.properties").writeText(
+                "server-port=25577\nmotd=Custom Survival VN\nonline-mode=false\n",
+                Charsets.UTF_8
+            )
+            ProHostFeatures.syncPumpkinRustTomlConfig(serverDir, javaPort = 25577, serverName = "MyRust")
+            val toml2 = File(serverDir, "pumpkin.toml").readText(Charsets.UTF_8)
+            assertTrue(toml2.contains("online_mode = false"))
+            assertTrue(toml2.contains("encryption = false"))
+            assertTrue(toml2.contains("allow_chat_reports = false"))
+            assertTrue(toml2.contains("use_favicon = false"))
+            assertFalse(toml2.contains("favicon_path"))
+
+            // 3. ANSI-colored Pumpkin shutdown log must strip cleanly
+            val stoppedLine = "\u001B[31mThe server has stopped.\u001B[0m"
+            val stripped = com.mineserve.mobile.runtime.ConsoleLineParser.stripAnsi(stoppedLine)
+            assertEquals("The server has stopped.", stripped)
+            assertTrue(stripped.contains("The server has stopped", ignoreCase = true))
+        } finally {
+            serverDir.deleteRecursively()
+        }
+    }
+
     private fun createValidJar(file: File, entryName: String, content: String) {
         ZipOutputStream(FileOutputStream(file)).use { zos ->
             zos.putNextEntry(ZipEntry(entryName))

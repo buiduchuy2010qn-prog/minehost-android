@@ -91,6 +91,13 @@ fun FileManagerScreen(vm: McViewModel, onOpenMtGuide: () -> Unit = {}) {
     val files by vm.fileList.collectAsState()
     val currentPath by vm.currentPath.collectAsState()
     val isBootstrapped by vm.isBootstrapped.collectAsState()
+    val config by vm.config.collectAsState()
+    val rustStatus by vm.rustEngineStatus.collectAsState()
+    val canBrowseFiles = isBootstrapped ||
+        rustStatus.isNativeRustActive ||
+        config.installedCores.any {
+            it.core == com.mineserve.mobile.data.ServerCore.Pumpkin || it.serverFile == "pumpkin"
+        }
     val editorFile by vm.textEditorFile.collectAsState()
     if (editorFile != null) {
         TextFileEditorScreen(vm, editorFile!!, onBack = vm::closeTextFile)
@@ -139,8 +146,8 @@ fun FileManagerScreen(vm: McViewModel, onOpenMtGuide: () -> Unit = {}) {
     }
 
     // 首次进入时加载根目录
-    LaunchedEffect(isBootstrapped) {
-        if (isBootstrapped && currentPath.isEmpty()) {
+    LaunchedEffect(canBrowseFiles) {
+        if (canBrowseFiles && currentPath.isEmpty()) {
             vm.loadFilesRoot()
         }
     }

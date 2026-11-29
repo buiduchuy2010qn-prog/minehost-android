@@ -265,7 +265,8 @@ class PlayerManager(private val termux: TermuxRuntime) {
         val uuid: String,
         val reason: String = "",
         val expires: String = "forever",
-        val source: String = ""
+        val source: String = "MineHost",
+        val created: String = ""
     )
 
     @Serializable
@@ -276,15 +277,38 @@ class PlayerManager(private val termux: TermuxRuntime) {
     )
 
     /** 宽松解析：MC 的 JSON 可能含额外字段（bypassesPlayerLimit 等），全部忽略 */
-    private val json = Json { ignoreUnknownKeys = true }
+    private val json = Json {
+        ignoreUnknownKeys = true
+        encodeDefaults = true
+    }
 
     /** MC 服务端工作目录（home/servers/{dirName}） */
     fun serverDir(dirName: String): File =
         File(termux.installer.rootDir, "home/servers/$dirName")
 
+    private fun isPumpkinServerDir(dir: File): Boolean =
+        File(dir, ".minehost_rust_native").isFile || File(dir, "pumpkin.toml").isFile
+
+    private fun playerJsonFileForWrite(dir: File, fileName: String): File =
+        if (isPumpkinServerDir(dir)) File(File(dir, "data"), fileName) else File(dir, fileName)
+
+    private fun playerJsonFileForRead(dir: File, fileName: String): File {
+        if (isPumpkinServerDir(dir)) {
+            val dataFile = File(File(dir, "data"), fileName)
+            if (dataFile.isFile) return dataFile
+        }
+        return File(dir, fileName)
+    }
+
+    private fun formatPumpkinBanTimestamp(): String {
+        val sdf = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss'+00:00'", Locale.US)
+        sdf.timeZone = java.util.TimeZone.getTimeZone("UTC")
+        return sdf.format(java.util.Date())
+    }
+
     /** Đọc `usercache.json` của server để lấy UUID chính xác (tuyệt đối không tự bịa UUID) */
     fun readUserCache(dirName: String): List<UserCacheEntry> =
-        readJsonList<UserCacheEntry>(File(serverDir(dirName), "usercache.json"))
+        readJsonList<UserCacheEntry>(playerJsonFileForRead(serverDir(dirName), "usercache.json"))
             .filter { it.name.isNotBlank() && it.uuid.isNotBlank() }
 
     /** 读取 ops.json；文件不存在或解析失败时返回空列表 */
@@ -295,7 +319,7 @@ class PlayerManager(private val termux: TermuxRuntime) {
             return textFile.readLines().mapNotNull { it.trim().takeIf(String::isNotEmpty) }
                 .map { OpEntry(it, "", 4) }
         }
-        return readJsonList(File(dir, "ops.json"))
+        return readJsonList(playerJsonFileForRead(dir, "ops.json"))
     }
 
     /** 读取 whitelist.json；文件不存在或解析失败时返回空列表 */
@@ -306,12 +330,12 @@ class PlayerManager(private val termux: TermuxRuntime) {
             return textFile.readLines().mapNotNull { it.trim().takeIf(String::isNotEmpty) }
                 .map { WhitelistEntry(it, "") }
         }
-        return readJsonList(File(dir, "whitelist.json"))
+        return readJsonList(playerJsonFileForRead(dir, "whitelist.json"))
     }
 
     /** 读取 banned-players.json；文件不存在或解析失败时返回空列表 */
     fun readBanned(dirName: String): List<BannedEntry> =
-        readJsonList(File(serverDir(dirName), "banned-players.json"))
+        readJsonList(playerJsonFileForRead(serverDir(dirName), "banned-players.json"))
 
     /** 通用 JSON 列表读取：文件不存在/为空/解析失败均返回空列表，绝不抛异常 */
     private inline fun <reified T> readJsonList(file: File): List<T> {
@@ -346,8 +370,9 @@ class PlayerManager(private val termux: TermuxRuntime) {
     }
 
     private fun writeFileAtomically(dir: File, targetFile: File, content: String) {
-        dir.mkdirs()
-        val temp = File(dir, ".${targetFile.name}.mineserve.tmp")
+        val parentDir = targetFile.parentFile ?: dir
+        parentDir.mkdirs()
+        val temp = File(parentDir, ".${targetFile.name}.mineserve.tmp")
         try {
             temp.writeText(content, Charsets.UTF_8)
             try {
@@ -384,7 +409,7 @@ class PlayerManager(private val termux: TermuxRuntime) {
                 writeFileAtomically(dir, textFile, lines.joinToString("\n"))
                 return true
             }
-            val opsFile = File(dir, "ops.json")
+            val opsFile = playerJsonFileForWrite(dir, "ops.json")
             val ops = readOps(dirName).toMutableList()
             val uuid = resolvePlayerUuid(dirName, clean)
             val idx = ops.indexOfFirst { it.name.equals(clean, ignoreCase = true) }
@@ -438,7 +463,7 @@ class PlayerManager(private val termux: TermuxRuntime) {
                 }
                 return true
             }
-            val opsFile = File(dir, "ops.json")
+            val opsFile = playerJsonFileForWrite(dir, "ops.json")
             val ops = readOps(dirName).filterNot { it.name.equals(clean, ignoreCase = true) }
             val encoded = json.encodeToString(ListSerializer(OpEntry.serializer()), ops)
             writeFileAtomically(dir, opsFile, encoded)
@@ -466,7 +491,7 @@ class PlayerManager(private val termux: TermuxRuntime) {
                 writeFileAtomically(dir, textFile, lines.joinToString("\n"))
                 return true
             }
-            val wlFile = File(dir, "whitelist.json")
+            val wlFile = playerJsonFileForWrite(dir, "whitelist.json")
             val list = readWhitelist(dirName).toMutableList()
             val uuid = resolvePlayerUuid(dirName, clean)
             if (list.none { it.name.equals(clean, ignoreCase = true) }) {
@@ -497,7 +522,7 @@ class PlayerManager(private val termux: TermuxRuntime) {
                 }
                 return true
             }
-            val wlFile = File(dir, "whitelist.json")
+            val wlFile = playerJsonFileForWrite(dir, "whitelist.json")
             val list = readWhitelist(dirName).filterNot { it.name.equals(clean, ignoreCase = true) }
             val encoded = json.encodeToString(ListSerializer(WhitelistEntry.serializer()), list)
             writeFileAtomically(dir, wlFile, encoded)
@@ -525,11 +550,37 @@ class PlayerManager(private val termux: TermuxRuntime) {
     }
 
     /**
-     * 永久封禁玩家
+     * 永久封禁玩家 — Hỗ trợ cả khi Server đang chạy (lệnh console) lẫn khi đang tắt (ghi trực tiếp banned-players.json)
      * @param reason 封禁原因
      */
-    fun banPlayer(name: String, reason: String = "Banned by admin"): Boolean {
-        return sendCmd(if (reason.isBlank()) "ban $name" else "ban $name $reason")
+    fun banPlayer(name: String, reason: String = "Banned by admin", dirName: String? = null): Boolean {
+        if (termux.isMcRunning()) {
+            return sendCmd(if (reason.isBlank()) "ban $name" else "ban $name $reason")
+        }
+        if (dirName.isNullOrBlank()) return false
+        return try {
+            val clean = name.trim()
+            if (clean.isEmpty()) return false
+            val dir = serverDir(dirName)
+            val banFile = playerJsonFileForWrite(dir, "banned-players.json")
+            val list = readBanned(dirName).filterNot { it.name.equals(clean, ignoreCase = true) }.toMutableList()
+            val uuid = resolvePlayerUuid(dirName, clean)
+            list.add(
+                BannedEntry(
+                    name = clean,
+                    uuid = uuid,
+                    reason = reason.ifBlank { "Banned by admin" },
+                    expires = "forever",
+                    source = "MineHost",
+                    created = formatPumpkinBanTimestamp()
+                )
+            )
+            val encoded = json.encodeToString(ListSerializer(BannedEntry.serializer()), list)
+            writeFileAtomically(dir, banFile, encoded)
+            true
+        } catch (_: Exception) {
+            false
+        }
     }
 
     /**
@@ -543,8 +594,24 @@ class PlayerManager(private val termux: TermuxRuntime) {
         return sendCmd(cmd)
     }
 
-    /** 解除封禁 */
-    fun pardonPlayer(name: String): Boolean = sendCmd("pardon $name")
+    /** 解除封禁 — Hỗ trợ cả khi Server đang chạy lẫn khi đang tắt */
+    fun pardonPlayer(name: String, dirName: String? = null): Boolean {
+        if (termux.isMcRunning()) {
+            return sendCmd("pardon $name")
+        }
+        if (dirName.isNullOrBlank()) return false
+        return try {
+            val clean = name.trim()
+            val dir = serverDir(dirName)
+            val banFile = playerJsonFileForWrite(dir, "banned-players.json")
+            val list = readBanned(dirName).filterNot { it.name.equals(clean, ignoreCase = true) }
+            val encoded = json.encodeToString(ListSerializer(BannedEntry.serializer()), list)
+            writeFileAtomically(dir, banFile, encoded)
+            true
+        } catch (_: Exception) {
+            false
+        }
+    }
 
     // ── 在线玩家列表 ────────────────────────────────────────────
 
