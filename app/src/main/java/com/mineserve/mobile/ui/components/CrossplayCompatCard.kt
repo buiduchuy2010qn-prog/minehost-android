@@ -15,13 +15,18 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -43,8 +48,10 @@ import androidx.compose.ui.unit.sp
 import com.mineserve.mobile.data.ServerCore
 import com.mineserve.mobile.server.CrossplayCompat
 import com.mineserve.mobile.server.McServerController
+import com.mineserve.mobile.ui.components.stripLeadingDecorEmoji
 import com.mineserve.mobile.ui.theme.Coral
 import com.mineserve.mobile.ui.theme.Indigo
+import com.mineserve.mobile.ui.theme.McShape
 import com.mineserve.mobile.ui.theme.Mint
 import com.mineserve.mobile.ui.theme.Muted
 
@@ -122,30 +129,31 @@ fun PeVersionPicker(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
+            .clip(McShape.Control)
             .background(Indigo.copy(alpha = 0.08f))
             .padding(horizontal = 10.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         Text(
-            "📱 Điện thoại bạn đang dùng Minecraft PE bản nào?",
-            fontSize = 11.5.sp,
+            "Điện thoại bạn đang dùng Minecraft PE bản nào?",
+            fontSize = 12.5.sp,
             fontWeight = FontWeight.Bold
         )
         Text(
             "Ấn vào khung bên dưới để lướt chọn trong ${allPeVersions.size} phiên bản PE, hoặc gõ số phiên bản vào ô tìm kiếm để ấn chọn ngay:",
-            fontSize = 10.sp,
+            fontSize = 12.sp,
             color = Muted,
-            lineHeight = 13.5.sp
+            lineHeight = 16.sp
         )
 
         // Hộp bấm mở danh sách lướt chọn
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(10.dp))
+                .heightIn(min = 48.dp)
+                .clip(McShape.Control)
                 .background(Indigo.copy(alpha = 0.16f))
-                .border(1.dp, Indigo.copy(alpha = 0.45f), RoundedCornerShape(10.dp))
+                .border(1.dp, Indigo.copy(alpha = 0.45f), McShape.Control)
                 .clickable { showPickerModal = true }
                 .padding(horizontal = 12.dp, vertical = 9.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -153,37 +161,48 @@ fun PeVersionPicker(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    if (current == null) "🔄 Tự động: Bản PE mới nhất ($latestFirst+)"
-                    else "📱 Đang chọn: Minecraft PE $current",
-                    fontSize = 12.sp,
+                    if (current == null) "Tự động: Bản PE mới nhất ($latestFirst+)"
+                    else "Đang chọn: Minecraft PE $current",
+                    fontSize = 12.5.sp,
                     fontWeight = FontWeight.ExtraBold,
                     color = Indigo
                 )
                 Text(
                     "Ấn vào đây để mở danh sách lướt chọn (${allPeVersions.size} bản PE)",
-                    fontSize = 10.sp,
+                    fontSize = 12.sp,
                     color = Muted
                 )
             }
-            Text(
-                "📋 Lướt chọn ▾",
-                fontSize = 11.sp,
-                fontWeight = FontWeight.ExtraBold,
-                color = Indigo
-            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
+                Text(
+                    "Lướt chọn",
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = Indigo
+                )
+                Icon(
+                    imageVector = Icons.Rounded.ExpandMore,
+                    contentDescription = null,
+                    tint = Indigo,
+                    modifier = Modifier.size(18.dp)
+                )
+            }
         }
 
         // Ô nhập tay tìm nhanh ngay tại chỗ
         OutlinedTextField(
             value = searchQuery,
             onValueChange = { searchQuery = it.take(16) },
-            placeholder = { Text("🔍 Hoặc nhập tay bản PE (VD: 1.21.132, 1.21.51, 1.20.81)...", fontSize = 11.sp) },
+            placeholder = { Text("Hoặc nhập tay bản PE (VD: 1.21.132, 1.21.51, 1.20.81)...", fontSize = 12.sp) },
             singleLine = true,
             textStyle = androidx.compose.ui.text.TextStyle(fontSize = 12.sp),
             trailingIcon = {
                 if (searchQuery.isNotBlank()) {
-                    TextButton(onClick = { searchQuery = "" }) {
-                        Text("Xóa", fontSize = 10.5.sp, color = Coral)
+                    TextButton(onClick = { searchQuery = "" }, modifier = Modifier.heightIn(min = 44.dp)) {
+                        Text("Xóa", fontSize = 12.sp, color = Coral)
                     }
                 }
             },
@@ -194,14 +213,14 @@ fun PeVersionPicker(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(10.dp))
+                    .clip(McShape.Control)
                     .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.85f))
                     .padding(8.dp),
                 verticalArrangement = Arrangement.spacedBy(5.dp)
             ) {
                 Text(
-                    "👇 Ấn vào phiên bản bên dưới để áp dụng ngay:",
-                    fontSize = 10.5.sp,
+                    "Ấn vào phiên bản bên dưới để áp dụng ngay:",
+                    fontSize = 12.sp,
                     color = Mint,
                     fontWeight = FontWeight.Bold
                 )
@@ -209,25 +228,26 @@ fun PeVersionPicker(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(8.dp))
+                            .heightIn(min = 48.dp)
+                            .clip(McShape.Small)
                             .background(Indigo.copy(alpha = 0.16f))
                             .clickable {
                                 onSelect(normalizedCustom)
                                 searchQuery = ""
                             }
-                            .padding(horizontal = 10.dp, vertical = 7.dp),
+                            .padding(horizontal = 10.dp, vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Text(
-                            "✨ Dùng bản nhập tay: PE $normalizedCustom",
-                            fontSize = 11.5.sp,
+                            "Dùng bản nhập tay: PE $normalizedCustom",
+                            fontSize = 12.sp,
                             fontWeight = FontWeight.ExtraBold,
                             color = Indigo
                         )
                         Text(
-                            "✅ Ấn để chọn",
-                            fontSize = 10.5.sp,
+                            "Chọn ngay",
+                            fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
                             color = Mint
                         )
@@ -244,25 +264,26 @@ fun PeVersionPicker(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(8.dp))
+                                .heightIn(min = 48.dp)
+                                .clip(McShape.Small)
                                 .background(if (isSel) Mint.copy(alpha = 0.18f) else Indigo.copy(alpha = 0.08f))
                                 .clickable {
                                     onSelect(ver)
                                     searchQuery = ""
                                 }
-                                .padding(horizontal = 10.dp, vertical = 7.dp),
+                                .padding(horizontal = 10.dp, vertical = 8.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             Text(
-                                "📱 Minecraft PE $ver",
-                                fontSize = 11.5.sp,
+                                "Minecraft PE $ver",
+                                fontSize = 12.5.sp,
                                 fontWeight = FontWeight.ExtraBold,
                                 color = if (isSel) Mint else MaterialTheme.colorScheme.onSurface
                             )
                             Text(
-                                if (isSel) "✅ Đang chọn" else "👉 Ấn để chọn",
-                                fontSize = 10.5.sp,
+                                if (isSel) "Đang chọn" else "Chọn",
+                                fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = if (isSel) Mint else Indigo
                             )
@@ -293,10 +314,11 @@ fun PeVersionPicker(
 
         AlertDialog(
             onDismissRequest = { showPickerModal = false },
+            shape = McShape.Dialog,
             title = {
                 Text(
-                    "📱 Lướt chọn / Nhập tìm phiên bản PE",
-                    fontSize = 14.sp,
+                    "Lướt chọn / Nhập tìm phiên bản PE",
+                    fontSize = 15.sp,
                     fontWeight = FontWeight.ExtraBold
                 )
             },
@@ -305,7 +327,7 @@ fun PeVersionPicker(
                     OutlinedTextField(
                         value = modalQuery,
                         onValueChange = { modalQuery = it.take(16) },
-                        placeholder = { Text("🔍 Nhập số phiên bản PE (VD: 1.21.132, 1.21.51)...", fontSize = 11.5.sp) },
+                        placeholder = { Text("Nhập số phiên bản PE (VD: 1.21.132, 1.21.51)...", fontSize = 12.sp) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -315,10 +337,10 @@ fun PeVersionPicker(
                     ) {
                         listOf(
                             "all" to "Tất cả (${allPeVersions.size})",
-                            "1.21" to "🌟 1.21.x",
-                            "1.20" to "⚡ 1.20.x",
-                            "1.19" to "🛡️ 1.19.x",
-                            "26" to "🚀 1.26 / 26.x"
+                            "1.21" to "1.21.x",
+                            "1.20" to "1.20.x",
+                            "1.19" to "1.19.x",
+                            "26" to "1.26 / 26.x"
                         ).forEach { (key, label) ->
                             SegPill(
                                 text = label,
@@ -341,7 +363,8 @@ fun PeVersionPicker(
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .clip(RoundedCornerShape(9.dp))
+                                        .heightIn(min = 48.dp)
+                                        .clip(McShape.ControlCompact)
                                         .background(if (isAuto) Mint.copy(alpha = 0.18f) else Indigo.copy(alpha = 0.10f))
                                         .clickable {
                                             onSelect("")
@@ -353,20 +376,20 @@ fun PeVersionPicker(
                                 ) {
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
-                                            "🔄 Tự động mới nhất ($latestFirst+)",
-                                            fontSize = 12.sp,
+                                            "Tự động mới nhất ($latestFirst+)",
+                                            fontSize = 12.5.sp,
                                             fontWeight = FontWeight.ExtraBold,
                                             color = if (isAuto) Mint else Indigo
                                         )
                                         Text(
                                             "Tự dùng GeyserMC mới nhất cho Minecraft PE hiện hành",
-                                            fontSize = 10.sp,
+                                            fontSize = 12.sp,
                                             color = Muted
                                         )
                                     }
                                     Text(
-                                        if (isAuto) "✅ Đang chọn" else "Chọn",
-                                        fontSize = 11.sp,
+                                        if (isAuto) "Đang chọn" else "Chọn",
+                                        fontSize = 12.sp,
                                         fontWeight = FontWeight.Bold,
                                         color = if (isAuto) Mint else Indigo
                                     )
@@ -379,7 +402,8 @@ fun PeVersionPicker(
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .clip(RoundedCornerShape(9.dp))
+                                        .heightIn(min = 48.dp)
+                                        .clip(McShape.ControlCompact)
                                         .background(Indigo.copy(alpha = 0.16f))
                                         .clickable {
                                             onSelect(modalCustom)
@@ -390,14 +414,14 @@ fun PeVersionPicker(
                                     horizontalArrangement = Arrangement.SpaceBetween
                                 ) {
                                     Text(
-                                        "✨ Dùng phiên bản nhập tay: PE $modalCustom",
-                                        fontSize = 12.sp,
+                                        "Dùng phiên bản nhập tay: PE $modalCustom",
+                                        fontSize = 12.5.sp,
                                         fontWeight = FontWeight.ExtraBold,
                                         color = Indigo
                                     )
                                     Text(
-                                        "✅ Ấn chọn",
-                                        fontSize = 11.sp,
+                                        "Chọn ngay",
+                                        fontSize = 12.sp,
                                         fontWeight = FontWeight.Bold,
                                         color = Mint
                                     )
@@ -410,7 +434,8 @@ fun PeVersionPicker(
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .clip(RoundedCornerShape(9.dp))
+                                    .heightIn(min = 48.dp)
+                                    .clip(McShape.ControlCompact)
                                     .background(
                                         if (isSel) Mint.copy(alpha = 0.18f)
                                         else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f)
@@ -424,14 +449,14 @@ fun PeVersionPicker(
                                 horizontalArrangement = Arrangement.SpaceBetween
                             ) {
                                 Text(
-                                    "📱 Minecraft PE $ver",
-                                    fontSize = 12.sp,
+                                    "Minecraft PE $ver",
+                                    fontSize = 12.5.sp,
                                     fontWeight = FontWeight.ExtraBold,
                                     color = if (isSel) Mint else MaterialTheme.colorScheme.onSurface
                                 )
                                 Text(
-                                    if (isSel) "✅ Đang chọn" else "👉 Ấn chọn",
-                                    fontSize = 11.sp,
+                                    if (isSel) "Đang chọn" else "Chọn",
+                                    fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = if (isSel) Mint else Indigo
                                 )
@@ -441,8 +466,8 @@ fun PeVersionPicker(
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showPickerModal = false }) {
-                    Text("Đóng", color = Indigo, fontWeight = FontWeight.Bold)
+                TextButton(onClick = { showPickerModal = false }, modifier = Modifier.heightIn(min = 44.dp)) {
+                    Text("Đóng", color = Indigo, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                 }
             }
         )
@@ -472,15 +497,15 @@ fun CrossplayCompatCard(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
+            .clip(McShape.Control)
             .background(bg)
             .padding(horizontal = 11.dp, vertical = 9.dp),
         verticalArrangement = Arrangement.spacedBy(5.dp)
     ) {
         Text(
-            "🔎 Kiểm tra chơi chung: ${core.displayName} Java $mcVersion ↔ Minecraft PE" +
+            "Kiểm tra chơi chung: ${core.displayName} Java $mcVersion ↔ Minecraft PE" +
                 (CrossplayCompat.normalizeTargetPe(result?.targetPe)?.let { " $it" } ?: ""),
-            fontSize = 11.5.sp,
+            fontSize = 12.5.sp,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onSurface
         )
@@ -488,51 +513,51 @@ fun CrossplayCompatCard(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 CircularProgressIndicator(modifier = Modifier.size(14.dp), strokeWidth = 2.dp, color = Indigo)
                 Spacer(Modifier.size(8.dp))
-                Text("Đang hỏi GeyserMC + Modrinth xem PE bản nào vào được...", fontSize = 11.sp, color = Indigo)
+                Text("Đang hỏi GeyserMC + Modrinth xem PE bản nào vào được...", fontSize = 12.sp, color = Indigo)
             }
             return@Column
         }
 
         Text(
-            result.headline,
+            stripLeadingDecorEmoji(result.headline),
             fontSize = 13.sp,
             fontWeight = FontWeight.ExtraBold,
             color = if (ok) Mint else Coral,
-            lineHeight = 17.sp
+            lineHeight = 18.sp
         )
-        Text(result.pcLine, fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold, lineHeight = 15.sp)
+        Text(stripLeadingDecorEmoji(result.pcLine), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, lineHeight = 16.sp)
         Text(
-            result.peLine,
-            fontSize = 11.5.sp,
+            stripLeadingDecorEmoji(result.peLine),
+            fontSize = 12.sp,
             fontWeight = FontWeight.SemiBold,
             color = if (ok) Mint else Coral,
-            lineHeight = 15.sp
+            lineHeight = 16.sp
         )
         if (ok && result.bedrockVersions.isNotEmpty()) {
-            Text("Các bản Minecraft PE vào được:", fontSize = 10.5.sp, color = Muted)
+            Text("Các bản Minecraft PE vào được:", fontSize = 12.sp, color = Muted)
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 result.bedrockVersions.forEach { v ->
                     Text(
-                        "📱 $v",
-                        fontSize = 10.sp,
+                        v,
+                        fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
                         color = Mint,
                         modifier = Modifier
-                            .clip(RoundedCornerShape(6.dp))
+                            .clip(McShape.Small)
                             .background(Mint.copy(alpha = 0.16f))
-                            .padding(horizontal = 6.dp, vertical = 2.dp)
+                            .padding(horizontal = 8.dp, vertical = 4.dp)
                     )
                 }
             }
         }
         result.details.forEach { line ->
-            Text("• $line", fontSize = 10.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, lineHeight = 14.sp)
+            Text("• ${stripLeadingDecorEmoji(line)}", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, lineHeight = 16.sp)
         }
         result.suggestion?.let { s ->
-            Text("👉 $s", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Indigo, lineHeight = 15.sp)
+            Text("Gợi ý: ${stripLeadingDecorEmoji(s)}", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Indigo, lineHeight = 16.sp)
         }
         val sugCore = result.suggestedCore
         val sugMc = result.suggestedMcVersion
@@ -542,14 +567,19 @@ fun CrossplayCompatCard(
             ) {
                 Button(
                     onClick = { onApplySuggestion(sugCore, sugMc) },
-                    colors = ButtonDefaults.buttonColors(containerColor = Indigo),
-                    shape = RoundedCornerShape(10.dp)
+                    colors = ButtonDefaults.buttonColors(containerColor = Indigo, contentColor = MaterialTheme.colorScheme.onPrimary),
+                    shape = McShape.Control,
+                    modifier = Modifier.heightIn(min = 44.dp)
                 ) {
-                    Text("Đổi sang ${sugCore.displayName} $sugMc", fontSize = 11.sp, color = Color.White, fontWeight = FontWeight.Bold)
+                    Text("Đổi sang ${sugCore.displayName} $sugMc", fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 }
             }
             if (onRetry != null) {
-                TextButton(onClick = onRetry) { Text("🔄 Kiểm tra lại", fontSize = 11.sp, color = Indigo) }
+                TextButton(onClick = onRetry, modifier = Modifier.heightIn(min = 44.dp)) {
+                    Icon(Icons.Rounded.Refresh, contentDescription = null, tint = Indigo, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(4.dp))
+                    Text("Kiểm tra lại", fontSize = 12.sp, color = Indigo)
+                }
             }
         }
     }

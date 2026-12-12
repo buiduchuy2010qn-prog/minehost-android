@@ -38,19 +38,22 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.material.icons.automirrored.outlined.OpenInNew
-import androidx.compose.material.icons.outlined.CloudUpload
-import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
+import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.CloudUpload
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
-import androidx.compose.material.icons.outlined.Upload
-import androidx.compose.material.icons.outlined.Extension
-import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.outlined.Link
-import androidx.compose.material.icons.outlined.PowerSettingsNew
-import androidx.compose.material.icons.outlined.Refresh
-import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material.icons.outlined.Update
+import androidx.compose.material.icons.rounded.Upload
+import androidx.compose.material.icons.rounded.Extension
+import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Link
+import androidx.compose.material.icons.rounded.PowerSettingsNew
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Update
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -105,6 +108,7 @@ import com.mineserve.mobile.ui.McCard
 import com.mineserve.mobile.ui.McViewModel
 import com.mineserve.mobile.ui.SegmentedTabs
 import com.mineserve.mobile.ui.SwipeableInstantSnackbarHost
+import com.mineserve.mobile.ui.components.stripLeadingDecorEmoji
 import com.mineserve.mobile.ui.showInstantSnackbar
 import com.mineserve.mobile.ui.theme.Coral
 import com.mineserve.mobile.ui.theme.CoralSoft
@@ -112,6 +116,7 @@ import com.mineserve.mobile.ui.theme.FieldGray
 import com.mineserve.mobile.ui.theme.Indigo
 import com.mineserve.mobile.ui.theme.IndigoSoft
 import com.mineserve.mobile.ui.theme.McIcon
+import com.mineserve.mobile.ui.theme.mineHostColors
 import com.mineserve.mobile.ui.theme.McShape
 import com.mineserve.mobile.ui.theme.McSpacing
 import com.mineserve.mobile.ui.theme.Mint
@@ -124,10 +129,10 @@ private enum class PluginTab(val labelRes: Int) { Installed(R.string.s735), Uplo
 
 /** 4 Phân mục Tài nguyên: Plugin / Mod / Gói Mod & Nhập ZIP / Gói Tài Nguyên */
 private enum class ResourceType(val titleVi: String) {
-    Plugin("🔌 Plugin"),
-    Mod("🧩 Mod"),
-    Modpack("📦 Gói Mod & ZIP"),
-    ResourcePack("🎨 Gói Tài Nguyên")
+    Plugin("Plugin"),
+    Mod("Mod"),
+    Modpack("Gói Mod & ZIP"),
+    ResourcePack("Gói Tài Nguyên")
 }
 
 /** 插件资源站点（点击跳转官网） */
@@ -211,8 +216,9 @@ fun PluginsScreen(vm: McViewModel, onAddonTools: () -> Unit = {}) {
 
     if (modBatchProgress != null) {
         AlertDialog(
+            shape = McShape.Dialog,
             onDismissRequest = {},
-            title = { Text("📦 Đang xử lý & giải mã gói Mod...", fontSize = 15.sp, fontWeight = FontWeight.Bold) },
+            title = { Text("Đang xử lý & giải mã gói Mod...", fontSize = 15.sp, fontWeight = FontWeight.Bold) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     LinearProgressIndicator(modifier = Modifier.fillMaxWidth(), color = Indigo)
@@ -225,8 +231,9 @@ fun PluginsScreen(vm: McViewModel, onAddonTools: () -> Unit = {}) {
 
     if (lastModImportReport != null) {
         AlertDialog(
+            shape = McShape.Dialog,
             onDismissRequest = { vm.clearModImportReport() },
-            title = { Text("🎉 Kết quả Giải mã & Cài đặt Mod", fontSize = 15.sp, fontWeight = FontWeight.Bold) },
+            title = { Text("Kết quả Giải mã & Cài đặt Mod", fontSize = 15.sp, fontWeight = FontWeight.Bold) },
             text = {
                 Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                     Text(lastModImportReport ?: "", fontSize = 12.sp, lineHeight = 18.sp)
@@ -245,6 +252,7 @@ fun PluginsScreen(vm: McViewModel, onAddonTools: () -> Unit = {}) {
     if (installingEntry != null) {
         val p = installingEntry.value
         AlertDialog(
+            shape = McShape.Dialog,
             onDismissRequest = {},
             title = { Text(stringResource(R.string.ui_installing), fontSize = 16.sp) },
             text = {
@@ -381,14 +389,17 @@ fun PluginsScreen(vm: McViewModel, onAddonTools: () -> Unit = {}) {
                 Text(
                     stringResource(R.string.pl_pnx_mods_hint),
                     color = Coral,
-                    fontSize = 11.sp,
+                    fontSize = 12.sp,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
                 )
             }
             HeaderBlock(eyebrow = stringResource(R.string.eyebrow_plugins), title = stringResource(R.string.s750))
 
-            TextButton(onClick = onAddonTools, modifier = Modifier.padding(horizontal = 16.dp)) {
-                Text("Addon PE, Voice Chat & Datapack →")
+            TextButton(
+                onClick = onAddonTools,
+                modifier = Modifier.padding(horizontal = 16.dp).heightIn(min = 48.dp)
+            ) {
+                Text("Addon PE, Voice Chat & Datapack")
             }
 
             // ── 当前核心状态卡片 ──
@@ -398,7 +409,7 @@ fun PluginsScreen(vm: McViewModel, onAddonTools: () -> Unit = {}) {
                     Text(
                         stringResource(R.string.s333),
                         color = Indigo,
-                        fontSize = 11.sp,
+                        fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold,
                         modifier = Modifier.clickable {
                             if (activeCore != null) {
@@ -432,7 +443,7 @@ fun PluginsScreen(vm: McViewModel, onAddonTools: () -> Unit = {}) {
                         Text(
                             "Thư mục mod: ${modsPath ?: "--"}",
                             color = Muted,
-                            fontSize = 10.sp,
+                            fontSize = 12.sp,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -449,11 +460,11 @@ fun PluginsScreen(vm: McViewModel, onAddonTools: () -> Unit = {}) {
                                 if (mods.isEmpty()) {
                                     "Chưa tải mod nào trong thư mục mods/"
                                 } else {
-                                    "✅ Đã tải & cài đặt: ${mods.size} mod (Đang bật: $enabledCount" +
+                                    "Đã tải & cài đặt: ${mods.size} mod (Đang bật: $enabledCount" +
                                         (if (disabledCount > 0) " · Đang tắt: $disabledCount" else "") + ")"
                                 },
                                 color = if (mods.isEmpty()) Muted else Mint,
-                                fontSize = 11.sp,
+                                fontSize = 12.sp,
                                 fontWeight = if (mods.isEmpty()) FontWeight.Normal else FontWeight.SemiBold
                             )
                         }
@@ -461,7 +472,7 @@ fun PluginsScreen(vm: McViewModel, onAddonTools: () -> Unit = {}) {
                         Text(
                             stringResource(R.string.s755, pluginsPath ?: "--"),
                             color = Muted,
-                            fontSize = 10.sp,
+                            fontSize = 12.sp,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -477,18 +488,18 @@ fun PluginsScreen(vm: McViewModel, onAddonTools: () -> Unit = {}) {
                             val pluginSummary = if (installedPlugins.isEmpty()) {
                                 stringResource(R.string.s756, 0)
                             } else {
-                                "✅ Đã tải & cài đặt ${installedPlugins.size} plugin" +
+                                "Đã tải & cài đặt ${installedPlugins.size} plugin" +
                                     if (installedPlugins.count { !it.isEnabled } > 0)
                                         stringResource(R.string.s757, installedPlugins.count { !it.isEnabled })
                                     else ""
                             }
                             val modHybridSummary = if (coreType.supportsMods && mods.isNotEmpty()) {
-                                " · ✅ Đã cài ${mods.size} mod"
+                                " · Đã cài ${mods.size} mod"
                             } else ""
                             Text(
                                 pluginSummary + modHybridSummary,
                                 color = if (installedPlugins.isEmpty() && mods.isEmpty()) Muted else Mint,
-                                fontSize = 11.sp,
+                                fontSize = 12.sp,
                                 fontWeight = if (installedPlugins.isEmpty() && mods.isEmpty()) FontWeight.Normal else FontWeight.SemiBold
                             )
                         }
@@ -496,9 +507,9 @@ fun PluginsScreen(vm: McViewModel, onAddonTools: () -> Unit = {}) {
                     Spacer(Modifier.height(8.dp))
                     if (coreType == ServerCore.Pumpkin || rustStatus.isNativeRustEnabled) {
                         Text(
-                            "🦀 Nhân Rust Thuần hỗ trợ Plugin WebAssembly (.wasm) tốc độ máy — 0% Java (Không dùng file .jar)",
+                            "Nhân Rust Thuần hỗ trợ Plugin WebAssembly (.wasm) tốc độ máy — 0% Java (Không dùng file .jar)",
                             color = Mint,
-                            fontSize = 11.5.sp,
+                            fontSize = 12.sp,
                             fontWeight = FontWeight.ExtraBold
                         )
                     } else {
@@ -506,13 +517,13 @@ fun PluginsScreen(vm: McViewModel, onAddonTools: () -> Unit = {}) {
                             Text(
                                 if (coreType.supportsPlugins) stringResource(R.string.s467) else stringResource(R.string.s468),
                                 color = if (coreType.supportsPlugins) Mint else Coral,
-                                fontSize = 11.sp,
+                                fontSize = 12.sp,
                                 fontWeight = FontWeight.SemiBold
                             )
                             Text(
                                 if (coreType.supportsMods) stringResource(R.string.s469) else stringResource(R.string.s470),
                                 color = if (coreType.supportsMods) Mint else Coral,
-                                fontSize = 11.sp,
+                                fontSize = 12.sp,
                                 fontWeight = FontWeight.SemiBold
                             )
                         }
@@ -532,11 +543,11 @@ fun PluginsScreen(vm: McViewModel, onAddonTools: () -> Unit = {}) {
                     vm.refreshRustWasmPlugins()
                 }
 
-                McCard(title = "🦀 Plugin WebAssembly (.wasm) Cho Server Rust Thuần") {
+                McCard(title = "Plugin WebAssembly (.wasm) Cho Server Rust Thuần") {
                     Text(
-                        "✅ Mọi plugin tại đây đều là tệp nhị phân WebAssembly (.wasm) chạy trực tiếp trong nhân Rust — Tuyệt đối KHÔNG tải hay chạy Java!",
+                        "Mọi plugin tại đây đều là tệp nhị phân WebAssembly (.wasm) chạy trực tiếp trong nhân Rust — Tuyệt đối KHÔNG tải hay chạy Java!",
                         color = Mint,
-                        fontSize = 11.5.sp,
+                        fontSize = 12.sp,
                         fontWeight = FontWeight.Bold
                     )
                     Spacer(Modifier.height(8.dp))
@@ -545,7 +556,7 @@ fun PluginsScreen(vm: McViewModel, onAddonTools: () -> Unit = {}) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(10.dp))
+                            .clip(McShape.Control)
                             .background(if (hasMultiversion) MintSoft else IndigoSoft)
                             .padding(10.dp),
                         verticalAlignment = Alignment.CenterVertically,
@@ -553,15 +564,15 @@ fun PluginsScreen(vm: McViewModel, onAddonTools: () -> Unit = {}) {
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                if (hasMultiversion) "🌐 Đa Phiên Bản WASM (1.7.2 → 26.3): ĐANG BẬT"
-                                else "🌐 Đa Phiên Bản WASM (Cho mọi bản 1.7.2 → 26.3 vào chung)",
+                                if (hasMultiversion) "Đa Phiên Bản WASM (1.7.2 → 26.3): ĐANG BẬT"
+                                else "Đa Phiên Bản WASM (Cho mọi bản 1.7.2 → 26.3 vào chung)",
                                 fontSize = 12.5.sp,
                                 fontWeight = FontWeight.ExtraBold,
                                 color = if (hasMultiversion) Mint else Indigo
                             )
                             Text(
                                 "Tương đương ViaVersion + ViaBackwards viết 100% bằng Rust/WASM (~3.0 MB)",
-                                fontSize = 10.5.sp,
+                                fontSize = 12.sp,
                                 color = Muted
                             )
                         }
@@ -569,17 +580,21 @@ fun PluginsScreen(vm: McViewModel, onAddonTools: () -> Unit = {}) {
                             Button(
                                 onClick = { vm.installMultiversionWasmOneTap() },
                                 enabled = !liveTask.active && !isServerRunning,
-                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFEA580C)),
-                                shape = McShape.ControlCompact
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = MaterialTheme.colorScheme.primary,
+                                    contentColor = MaterialTheme.colorScheme.onPrimary
+                                ),
+                                shape = McShape.Control,
+                                modifier = Modifier.heightIn(min = 44.dp)
                             ) {
-                                Text("⬇️ Cài ngay", color = Color.White, fontSize = 11.5.sp, fontWeight = FontWeight.Bold)
+                                Text("Cài ngay", fontSize = 12.sp, fontWeight = FontWeight.Bold)
                             }
                         }
                     }
 
                     if (installedWasm.isNotEmpty()) {
                         Spacer(Modifier.height(10.dp))
-                        Text("📦 Plugin WASM đã cài (${installedWasm.size}):", fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
+                        Text("Plugin WASM đã cài (${installedWasm.size}):", fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
                         Spacer(Modifier.height(6.dp))
                         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             installedWasm.forEach { wp ->
@@ -587,18 +602,18 @@ fun PluginsScreen(vm: McViewModel, onAddonTools: () -> Unit = {}) {
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .clip(McShape.Row)
-                                        .background(com.mineserve.mobile.ui.theme.FieldGray)
+                                        .background(FieldGray)
                                         .padding(horizontal = 10.dp, vertical = 8.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
-                                            (if (wp.enabled) "🟢 " else "⏸️ ") + wp.displayName + ".wasm",
+                                            (if (wp.enabled) "Đang bật: " else "Đã tắt: ") + wp.displayName + ".wasm",
                                             fontSize = 12.sp,
                                             fontWeight = FontWeight.Bold
                                         )
-                                        Text("${wp.sizeKb} KB • WebAssembly", fontSize = 10.sp, color = Muted)
+                                        Text("${wp.sizeKb} KB • WebAssembly", fontSize = 12.sp, color = Muted)
                                     }
                                     Switch(
                                         checked = wp.enabled,
@@ -608,11 +623,12 @@ fun PluginsScreen(vm: McViewModel, onAddonTools: () -> Unit = {}) {
                                     OutlinedButton(
                                         onClick = { vm.deleteRustWasmPlugin(wp.fileName) },
                                         enabled = !isServerRunning,
-                                        shape = McShape.ControlCompact,
+                                        shape = McShape.Control,
                                         border = BorderStroke(1.dp, Coral),
-                                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
+                                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+                                        modifier = Modifier.heightIn(min = 44.dp)
                                     ) {
-                                        Text("Xóa", color = Coral, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                        Text("Xóa", color = Coral, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                                     }
                                 }
                             }
@@ -627,12 +643,12 @@ fun PluginsScreen(vm: McViewModel, onAddonTools: () -> Unit = {}) {
                                 vm.loadPumpkinMarketplacePlugins()
                             }
                         },
-                        shape = McShape.ControlCompact,
-                        modifier = Modifier.fillMaxWidth()
+                        shape = McShape.Control,
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                     ) {
                         Text(
-                            if (showMarketList) "▲ Ẩn Kho Plugin Pumpkin WASM Chính Thức"
-                            else "🛒 Mở Kho Plugin Pumpkin WASM Chính Thức (Tải 1 chạm)",
+                            if (showMarketList) "Ẩn Kho Plugin Pumpkin WASM Chính Thức"
+                            else "Mở Kho Plugin Pumpkin WASM Chính Thức (Tải 1 chạm)",
                             color = Indigo,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold
@@ -644,7 +660,7 @@ fun PluginsScreen(vm: McViewModel, onAddonTools: () -> Unit = {}) {
                         if (loadingMarket) {
                             LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
                         } else if (marketWasm.isEmpty()) {
-                            Text("Không tải được danh sách từ market.pumpkinmc.org (Kiểm tra mạng rồi thử lại).", fontSize = 11.sp, color = Coral)
+                            Text("Không tải được danh sách từ market.pumpkinmc.org (Kiểm tra mạng rồi thử lại).", fontSize = 12.sp, color = Coral)
                         } else {
                             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                 marketWasm.take(15).forEach { item ->
@@ -652,23 +668,27 @@ fun PluginsScreen(vm: McViewModel, onAddonTools: () -> Unit = {}) {
                                         modifier = Modifier
                                             .fillMaxWidth()
                                             .clip(McShape.Row)
-                                            .background(com.mineserve.mobile.ui.theme.FieldGray)
+                                            .background(FieldGray)
                                             .padding(horizontal = 10.dp, vertical = 8.dp),
                                         verticalAlignment = Alignment.CenterVertically,
                                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                                     ) {
                                         Column(modifier = Modifier.weight(1f)) {
-                                            Text("${item.name} v${item.version}", fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
-                                            Text("👤 ${item.author} • 📂 ${item.category} • ⬇️ ${item.downloads}", fontSize = 10.sp, color = Muted)
+                                            Text("${item.name} v${item.version}", fontSize = 12.5.sp, fontWeight = FontWeight.ExtraBold)
+                                            Text("${item.author} • ${item.category} • ${item.downloads} lượt tải", fontSize = 12.sp, color = Muted)
                                         }
                                         Button(
                                             onClick = { vm.installPumpkinMarketWasmPlugin(item) },
                                             enabled = !liveTask.active && !isServerRunning,
-                                            colors = ButtonDefaults.buttonColors(containerColor = Mint),
-                                            shape = McShape.ControlCompact,
-                                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 5.dp)
+                                            colors = ButtonDefaults.buttonColors(
+                                                containerColor = MaterialTheme.colorScheme.primary,
+                                                contentColor = MaterialTheme.colorScheme.onPrimary
+                                            ),
+                                            shape = McShape.Control,
+                                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                                            modifier = Modifier.heightIn(min = 44.dp)
                                         ) {
-                                            Text("⬇️ Cài", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                            Text("Cài", fontSize = 12.sp, fontWeight = FontWeight.Bold)
                                         }
                                     }
                                 }
@@ -688,7 +708,7 @@ fun PluginsScreen(vm: McViewModel, onAddonTools: () -> Unit = {}) {
                 var showAllOptMods by remember { mutableStateOf(false) }
 
                 McCard(
-                    title = "🚀 Gói Mod Tối Ưu Server Lưu Sẵn (Bật 1 Chạm)",
+                    title = "Gói Mod Tối Ưu Server Lưu Sẵn (Bật 1 Chạm)",
                     trailing = {
                         Switch(
                             checked = optPackStatus.isPackActive,
@@ -702,7 +722,7 @@ fun PluginsScreen(vm: McViewModel, onAddonTools: () -> Unit = {}) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(10.dp))
+                            .clip(McShape.Control)
                             .background(if (optPackStatus.isPackActive) MintSoft else IndigoSoft)
                             .padding(horizontal = 10.dp, vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically
@@ -710,9 +730,9 @@ fun PluginsScreen(vm: McViewModel, onAddonTools: () -> Unit = {}) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 if (optPackStatus.isPackActive) {
-                                    "🟢 ĐANG BẬT: ${optPackStatus.enabledCount}/${optPackStatus.totalModsInPack} Mod Tối Ưu Cực Mạnh (MC $detectedMcVer)"
+                                    "ĐANG BẬT: ${optPackStatus.enabledCount}/${optPackStatus.totalModsInPack} Mod Tối Ưu Cực Mạnh (MC $detectedMcVer)"
                                 } else {
-                                    "⚡ Chưa bật Gói Tối Ưu · Tự động khớp phiên bản: MC $detectedMcVer"
+                                    "Chưa bật Gói Tối Ưu · Tự động khớp phiên bản: MC $detectedMcVer"
                                 },
                                 color = if (optPackStatus.isPackActive) Mint else Indigo,
                                 fontSize = 12.5.sp,
@@ -720,11 +740,11 @@ fun PluginsScreen(vm: McViewModel, onAddonTools: () -> Unit = {}) {
                             )
                             Spacer(Modifier.height(2.dp))
                             Text(
-                                "✅ Chỉ cài cho Server (100% Server-Side) — Người chơi PC / Pojav / FCL vào bình thường KHÔNG CẦN cài mod!" +
+                                "Chỉ cài cho Server (100% Server-Side) — Người chơi PC / Pojav / FCL vào bình thường KHÔNG CẦN cài mod!" +
                                     if (optPackStatus.cachedCount > 0) " · Đã lưu sẵn trong máy: ${optPackStatus.cachedCount} mod" else "",
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                fontSize = 11.sp,
-                                lineHeight = 15.sp
+                                fontSize = 12.sp,
+                                lineHeight = 16.sp
                             )
                         }
                     }
@@ -732,10 +752,10 @@ fun PluginsScreen(vm: McViewModel, onAddonTools: () -> Unit = {}) {
                     if (!coreType.supportsMods) {
                         Spacer(Modifier.height(6.dp))
                         Text(
-                            "💡 Máy chủ hiện tại đang là ${coreType.displayName} $detectedMcVer: Khi bạn gạt bật công tắc hoặc bấm nút bên dưới, ứng dụng sẽ TỰ ĐỘNG nâng cấp lõi lên Fabric $detectedMcVer (giữ nguyên 100% Map, người chơi & cài đặt) và nạp trọn bộ 14 Mod tối ưu!",
+                            "Máy chủ hiện tại đang là ${coreType.displayName} $detectedMcVer: Khi bạn gạt bật công tắc hoặc bấm nút bên dưới, ứng dụng sẽ TỰ ĐỘNG nâng cấp lõi lên Fabric $detectedMcVer (giữ nguyên 100% Map, người chơi & cài đặt) và nạp trọn bộ 14 Mod tối ưu!",
                             color = Indigo,
-                            fontSize = 11.sp,
-                            lineHeight = 15.sp,
+                            fontSize = 12.sp,
+                            lineHeight = 16.sp,
                             fontWeight = FontWeight.SemiBold
                         )
                     }
@@ -745,7 +765,7 @@ fun PluginsScreen(vm: McViewModel, onAddonTools: () -> Unit = {}) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(8.dp))
+                                .clip(McShape.Control)
                                 .background(FieldGray)
                                 .padding(horizontal = 10.dp, vertical = 8.dp),
                             verticalAlignment = Alignment.CenterVertically
@@ -759,7 +779,7 @@ fun PluginsScreen(vm: McViewModel, onAddonTools: () -> Unit = {}) {
                             Text(
                                 optPackProgress ?: "",
                                 color = Indigo,
-                                fontSize = 11.5.sp,
+                                fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold
                             )
                         }
@@ -775,7 +795,7 @@ fun PluginsScreen(vm: McViewModel, onAddonTools: () -> Unit = {}) {
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .clip(RoundedCornerShape(8.dp))
+                                    .clip(McShape.Control)
                                     .background(if (isEnabledNow) MintSoft.copy(alpha = 0.65f) else FieldGray)
                                     .padding(horizontal = 9.dp, vertical = 6.dp),
                                 verticalAlignment = Alignment.CenterVertically
@@ -802,28 +822,28 @@ fun PluginsScreen(vm: McViewModel, onAddonTools: () -> Unit = {}) {
                                         )
                                         Box(
                                             modifier = Modifier
-                                                .clip(RoundedCornerShape(5.dp))
+                                                .clip(McShape.Chip)
                                                 .background(IndigoSoft)
-                                                .padding(horizontal = 5.dp, vertical = 1.dp)
+                                                .padding(horizontal = 6.dp, vertical = 2.dp)
                                         ) {
                                             Text(
                                                 item.impactBadge,
                                                 color = Indigo,
-                                                fontSize = 9.5.sp,
+                                                fontSize = 12.sp,
                                                 fontWeight = FontWeight.ExtraBold,
                                                 maxLines = 1
                                             )
                                         }
                                         Box(
                                             modifier = Modifier
-                                                .clip(RoundedCornerShape(5.dp))
+                                                .clip(McShape.Chip)
                                                 .background(MintSoft)
-                                                .padding(horizontal = 5.dp, vertical = 1.dp)
+                                                .padding(horizontal = 6.dp, vertical = 2.dp)
                                         ) {
                                             Text(
                                                 item.categoryBadge,
                                                 color = Mint,
-                                                fontSize = 9.5.sp,
+                                                fontSize = 12.sp,
                                                 fontWeight = FontWeight.Bold,
                                                 maxLines = 1
                                             )
@@ -833,8 +853,8 @@ fun PluginsScreen(vm: McViewModel, onAddonTools: () -> Unit = {}) {
                                     Text(
                                         item.descriptionVi,
                                         color = Muted,
-                                        fontSize = 10.5.sp,
-                                        lineHeight = 14.sp,
+                                        fontSize = 12.sp,
+                                        lineHeight = 16.sp,
                                         maxLines = 2,
                                         overflow = TextOverflow.Ellipsis
                                     )
@@ -842,12 +862,12 @@ fun PluginsScreen(vm: McViewModel, onAddonTools: () -> Unit = {}) {
                                 Spacer(Modifier.size(6.dp))
                                 Text(
                                     when {
-                                        isEnabledNow -> "🟢 Đang bật"
-                                        isInstalledNow -> "⏸ Lưu sẵn"
-                                        else -> "⚡ Sẵn sàng"
+                                        isEnabledNow -> "Đang bật"
+                                        isInstalledNow -> "Lưu sẵn"
+                                        else -> "Sẵn sàng"
                                     },
                                     color = if (isEnabledNow) Mint else Muted,
-                                    fontSize = 10.5.sp,
+                                    fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold
                                 )
                             }
@@ -856,12 +876,12 @@ fun PluginsScreen(vm: McViewModel, onAddonTools: () -> Unit = {}) {
 
                     TextButton(
                         onClick = { showAllOptMods = !showAllOptMods },
-                        modifier = Modifier.align(Alignment.End)
+                        modifier = Modifier.align(Alignment.End).heightIn(min = 48.dp)
                     ) {
                         Text(
-                            if (showAllOptMods) "Thu gọn danh sách ▲" else "Xem đủ ${optBundle.size} Mod tối ưu cực mạnh ▼",
+                            if (showAllOptMods) "Thu gọn danh sách" else "Xem đủ ${optBundle.size} Mod tối ưu cực mạnh",
                             color = Indigo,
-                            fontSize = 11.5.sp,
+                            fontSize = 12.sp,
                             fontWeight = FontWeight.Bold
                         )
                     }
@@ -879,18 +899,26 @@ fun PluginsScreen(vm: McViewModel, onAddonTools: () -> Unit = {}) {
                             },
                             enabled = !isTogglingOptPack && !isServerRunning,
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = if (optPackStatus.isPackActive) Coral else Mint
+                                containerColor = if (optPackStatus.isPackActive) {
+                                    MaterialTheme.colorScheme.error
+                                } else {
+                                    MaterialTheme.colorScheme.primary
+                                },
+                                contentColor = if (optPackStatus.isPackActive) {
+                                    MaterialTheme.colorScheme.onError
+                                } else {
+                                    MaterialTheme.colorScheme.onPrimary
+                                }
                             ),
-                            shape = McShape.ControlCompact,
-                            modifier = Modifier.weight(1f)
+                            shape = McShape.Control,
+                            modifier = Modifier.weight(1f).heightIn(min = 48.dp)
                         ) {
                             Text(
                                 if (optPackStatus.isPackActive) {
-                                    "⏸ Tạm tắt Gói Mod Tối Ưu Server"
+                                    "Tạm tắt Gói Mod Tối Ưu Server"
                                 } else {
-                                    "🚀 BẬT NGAY 14 MOD TỐI ƯU SERVER (MC $detectedMcVer)"
+                                    "BẬT NGAY 14 MOD TỐI ƯU SERVER (MC $detectedMcVer)"
                                 },
-                                color = Color.White,
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.ExtraBold
                             )
@@ -899,9 +927,9 @@ fun PluginsScreen(vm: McViewModel, onAddonTools: () -> Unit = {}) {
                     if (isServerRunning) {
                         Spacer(Modifier.height(4.dp))
                         Text(
-                            "⚠️ Hãy dừng Server trước khi bật hoặc tắt Gói Mod Tối Ưu để tránh lỗi sập tiến trình!",
+                            "Hãy dừng Server trước khi bật hoặc tắt Gói Mod Tối Ưu để tránh lỗi sập tiến trình!",
                             color = Coral,
-                            fontSize = 10.5.sp,
+                            fontSize = 12.sp,
                             fontWeight = FontWeight.SemiBold
                         )
                     }
@@ -920,7 +948,7 @@ fun PluginsScreen(vm: McViewModel, onAddonTools: () -> Unit = {}) {
 
             if (activeCore != null && !coreType.isBedrock && !rustStatus.isNativeRustEnabled) {
                 McCard(
-                    title = "🎙️ Simple Voice Chat 1 Chạm & 🎨 Xưởng Resource Pack / Việt Hóa"
+                    title = "Simple Voice Chat 1 Chạm & Xưởng Resource Pack / Việt Hóa"
                 ) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (liveTask.active) {
@@ -928,7 +956,7 @@ fun PluginsScreen(vm: McViewModel, onAddonTools: () -> Unit = {}) {
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(10.dp))
+                                .clip(McShape.Control)
                                 .background(IndigoSoft)
                                 .padding(horizontal = 10.dp, vertical = 8.dp),
                             verticalArrangement = Arrangement.spacedBy(4.dp)
@@ -938,8 +966,8 @@ fun PluginsScreen(vm: McViewModel, onAddonTools: () -> Unit = {}) {
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text(liveTask.title, fontSize = 11.5.sp, fontWeight = FontWeight.ExtraBold, color = Indigo)
-                                Text("${pct}%", fontSize = 11.5.sp, fontWeight = FontWeight.ExtraBold, color = Mint)
+                                Text(liveTask.title, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = Indigo)
+                                Text("${pct}%", fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = Mint)
                             }
                             LinearProgressIndicator(
                                 progress = { liveTask.progress.coerceIn(0f, 1f) },
@@ -948,7 +976,7 @@ fun PluginsScreen(vm: McViewModel, onAddonTools: () -> Unit = {}) {
                                 trackColor = Indigo.copy(alpha = 0.2f)
                             )
                             if (liveTask.detail.isNotBlank()) {
-                                Text(liveTask.detail, fontSize = 10.sp, color = Muted)
+                                Text(liveTask.detail, fontSize = 12.sp, color = Muted)
                             }
                         }
                     }
@@ -961,18 +989,18 @@ fun PluginsScreen(vm: McViewModel, onAddonTools: () -> Unit = {}) {
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                "🎙️ Đàm Thoại Trong Game 1 Chạm (Simple Voice Chat Pro)",
+                                "Đàm Thoại Trong Game 1 Chạm (Simple Voice Chat Pro)",
                                 fontWeight = FontWeight.ExtraBold,
                                 fontSize = 13.sp,
                                 color = Indigo
                             )
                             Text(
                                 if (voiceChatStatus.isInstalled) {
-                                    "✅ Đã cài (${voiceChatStatus.fileName}) • Cổng UDP: ${voiceChatStatus.udpPort}"
+                                    "Đã cài (${voiceChatStatus.fileName}) • Cổng UDP: ${voiceChatStatus.udpPort}"
                                 } else {
                                     "Tự tải đúng bản Fabric/Forge/NeoForge/Paper & cấu hình sẵn cổng UDP 24454"
                                 },
-                                fontSize = 11.sp,
+                                fontSize = 12.sp,
                                 color = if (voiceChatStatus.isInstalled) Mint else Muted,
                                 fontWeight = if (voiceChatStatus.isInstalled) FontWeight.Bold else FontWeight.Normal
                             )
@@ -980,14 +1008,15 @@ fun PluginsScreen(vm: McViewModel, onAddonTools: () -> Unit = {}) {
                         Button(
                             onClick = { vm.installSimpleVoiceChatOneTap() },
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = if (voiceChatStatus.isInstalled) Mint else Indigo
+                                containerColor = MaterialTheme.colorScheme.primary,
+                                contentColor = MaterialTheme.colorScheme.onPrimary
                             ),
-                            shape = McShape.ControlCompact
+                            shape = McShape.Control,
+                            modifier = Modifier.heightIn(min = 44.dp)
                         ) {
                             Text(
-                                if (voiceChatStatus.isInstalled) "🔄 Cập nhật Voice" else "🎙️ Cài Ngay 1 Chạm",
-                                color = Color.White,
-                                fontSize = 11.sp,
+                                if (voiceChatStatus.isInstalled) "Cập nhật Voice" else "Cài Ngay 1 Chạm",
+                                fontSize = 12.sp,
                                 fontWeight = FontWeight.ExtraBold
                             )
                         }
@@ -997,28 +1026,28 @@ fun PluginsScreen(vm: McViewModel, onAddonTools: () -> Unit = {}) {
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(10.dp))
+                            .clip(McShape.Control)
                             .background(FieldGray)
                             .padding(10.dp),
                         verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         Text(
-                            "🎨 Xưởng Gắn Resource Pack & Việt Hóa Server (Tự Băm SHA-1 Chuẩn):",
+                            "Xưởng Gắn Resource Pack & Việt Hóa Server (Tự Băm SHA-1 Chuẩn):",
                             fontWeight = FontWeight.ExtraBold,
                             fontSize = 12.sp,
                             color = Indigo
                         )
                         if (resourcePackInfo.url.isNotBlank()) {
                             Text(
-                                "✅ Đang gắn: ${resourcePackInfo.url.take(55)}${if (resourcePackInfo.url.length > 55) "..." else ""}\n🔐 SHA-1: ${resourcePackInfo.sha1.ifBlank { "Tự động" }}",
-                                fontSize = 10.5.sp,
+                                "Đang gắn: ${resourcePackInfo.url.take(55)}${if (resourcePackInfo.url.length > 55) "..." else ""}\nSHA-1: ${resourcePackInfo.sha1.ifBlank { "Tự động" }}",
+                                fontSize = 12.sp,
                                 color = Mint,
                                 fontWeight = FontWeight.Bold
                             )
                         } else {
                             Text(
                                 "Chọn nhanh gói có sẵn hoặc dán link .zip để mọi người vào Server tự động được tải về:",
-                                fontSize = 10.5.sp,
+                                fontSize = 12.sp,
                                 color = Muted
                             )
                         }
@@ -1036,9 +1065,10 @@ fun PluginsScreen(vm: McViewModel, onAddonTools: () -> Unit = {}) {
                                             requirePack = requireRpToggle
                                         )
                                     },
-                                    shape = RoundedCornerShape(8.dp)
+                                    shape = McShape.Control,
+                                    modifier = Modifier.heightIn(min = 44.dp)
                                 ) {
-                                    Text(preset.titleVi, fontSize = 10.5.sp, fontWeight = FontWeight.ExtraBold)
+                                    Text(stripLeadingDecorEmoji(preset.titleVi), fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
                                 }
                             }
                         }
@@ -1050,7 +1080,7 @@ fun PluginsScreen(vm: McViewModel, onAddonTools: () -> Unit = {}) {
                             OutlinedTextField(
                                 value = customRpUrl,
                                 onValueChange = { customRpUrl = it },
-                                label = { Text("Hoặc dán link trực tiếp .zip Resource Pack", fontSize = 10.5.sp) },
+                                label = { Text("Hoặc dán link trực tiếp .zip Resource Pack", fontSize = 12.sp) },
                                 singleLine = true,
                                 modifier = Modifier.weight(1f)
                             )
@@ -1063,9 +1093,10 @@ fun PluginsScreen(vm: McViewModel, onAddonTools: () -> Unit = {}) {
                                     )
                                 },
                                 enabled = customRpUrl.isNotBlank(),
-                                shape = McShape.ControlCompact
+                                shape = McShape.Control,
+                                modifier = Modifier.heightIn(min = 48.dp)
                             ) {
-                                Text("Gắn & Băm SHA-1", color = Color.White, fontSize = 10.5.sp, fontWeight = FontWeight.ExtraBold)
+                                Text("Gắn & Băm SHA-1", fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
                             }
                         }
                         Row(
@@ -1075,7 +1106,7 @@ fun PluginsScreen(vm: McViewModel, onAddonTools: () -> Unit = {}) {
                         ) {
                             Text(
                                 "Bắt buộc người chơi phải tải gói tài nguyên (require-resource-pack)",
-                                fontSize = 10.5.sp,
+                                fontSize = 12.sp,
                                 color = Muted,
                                 modifier = Modifier.weight(1f)
                             )
@@ -1106,12 +1137,11 @@ fun PluginsScreen(vm: McViewModel, onAddonTools: () -> Unit = {}) {
                             Button(
                                 onClick = { vm.createStandaloneRustServerOneTap() },
                                 enabled = !liveTask.active && !isServerRunning,
-                                shape = McShape.ControlCompact,
-                                modifier = Modifier.fillMaxWidth()
+                                shape = McShape.Control,
+                                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                             ) {
                                 Text(
-                                    "🦀 Tạo Nhanh Server Rust Thuần (~50MB RAM)",
-                                    color = Color.White,
+                                    "Tạo Nhanh Server Rust Thuần (~50MB RAM)",
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.ExtraBold
                                 )
@@ -1124,7 +1154,7 @@ fun PluginsScreen(vm: McViewModel, onAddonTools: () -> Unit = {}) {
                             badgeText = "Chế độ Sinh tồn gốc không nạp .jar"
                         ) {
                             Text(
-                                "Nhân Vanilla / Rust Thuần không dùng Mod/Plugin — Hãy chuyển sang chế độ ☕ Java Mod (Fabric/Forge/Paper) nếu muốn cài Mod/Plugin.",
+                                "Nhân Vanilla / Rust Thuần không dùng Mod/Plugin — Hãy chuyển sang chế độ Java Mod (Fabric/Forge/Paper) nếu muốn cài Mod/Plugin.",
                                 fontSize = 12.sp,
                                 color = Muted,
                                 lineHeight = 18.sp
@@ -1133,11 +1163,11 @@ fun PluginsScreen(vm: McViewModel, onAddonTools: () -> Unit = {}) {
                                 OutlinedButton(
                                     onClick = { vm.selectOriginalJavaEngineOneTap() },
                                     enabled = !isServerRunning && !liveTask.active,
-                                    shape = McShape.ControlCompact,
-                                    modifier = Modifier.fillMaxWidth()
+                                    shape = McShape.Control,
+                                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                                 ) {
                                     Text(
-                                        "☕ Chuyển về Chế Độ Java (${coreType.displayName})",
+                                        "Chuyển về Chế Độ Java (${coreType.displayName})",
                                         fontSize = 12.sp,
                                         fontWeight = FontWeight.Bold
                                     )
@@ -1271,7 +1301,7 @@ fun PluginsScreen(vm: McViewModel, onAddonTools: () -> Unit = {}) {
                         else
                             stringResource(R.string.s761),
                         color = if (isServerRunning) Muted else Coral,
-                        fontSize = 11.sp
+                        fontSize = 12.sp
                     )
                     Spacer(Modifier.height(10.dp))
                     Button(
@@ -1281,17 +1311,17 @@ fun PluginsScreen(vm: McViewModel, onAddonTools: () -> Unit = {}) {
                         },
                         enabled = isServerRunning,
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = Indigo,
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            contentColor = MaterialTheme.colorScheme.onPrimary,
                             disabledContainerColor = IndigoSoft
                         ),
                         shape = McShape.Control,
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                     ) {
-                        Icon(Icons.Outlined.PowerSettingsNew, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Icon(Icons.Rounded.PowerSettingsNew, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.size(6.dp))
                         Text(
                             if (isServerRunning) stringResource(R.string.s763) else stringResource(R.string.s280),
-                            color = Color.White,
                             fontWeight = FontWeight.SemiBold
                         )
                     }
@@ -1302,7 +1332,7 @@ fun PluginsScreen(vm: McViewModel, onAddonTools: () -> Unit = {}) {
             Text(
                 stringResource(R.string.s764),
                 color = Muted,
-                fontSize = 10.sp,
+                fontSize = 12.sp,
                 modifier = Modifier.padding(horizontal = 20.dp)
             )
 
@@ -1312,7 +1342,7 @@ fun PluginsScreen(vm: McViewModel, onAddonTools: () -> Unit = {}) {
                 Text(
                     stringResource(R.string.s766),
                     color = Muted,
-                    fontSize = 10.sp
+                    fontSize = 12.sp
                 )
                 Spacer(Modifier.height(8.dp))
                 val context = LocalContext.current
@@ -1325,7 +1355,7 @@ fun PluginsScreen(vm: McViewModel, onAddonTools: () -> Unit = {}) {
                                     context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(site.url)))
                                 } catch (e: Exception) { /* 无浏览器时忽略 */ }
                             }
-                            .padding(vertical = 6.dp),
+                            .padding(vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
@@ -1333,16 +1363,16 @@ fun PluginsScreen(vm: McViewModel, onAddonTools: () -> Unit = {}) {
                             Text(
                                 stringResource(site.descRes),
                                 color = Muted,
-                                fontSize = 10.sp,
+                                fontSize = 12.sp,
                                 maxLines = 2,
                                 overflow = TextOverflow.Ellipsis
                             )
                         }
                         Icon(
-                            Icons.AutoMirrored.Outlined.OpenInNew,
+                            Icons.AutoMirrored.Rounded.OpenInNew,
                             contentDescription = stringResource(R.string.s767),
                             tint = Indigo,
-                            modifier = Modifier.size(14.dp)
+                            modifier = Modifier.size(16.dp)
                         )
                     }
                 }
@@ -1366,6 +1396,7 @@ fun PluginsScreen(vm: McViewModel, onAddonTools: () -> Unit = {}) {
     // 模组删除确认对话框
     pendingModDelete?.let { mod ->
         AlertDialog(
+            shape = McShape.Dialog,
             onDismissRequest = { pendingModDelete = null },
             title = { Text(stringResource(R.string.s768), fontWeight = FontWeight.Bold) },
             text = {
@@ -1417,18 +1448,18 @@ private fun InstalledTab(
 
     McCard(title = stringResource(R.string.s390)) {
         if (!activeCoreExists) {
-            EmptyHint(icon = Icons.Outlined.Extension, text = stringResource(R.string.s770))
+            EmptyHint(icon = Icons.Rounded.Extension, text = stringResource(R.string.s770))
             return@McCard
         }
         if (installed.isEmpty()) {
-            EmptyHint(icon = Icons.Outlined.Extension, text = stringResource(R.string.s771))
+            EmptyHint(icon = Icons.Rounded.Extension, text = stringResource(R.string.s771))
             return@McCard
         }
 
         // 服务端运行中禁止启用/禁用或删除插件（文件正被 JVM 占用，改动不会生效且易损坏）
         if (serverRunning) {
             Spacer(Modifier.height(6.dp))
-            Text(stringResource(R.string.pl_running_block), color = Coral, fontSize = 11.sp, lineHeight = 15.sp)
+            Text(stringResource(R.string.pl_running_block), color = Coral, fontSize = 12.sp, lineHeight = 16.sp)
         }
 
         // 插件冲突警告
@@ -1437,15 +1468,15 @@ private fun InstalledTab(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(10.dp))
+                    .clip(McShape.Control)
                     .background(Coral.copy(alpha = 0.12f))
-                    .border(1.dp, Coral, RoundedCornerShape(10.dp))
+                    .border(1.dp, Coral, McShape.Control)
                     .padding(10.dp)
             ) {
                 Column {
                     Text(stringResource(R.string.pl_conflict_title), color = Coral, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                     conflicts.forEach { c ->
-                        Text("• $c", color = Coral, fontSize = 10.sp, lineHeight = 14.sp)
+                        Text("• $c", color = Coral, fontSize = 12.sp, lineHeight = 16.sp)
                     }
                 }
             }
@@ -1455,11 +1486,11 @@ private fun InstalledTab(
         OutlinedTextField(
             value = searchQuery,
             onValueChange = { searchQuery = it },
-            placeholder = { Text(stringResource(R.string.s772), fontSize = 11.sp) },
-            leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null, modifier = Modifier.size(16.dp)) },
+            placeholder = { Text(stringResource(R.string.s772), fontSize = 12.sp) },
+            leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null, modifier = Modifier.size(18.dp)) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
-            shape = McShape.ControlCompact
+            shape = McShape.Control
         )
 
         Spacer(Modifier.height(8.dp))
@@ -1479,15 +1510,15 @@ private fun InstalledTab(
                 val label = "${stringResource(filter.labelRes)} $count"
                 Box(
                     modifier = Modifier
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(McShape.Chip)
                         .background(if (activeFilter == filter) Indigo else IndigoSoft)
                         .clickable { activeFilter = filter }
-                        .padding(horizontal = 8.dp, vertical = 4.dp)
+                        .padding(horizontal = 10.dp, vertical = 6.dp)
                 ) {
                     Text(
                         label,
-                        color = if (activeFilter == filter) Color.White else Muted,
-                        fontSize = 10.sp,
+                        color = if (activeFilter == filter) MaterialTheme.colorScheme.onPrimary else Muted,
+                        fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold
                     )
                 }
@@ -1508,7 +1539,7 @@ private fun InstalledTab(
         }
 
         if (filtered.isEmpty()) {
-            EmptyHint(icon = Icons.Outlined.Extension, text = stringResource(R.string.s773))
+            EmptyHint(icon = Icons.Rounded.Extension, text = stringResource(R.string.s773))
             return@McCard
         }
 
@@ -1569,7 +1600,7 @@ private fun InstalledPluginRow(
                     Text(
                         "v${plugin.meta.version}",
                         color = Muted,
-                        fontSize = 9.sp
+                        fontSize = 12.sp
                     )
                 }
             }
@@ -1584,7 +1615,7 @@ private fun InstalledPluginRow(
             Text(
                 metaLine,
                 color = Muted,
-                fontSize = 10.sp,
+                fontSize = 12.sp,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -1593,13 +1624,13 @@ private fun InstalledPluginRow(
         // 详情按钮
         Box(
             modifier = Modifier
-                .size(McIcon.TouchCompact)
-                .clip(McShape.ControlCompact)
+                .size(McIcon.Touch)
+                .clip(McShape.Control)
                 .background(Color.Transparent)
                 .clickable { onShowDetail() },
             contentAlignment = Alignment.Center
         ) {
-            Icon(Icons.Outlined.Info, contentDescription = stringResource(R.string.s734), tint = Indigo, modifier = Modifier.size(McIcon.Inline))
+            Icon(Icons.Rounded.Info, contentDescription = stringResource(R.string.s734), tint = Indigo, modifier = Modifier.size(McIcon.Inline))
         }
         // 启用/禁用开关
         Switch(
@@ -1612,13 +1643,13 @@ private fun InstalledPluginRow(
         // 删除按钮
         Box(
             modifier = Modifier
-                .size(McIcon.TouchCompact)
-                .clip(McShape.ControlCompact)
+                .size(McIcon.Touch)
+                .clip(McShape.Control)
                 .background(CoralSoft)
                 .clickable(enabled = enabled) { onDelete() },
             contentAlignment = Alignment.Center
         ) {
-            Icon(Icons.Outlined.Delete, contentDescription = stringResource(R.string.s339), tint = Coral, modifier = Modifier.size(McIcon.Inline))
+            Icon(Icons.Rounded.Delete, contentDescription = stringResource(R.string.s339), tint = Coral, modifier = Modifier.size(McIcon.Inline))
         }
     }
 }
@@ -1645,19 +1676,19 @@ private fun UploadTab(
 
     McCard(title = stringResource(R.string.s792)) {
         if (!activeCoreExists) {
-            EmptyHint(icon = Icons.Outlined.Extension, text = stringResource(R.string.s770))
+            EmptyHint(icon = Icons.Rounded.Extension, text = stringResource(R.string.s770))
             return@McCard
         }
         Text(
             stringResource(R.string.s793),
             color = Muted,
-            fontSize = 11.sp
+            fontSize = 12.sp
         )
         Spacer(Modifier.height(4.dp))
         Text(
             stringResource(R.string.s794),
             color = Muted,
-            fontSize = 10.sp
+            fontSize = 12.sp
         )
         Spacer(Modifier.height(16.dp))
 
@@ -1666,7 +1697,7 @@ private fun UploadTab(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(120.dp)
-                .clip(RoundedCornerShape(12.dp))
+                .clip(McShape.Control)
                 .background(IndigoSoft)
                 .border(width = 1.dp, color = Indigo, shape = McShape.Control)
                 .clickable {
@@ -1675,11 +1706,11 @@ private fun UploadTab(
             contentAlignment = Alignment.Center
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Icon(Icons.Outlined.CloudUpload, contentDescription = stringResource(R.string.s497), tint = Indigo, modifier = Modifier.size(36.dp))
+                Icon(Icons.Rounded.CloudUpload, contentDescription = stringResource(R.string.s497), tint = Indigo, modifier = Modifier.size(36.dp))
                 Spacer(Modifier.size(8.dp))
                 Text(stringResource(R.string.s795), color = Indigo, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                 Spacer(Modifier.size(2.dp))
-                Text(stringResource(R.string.s796), color = Muted, fontSize = 10.sp)
+                Text(stringResource(R.string.s796), color = Muted, fontSize = 12.sp)
             }
         }
 
@@ -1688,7 +1719,7 @@ private fun UploadTab(
         // 分隔线
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(modifier = Modifier.weight(1f).height(1.dp).background(IndigoSoft))
-            Text(stringResource(R.string.s797), color = Muted, fontSize = 10.sp, modifier = Modifier.padding(horizontal = 8.dp))
+            Text(stringResource(R.string.s797), color = Muted, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 8.dp))
             Box(modifier = Modifier.weight(1f).height(1.dp).background(IndigoSoft))
         }
 
@@ -1700,28 +1731,28 @@ private fun UploadTab(
         Text(
             stringResource(R.string.s799),
             color = Muted,
-            fontSize = 10.sp
+            fontSize = 12.sp
         )
         Spacer(Modifier.height(8.dp))
 
         OutlinedTextField(
             value = customUrl,
             onValueChange = { customUrl = it },
-            label = { Text(stringResource(R.string.s800), fontSize = 11.sp) },
-            leadingIcon = { Icon(Icons.Outlined.Link, contentDescription = null, modifier = Modifier.size(14.dp)) },
+            label = { Text(stringResource(R.string.s800), fontSize = 12.sp) },
+            leadingIcon = { Icon(Icons.Rounded.Link, contentDescription = null, modifier = Modifier.size(16.dp)) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
-            shape = McShape.ControlCompact,
+            shape = McShape.Control,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri)
         )
         Spacer(Modifier.height(8.dp))
         OutlinedTextField(
             value = customName,
             onValueChange = { customName = it },
-            label = { Text(stringResource(R.string.s801), fontSize = 11.sp) },
+            label = { Text(stringResource(R.string.s801), fontSize = 12.sp) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
-            shape = McShape.ControlCompact
+            shape = McShape.Control
         )
 
         // 自定义 URL 下载进度
@@ -1738,8 +1769,8 @@ private fun UploadTab(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Text("${customUrlProgress.percent}%", color = Indigo, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
-                Text(customUrlProgress.speedText, color = Muted, fontSize = 10.sp)
+                Text("${customUrlProgress.percent}%", color = Indigo, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                Text(customUrlProgress.speedText, color = Muted, fontSize = 12.sp)
             }
         }
 
@@ -1749,22 +1780,25 @@ private fun UploadTab(
                 onInstallFromUrl(customUrl.trim(), customName.trim())
             },
             enabled = customUrl.isNotBlank() && customName.isNotBlank() && customUrlProgress == null,
-            colors = ButtonDefaults.buttonColors(containerColor = Indigo),
-            shape = McShape.ControlCompact,
-            modifier = Modifier.fillMaxWidth()
+            colors = ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary
+            ),
+            shape = McShape.Control,
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
         ) {
-            Icon(Icons.Outlined.Link, contentDescription = null, modifier = Modifier.size(14.dp))
+            Icon(Icons.Rounded.Link, contentDescription = null, modifier = Modifier.size(16.dp))
             Spacer(Modifier.size(4.dp))
-            Text(stringResource(R.string.s486), color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(R.string.s486), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
         }
 
         Spacer(Modifier.height(12.dp))
         OutlinedButton(
             onClick = onGotoInstalled,
-            shape = McShape.ControlCompact,
-            modifier = Modifier.fillMaxWidth()
+            shape = McShape.Control,
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
         ) {
-            Text(stringResource(R.string.s802), color = Indigo, fontSize = 11.sp)
+            Text(stringResource(R.string.s802), color = Indigo, fontSize = 12.sp)
         }
     }
 }
@@ -1779,6 +1813,7 @@ private fun DeletePluginDialog(
 ) {
     var alsoRemoveData by remember { mutableStateOf(true) }
     AlertDialog(
+        shape = McShape.Dialog,
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.s803), fontWeight = FontWeight.Bold) },
         text = {
@@ -1795,13 +1830,13 @@ private fun DeletePluginDialog(
                 Text(
                     stringResource(R.string.s805, plugin.sizeText, plugin.lastModifiedText),
                     color = Muted,
-                    fontSize = 10.sp
+                    fontSize = 12.sp
                 )
                 Spacer(Modifier.height(8.dp))
                 Text(
                     stringResource(R.string.s806),
                     color = Coral,
-                    fontSize = 10.sp
+                    fontSize = 12.sp
                 )
                 Spacer(Modifier.height(12.dp))
                 Row(
@@ -1821,7 +1856,7 @@ private fun DeletePluginDialog(
                             else
                                 stringResource(R.string.s809),
                             color = Muted,
-                            fontSize = 10.sp
+                            fontSize = 12.sp
                         )
                     }
                 }
@@ -1830,9 +1865,9 @@ private fun DeletePluginDialog(
         confirmButton = {
             Button(
                 onClick = { onConfirm(alsoRemoveData) },
-                colors = ButtonDefaults.buttonColors(containerColor = Coral),
+                colors = ButtonDefaults.buttonColors(containerColor = Coral, contentColor = MaterialTheme.colorScheme.onError),
                 shape = McShape.Control
-            ) { Text(stringResource(R.string.s339), color = Color.White) }
+            ) { Text(stringResource(R.string.s339)) }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) { Text(stringResource(R.string.s402)) }
@@ -1848,10 +1883,11 @@ private fun PluginDetailDialog(
     val meta = plugin.meta
     val context = LocalContext.current
     AlertDialog(
+        shape = McShape.Dialog,
         onDismissRequest = onDismiss,
         title = {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Outlined.Extension, contentDescription = null, tint = Indigo, modifier = Modifier.size(20.dp))
+                Icon(Icons.Rounded.Extension, contentDescription = null, tint = Indigo, modifier = Modifier.size(20.dp))
                 Spacer(Modifier.size(8.dp))
                 Text(stringResource(R.string.s810), fontWeight = FontWeight.Bold)
             }
@@ -1880,7 +1916,7 @@ private fun PluginDetailDialog(
                     Text(
                         stringResource(R.string.s821),
                         color = Muted,
-                        fontSize = 10.sp
+                        fontSize = 12.sp
                     )
                 }
                 DetailRow(stringResource(R.string.s822), plugin.sizeText)
@@ -1898,8 +1934,8 @@ private fun PluginDetailDialog(
 @Composable
 private fun DetailRow(label: String, value: String) {
     Column(modifier = Modifier.padding(vertical = 4.dp)) {
-        Text(label, color = Muted, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
-        Text(value, fontSize = 11.sp, maxLines = 3, overflow = TextOverflow.Ellipsis)
+        Text(label, color = Muted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+        Text(value, fontSize = 13.sp, maxLines = 3, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -1909,11 +1945,11 @@ private fun DetailRow(label: String, value: String) {
 private fun BadgeChip(text: String, color: Color, bg: Color) {
     Box(
         modifier = Modifier
-            .clip(RoundedCornerShape(6.dp))
+            .clip(McShape.Chip)
             .background(bg)
             .padding(horizontal = 7.dp, vertical = 3.dp)
     ) {
-        Text(text, color = color, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+        Text(text, color = color, fontSize = 12.sp, fontWeight = FontWeight.Bold)
     }
 }
 
@@ -1987,12 +2023,12 @@ private fun ModsTab(
         title = if (mods.isEmpty()) {
             stringResource(R.string.s828)
         } else {
-            "🧩 Quản lý Mod trực quan (${mods.size} Mod • 💾 ${vm.formatStorageBytes(totalModsBytes)})"
+            "Quản lý Mod trực quan (${mods.size} Mod • ${vm.formatStorageBytes(totalModsBytes)})"
         }
     ) {
         if (serverRunning) {
             // 服务端运行中禁止启用/禁用或删除模组（文件正被 JVM 占用，改动不会生效且易损坏）
-            Text(stringResource(R.string.pl_running_block), color = Coral, fontSize = 11.sp, lineHeight = 15.sp)
+            Text(stringResource(R.string.pl_running_block), color = Coral, fontSize = 12.sp, lineHeight = 16.sp)
             Spacer(Modifier.height(6.dp))
         }
         if (mods.isEmpty()) {
@@ -2005,32 +2041,33 @@ private fun ModsTab(
         } else {
             val modDoctorBusy by vm.modDoctorBusy.collectAsStateWithLifecycle()
             val modDoctorProgress by vm.modDoctorProgress.collectAsStateWithLifecycle()
+            val semanticColors = MaterialTheme.mineHostColors
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(Color(0xFF064E3B).copy(alpha = 0.25f))
-                    .border(1.dp, Color(0xFF10B981), RoundedCornerShape(12.dp))
+                    .clip(McShape.Control)
+                    .background(semanticColors.successContainer)
+                    .border(1.dp, semanticColors.success, McShape.Control)
                     .padding(10.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 Text(
-                    "🛠️ Bác Sĩ Tự Động Sửa Lỗi Mod (Chống Văng Server FormattedException)",
+                    "Bác Sĩ Tự Động Sửa Lỗi Mod (Chống Văng Server FormattedException)",
                     fontWeight = FontWeight.ExtraBold,
-                    fontSize = 12.sp,
-                    color = Color(0xFF34D399)
+                    fontSize = 12.5.sp,
+                    color = semanticColors.success
                 )
                 Text(
                     "Tự động mổ xẻ toàn bộ ${mods.size} tệp .jar: tải bù thư viện thiếu (Fabric API...), thay thế hoặc tạm tắt các Mod bị lệch phiên bản Minecraft ($currentServerVersion) chỉ với 1 chạm:",
-                    fontSize = 11.sp,
-                    lineHeight = 14.5.sp
+                    fontSize = 12.sp,
+                    lineHeight = 16.sp
                 )
                 if (modDoctorBusy && !modDoctorProgress.isNullOrBlank()) {
                     Text(
                         modDoctorProgress.orEmpty(),
-                        fontSize = 11.sp,
+                        fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
-                        color = Color(0xFFFBBF24)
+                        color = semanticColors.warning
                     )
                 }
                 Row(
@@ -2040,23 +2077,26 @@ private fun ModsTab(
                     Button(
                         onClick = { vm.autoFixModCrashAndRestart(autoRestart = true) },
                         enabled = !serverRunning && !modDoctorBusy,
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF059669), contentColor = Color.White),
-                        shape = RoundedCornerShape(9.dp),
-                        modifier = Modifier.weight(1.3f)
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            contentColor = MaterialTheme.colorScheme.onPrimary
+                        ),
+                        shape = McShape.Control,
+                        modifier = Modifier.weight(1.3f).heightIn(min = 48.dp)
                     ) {
                         Text(
-                            if (modDoctorBusy) "⏳ Đang sửa..." else "🚀 Tự Sửa Mod & Bật Server",
+                            if (modDoctorBusy) "Đang sửa..." else "Tự Sửa Mod & Bật Server",
                             fontWeight = FontWeight.ExtraBold,
-                            fontSize = 11.5.sp
+                            fontSize = 12.sp
                         )
                     }
                     OutlinedButton(
                         onClick = { vm.autoFixModCrashAndRestart(autoRestart = false) },
                         enabled = !serverRunning && !modDoctorBusy,
-                        shape = RoundedCornerShape(9.dp),
-                        modifier = Modifier.weight(1f)
+                        shape = McShape.Control,
+                        modifier = Modifier.weight(1f).heightIn(min = 48.dp)
                     ) {
-                        Text("🔧 Chỉ Quét & Sửa", fontWeight = FontWeight.Bold, fontSize = 11.5.sp)
+                        Text("Chỉ Quét & Sửa", fontWeight = FontWeight.Bold, fontSize = 12.sp)
                     }
                 }
             }
@@ -2115,24 +2155,27 @@ private fun ModsTab(
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     Text(
-                        "🤖 Trợ lý Thông Minh phát hiện ${disabledCoreLibs.size} Thư viện Lõi đang bị tắt (${disabledCoreLibs.joinToString { it.baseName }})",
+                        "Trợ lý Thông Minh phát hiện ${disabledCoreLibs.size} Thư viện Lõi đang bị tắt (${disabledCoreLibs.joinToString { it.baseName }})",
                         color = Coral,
-                        fontSize = 11.5.sp,
+                        fontSize = 12.sp,
                         fontWeight = FontWeight.ExtraBold
                     )
                     Text(
                         "Khi đang bật các Mod khác mà tắt Thư viện Lõi (như Fabric API, Architectury, Balm...), Server sẽ báo lỗi thiếu thư viện khi khởi động.",
                         color = MaterialTheme.colorScheme.onSurface,
-                        fontSize = 11.sp
+                        fontSize = 12.sp
                     )
                     Button(
                         onClick = { vm.runSmartAutoOptimization() },
                         enabled = !serverRunning,
-                        colors = ButtonDefaults.buttonColors(containerColor = Mint),
-                        shape = McShape.ControlCompact,
-                        modifier = Modifier.fillMaxWidth()
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            contentColor = MaterialTheme.colorScheme.onPrimary
+                        ),
+                        shape = McShape.Control,
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                     ) {
-                        Text("✨ Tự động bật lại Thư viện Lõi & Tối ưu ngay", color = Color.White, fontSize = 11.5.sp, fontWeight = FontWeight.ExtraBold)
+                        Text("Tự động bật lại Thư viện Lõi & Tối ưu ngay", fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
                     }
                 }
             }
@@ -2141,15 +2184,15 @@ private fun ModsTab(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(bottom = 8.dp)
-                    .clip(RoundedCornerShape(10.dp))
+                    .clip(McShape.Control)
                     .background(IndigoSoft)
                     .padding(10.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 Text(
-                    "⚡ Thao tác nhanh toàn bộ Mod (Có hộp thoại cảnh báo an toàn):",
+                    "Thao tác nhanh toàn bộ Mod (Có hộp thoại cảnh báo an toàn):",
                     color = Indigo,
-                    fontSize = 11.5.sp,
+                    fontSize = 12.sp,
                     fontWeight = FontWeight.ExtraBold
                 )
                 Row(
@@ -2159,30 +2202,34 @@ private fun ModsTab(
                     Button(
                         onClick = { pendingBulkModAction = "disable_all" },
                         enabled = !serverRunning && enabledModsCount > 0,
-                        colors = ButtonDefaults.buttonColors(containerColor = Coral),
-                        shape = McShape.ControlCompact,
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.error,
+                            contentColor = MaterialTheme.colorScheme.onError
+                        ),
+                        shape = McShape.Control,
                         contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 6.dp),
-                        modifier = Modifier.weight(1f)
+                        modifier = Modifier.weight(1f).heightIn(min = 48.dp)
                     ) {
                         Text(
-                            "🔴 Tắt toàn bộ Mod ($enabledModsCount)",
-                            color = Color.White,
-                            fontSize = 11.sp,
+                            "Tắt toàn bộ Mod ($enabledModsCount)",
+                            fontSize = 12.sp,
                             fontWeight = FontWeight.ExtraBold
                         )
                     }
                     Button(
                         onClick = { pendingBulkModAction = "enable_all" },
                         enabled = !serverRunning && disabledModsCount > 0,
-                        colors = ButtonDefaults.buttonColors(containerColor = Mint),
-                        shape = McShape.ControlCompact,
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            contentColor = MaterialTheme.colorScheme.onPrimary
+                        ),
+                        shape = McShape.Control,
                         contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 6.dp),
-                        modifier = Modifier.weight(1f)
+                        modifier = Modifier.weight(1f).heightIn(min = 48.dp)
                     ) {
                         Text(
-                            "🟢 Bật toàn bộ Mod ($disabledModsCount)",
-                            color = Color.White,
-                            fontSize = 11.sp,
+                            "Bật toàn bộ Mod ($disabledModsCount)",
+                            fontSize = 12.sp,
                             fontWeight = FontWeight.ExtraBold
                         )
                     }
@@ -2190,14 +2237,14 @@ private fun ModsTab(
                 OutlinedButton(
                     onClick = { pendingBulkModAction = "optimize_only" },
                     enabled = !serverRunning && mods.isNotEmpty(),
-                    shape = McShape.ControlCompact,
+                    shape = McShape.Control,
                     border = androidx.compose.foundation.BorderStroke(1.dp, Indigo),
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                 ) {
                     Text(
-                        "🤖 Chế độ Thông Minh: Chỉ bật Mod Tối ưu TPS/RAM & Thư viện Lõi",
+                        "Chế độ Thông Minh: Chỉ bật Mod Tối ưu TPS/RAM & Thư viện Lõi",
                         color = Indigo,
-                        fontSize = 11.sp,
+                        fontSize = 12.sp,
                         fontWeight = FontWeight.ExtraBold
                     )
                 }
@@ -2207,11 +2254,11 @@ private fun ModsTab(
             OutlinedTextField(
                 value = installedModSearch,
                 onValueChange = { installedModSearch = it },
-                placeholder = { Text("🔍 Tìm Mod đã cài (VD: Lithium, Macaw, Farmer, Fabric API...)", fontSize = 11.sp) },
-                leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null, modifier = Modifier.size(16.dp)) },
+                placeholder = { Text("Tìm Mod đã cài (VD: Lithium, Macaw, Farmer, Fabric API...)", fontSize = 12.sp) },
+                leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null, modifier = Modifier.size(18.dp)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
-                shape = McShape.ControlCompact
+                shape = McShape.Control
             )
             Spacer(Modifier.height(8.dp))
             Row(
@@ -2219,22 +2266,22 @@ private fun ModsTab(
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 listOf(
-                    InstalledFilter.All to "📦 Tất cả (${mods.size})",
-                    InstalledFilter.Enabled to "🟢 Đang bật ($enabledModsCount)",
-                    InstalledFilter.Disabled to "⏸ Đang tắt ($disabledModsCount)"
+                    InstalledFilter.All to "Tất cả (${mods.size})",
+                    InstalledFilter.Enabled to "Đang bật ($enabledModsCount)",
+                    InstalledFilter.Disabled to "Đang tắt ($disabledModsCount)"
                 ).forEach { (filter, label) ->
                     val isSelected = installedModFilter == filter
                     Box(
                         modifier = Modifier
-                            .clip(RoundedCornerShape(8.dp))
+                            .clip(McShape.Chip)
                             .background(if (isSelected) Indigo else IndigoSoft)
                             .clickable { installedModFilter = filter }
-                            .padding(horizontal = 10.dp, vertical = 5.dp)
+                            .padding(horizontal = 10.dp, vertical = 6.dp)
                     ) {
                         Text(
                             label,
-                            color = if (isSelected) Color.White else Indigo,
-                            fontSize = 11.sp,
+                            color = if (isSelected) MaterialTheme.colorScheme.onPrimary else Indigo,
+                            fontSize = 12.sp,
                             fontWeight = FontWeight.Bold
                         )
                     }
@@ -2273,14 +2320,14 @@ private fun ModsTab(
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
-                            val statusText = if (mod.isEnabled) "🟢 Đang bật" else "⏸ Đang tắt (.disabled)"
+                            val statusText = if (mod.isEnabled) "Đang bật" else "Đang tắt (.disabled)"
                             val fileSub = if (mod.displayName != null && !mod.displayName.equals(mod.baseName, ignoreCase = true)) {
                                 " · ${mod.baseName}"
                             } else ""
                             Text(
-                                "$statusText · 💾 ${mod.sizeText}$fileSub",
+                                "$statusText · ${mod.sizeText}$fileSub",
                                 color = if (mod.isEnabled) Mint else Coral,
-                                fontSize = 10.sp,
+                                fontSize = 12.sp,
                                 fontWeight = FontWeight.SemiBold,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
@@ -2301,17 +2348,18 @@ private fun ModsTab(
                         )
                         TextButton(
                             onClick = { pendingModToggle = mod },
-                            enabled = !serverRunning
+                            enabled = !serverRunning,
+                            modifier = Modifier.heightIn(min = 44.dp)
                         ) {
                             Text(
-                                if (mod.isEnabled) "⏸ Tắt Mod" else "🟢 Bật Mod",
+                                if (mod.isEnabled) "Tắt Mod" else "Bật Mod",
                                 color = if (mod.isEnabled) Coral else Mint,
-                                fontSize = 11.sp,
+                                fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold
                             )
                         }
                         IconButton(onClick = { onDelete(mod) }, enabled = !serverRunning, modifier = Modifier.size(McIcon.Touch)) {
-                            Icon(Icons.Outlined.Delete, contentDescription = stringResource(R.string.s339), tint = Coral, modifier = Modifier.size(McIcon.Action))
+                            Icon(Icons.Rounded.Delete, contentDescription = stringResource(R.string.s339), tint = Coral, modifier = Modifier.size(McIcon.Action))
                         }
                     }
                 }
@@ -2321,10 +2369,10 @@ private fun ModsTab(
         OutlinedButton(
             onClick = { filePickerLauncher.launch(arrayOf("application/java-archive", "*/*")) },
             enabled = activeCoreExists,
-            shape = McShape.ControlCompact,
-            modifier = Modifier.fillMaxWidth()
+            shape = McShape.Control,
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
         ) {
-            Icon(Icons.Outlined.Upload, contentDescription = null, modifier = Modifier.size(16.dp))
+            Icon(Icons.Rounded.Upload, contentDescription = null, modifier = Modifier.size(16.dp))
             Spacer(Modifier.size(6.dp))
             Text(stringResource(R.string.s830), color = Indigo, fontSize = 12.sp)
         }
@@ -2334,11 +2382,12 @@ private fun ModsTab(
     pendingModToggle?.let { targetMod ->
         val willEnable = !targetMod.isEnabled
         AlertDialog(
+            shape = McShape.Dialog,
             onDismissRequest = { pendingModToggle = null },
             title = {
                 Text(
-                    if (willEnable) "🟢 Xác nhận BẬT Mod '${targetMod.baseName}'?"
-                    else "⚠️ Cảnh báo trước khi TẮT Mod '${targetMod.baseName}'?",
+                    if (willEnable) "Xác nhận BẬT Mod '${targetMod.baseName}'?"
+                    else "Cảnh báo trước khi TẮT Mod '${targetMod.baseName}'?",
                     fontSize = 15.sp,
                     fontWeight = FontWeight.ExtraBold
                 )
@@ -2351,10 +2400,10 @@ private fun ModsTab(
                                 "• Hãy đảm bảo máy chủ đã có đủ Thư viện Lõi (Fabric API, Architectury, Cloth Config...) tương thích với phiên bản Minecraft hiện tại.\n" +
                                 "• Nếu mod thêm khối/vật phẩm mới, người chơi (Client) cũng cần có mod này trong máy."
                         } else {
-                            "Bạn sắp TẮT mod '${targetMod.baseName}' (${targetMod.sizeText} → đổi đuôi thành .jar.disabled).\n\n" +
-                                "⚠️ LƯU Ý QUAN TRỌNG:\n" +
-                                "1️⃣ Nếu đây là Mod Thư viện Lõi (như Fabric API, Architectury, Balm, Puzzles Lib, Cloth Config...), việc tắt nó sẽ làm các Mod phụ thuộc báo lỗi khi bật Server!\n" +
-                                "2️⃣ Nếu đây là Mod thêm Khối / Nội thất / Ẩm thực / Sinh vật, các khối của mod này đã đặt trong Map có thể bị mất nếu bạn mở Map khi mod đang tắt."
+                            "Bạn sắp TẮT mod '${targetMod.baseName}' (${targetMod.sizeText} -> đổi đuôi thành .jar.disabled).\n\n" +
+                                "LƯU Ý QUAN TRỌNG:\n" +
+                                "1. Nếu đây là Mod Thư viện Lõi (như Fabric API, Architectury, Balm, Puzzles Lib, Cloth Config...), việc tắt nó sẽ làm các Mod phụ thuộc báo lỗi khi bật Server!\n" +
+                                "2. Nếu đây là Mod thêm Khối / Nội thất / Ẩm thực / Sinh vật, các khối của mod này đã đặt trong Map có thể bị mất nếu bạn mở Map khi mod đang tắt."
                         },
                         fontSize = 12.sp,
                         lineHeight = 17.sp
@@ -2368,11 +2417,13 @@ private fun ModsTab(
                         pendingModToggle = null
                         onToggle(fileName)
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = if (willEnable) Mint else Coral)
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = if (willEnable) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+                        contentColor = if (willEnable) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onError
+                    )
                 ) {
                     Text(
-                        if (willEnable) "🟢 Đồng ý Bật Mod" else "⏸ Đồng ý Tắt Mod",
-                        color = Color.White,
+                        if (willEnable) "Đồng ý Bật Mod" else "Đồng ý Tắt Mod",
                         fontWeight = FontWeight.Bold
                     )
                 }
@@ -2388,13 +2439,14 @@ private fun ModsTab(
     // Hộp thoại Cảnh báo xác nhận trước khi Tắt / Bật TOÀN BỘ Mod
     pendingBulkModAction?.let { bulkAction ->
         AlertDialog(
+            shape = McShape.Dialog,
             onDismissRequest = { pendingBulkModAction = null },
             title = {
                 Text(
                     when (bulkAction) {
-                        "disable_all" -> "⚠️ Cảnh báo trước khi TẮT TOÀN BỘ MOD?"
-                        "enable_all" -> "🟢 Xác nhận BẬT LẠI TOÀN BỘ MOD?"
-                        else -> "🤖 Chế độ Thông Minh: Chỉ Bật Mod Tối Ưu & Lõi?"
+                        "disable_all" -> "Cảnh báo trước khi TẮT TOÀN BỘ MOD?"
+                        "enable_all" -> "Xác nhận BẬT LẠI TOÀN BỘ MOD?"
+                        else -> "Chế độ Thông Minh: Chỉ Bật Mod Tối Ưu & Lõi?"
                     },
                     fontSize = 15.sp,
                     fontWeight = FontWeight.ExtraBold
@@ -2406,16 +2458,16 @@ private fun ModsTab(
                         when (bulkAction) {
                             "disable_all" ->
                                 "Bạn sắp TẮT TOÀN BỘ $enabledModsCount Mod đang bật trong thư mục mods/ (tất cả sẽ được đổi đuôi thành .jar.disabled, KHÔNG bị xóa khỏi máy).\n\n" +
-                                    "💡 Khi nào nên dùng:\n" +
+                                    "Khi nào nên dùng:\n" +
                                     "• Khi bạn muốn kiểm tra lỗi Crash hoặc muốn Server khởi động siêu nhanh như bản gốc.\n" +
                                     "• Khi muốn cho bạn bè dùng điện thoại Minecraft PE (qua Geyser) hoặc máy không cài Mod vào chơi.\n\n" +
-                                    "⚠️ LƯU Ý QUAN TRỌNG: Nếu Map hiện tại đã đặt sẵn các khối Nội thất / Ẩm thực của Mod, hãy bấm '📦 Sao lưu Mod cho Map này' hoặc tạo Map mới trước khi mở Server không có Mod!"
+                                    "LƯU Ý QUAN TRỌNG: Nếu Map hiện tại đã đặt sẵn các khối Nội thất / Ẩm thực của Mod, hãy bấm 'Sao lưu Mod cho Map này' hoặc tạo Map mới trước khi mở Server không có Mod!"
                             "enable_all" ->
                                 "Bạn sắp BẬT LẠI TOÀN BỘ ${mods.size} Mod trong thư mục mods/.\n\n" +
                                     "• Tất cả các tệp .jar.disabled sẽ được khôi phục về .jar để nạp trong lần bật Server tiếp theo."
                             else ->
                                 "Trợ lý Thông Minh sẽ CHỈ GIỮ LẠI các Mod Tối ưu TPS/RAM (Lithium, FerriteCore, C2ME, ModernFix, Krypton, ServerCore...) & Thư viện Lõi (Fabric API, Architectury...), đồng thời tạm tắt các Mod thêm khối 3D nặng.\n\n" +
-                                    "✨ Giúp máy yếu chạy siêu mượt 20 TPS và cho phép cả người chơi không cài Mod vào Server!"
+                                    "Giúp máy yếu chạy siêu mượt 20 TPS và cho phép cả người chơi không cài Mod vào Server!"
                         },
                         fontSize = 12.sp,
                         lineHeight = 17.sp
@@ -2435,19 +2487,21 @@ private fun ModsTab(
                     },
                     colors = ButtonDefaults.buttonColors(
                         containerColor = when (bulkAction) {
-                            "disable_all" -> Coral
-                            "enable_all" -> Mint
-                            else -> Indigo
+                            "disable_all" -> MaterialTheme.colorScheme.error
+                            else -> MaterialTheme.colorScheme.primary
+                        },
+                        contentColor = when (bulkAction) {
+                            "disable_all" -> MaterialTheme.colorScheme.onError
+                            else -> MaterialTheme.colorScheme.onPrimary
                         }
                     )
                 ) {
                     Text(
                         when (bulkAction) {
-                            "disable_all" -> "🔴 Đồng ý Tắt Toàn Bộ Mod"
-                            "enable_all" -> "🟢 Đồng ý Bật Toàn Bộ Mod"
-                            else -> "⚡ Áp Dụng Chế Độ Tối Ưu"
+                            "disable_all" -> "Đồng ý Tắt Toàn Bộ Mod"
+                            "enable_all" -> "Đồng ý Bật Toàn Bộ Mod"
+                            else -> "Áp Dụng Chế Độ Tối Ưu"
                         },
-                        color = Color.White,
                         fontWeight = FontWeight.Bold
                     )
                 }
@@ -2465,24 +2519,24 @@ private fun ModsTab(
     var sortMenuOpen by remember { mutableStateOf(false) }
     val universalModCategories = remember {
         listOf(
-            "" to "🔥 Phổ biến nhất",
-            "optimization" to "⚡ Tối ưu",
-            "worldgen" to "🌍 Thế giới",
-            "equipment" to "⚔️ Vũ khí & Giáp",
-            "mobs" to "🐾 Sinh vật",
-            "decoration" to "🏠 Nội thất",
-            "food" to "🍳 Ẩm thực",
-            "technology" to "⚙️ Công nghệ",
-            "magic" to "🪄 Phép thuật",
-            "storage" to "🎒 Lưu trữ",
-            "library" to "🧱 Thư viện"
+            "" to "Phổ biến nhất",
+            "optimization" to "Tối ưu",
+            "worldgen" to "Thế giới",
+            "equipment" to "Vũ khí & Giáp",
+            "mobs" to "Sinh vật",
+            "decoration" to "Nội thất",
+            "food" to "Ẩm thực",
+            "technology" to "Công nghệ",
+            "magic" to "Phép thuật",
+            "storage" to "Lưu trữ",
+            "library" to "Thư viện"
         )
     }
-    McCard(title = "🌐 Kho Modrinth Toàn Cầu (Tìm & Cài Mọi Mod)") {
+    McCard(title = "Kho Modrinth Toàn Cầu (Tìm & Cài Mọi Mod)") {
         Text(
             "Tìm kiếm bất kỳ Mod nào trên Modrinth hoặc bấm danh mục bên dưới để duyệt kho Mod thông dụng. Khi bấm Cài đặt, App sẽ tự chọn đúng phiên bản tương thích và tự tải kèm toàn bộ Mod phụ thuộc (Fabric API, Architectury, Balm, GeckoLib...).",
             color = Muted,
-            fontSize = 11.sp
+            fontSize = 12.sp
         )
         Spacer(Modifier.height(6.dp))
         // 搜索框 + 排序 + 搜索按钮
@@ -2490,18 +2544,19 @@ private fun ModsTab(
             OutlinedTextField(
                 value = modrinthQuery,
                 onValueChange = { modrinthQuery = it },
-                placeholder = { Text(stringResource(R.string.s833), fontSize = 11.sp) },
+                placeholder = { Text(stringResource(R.string.s833), fontSize = 12.sp) },
                 singleLine = true,
                 modifier = Modifier.weight(1f),
-                shape = McShape.ControlCompact
+                shape = McShape.Control
             )
             Spacer(Modifier.size(6.dp))
             Box {
                 OutlinedButton(
                     onClick = { sortMenuOpen = true },
-                    shape = McShape.ControlCompact
+                    shape = McShape.Control,
+                    modifier = Modifier.heightIn(min = 48.dp)
                 ) {
-                    Text(sortOptions[sortIndex].second, fontSize = 11.sp, color = Indigo)
+                    Text(sortOptions[sortIndex].second, fontSize = 12.sp, color = Indigo)
                 }
                 DropdownMenu(expanded = sortMenuOpen, onDismissRequest = { sortMenuOpen = false }) {
                     sortOptions.forEachIndexed { i, (_, label) ->
@@ -2534,10 +2589,14 @@ private fun ModsTab(
                     )
                 },
                 enabled = true,
-                colors = ButtonDefaults.buttonColors(containerColor = Indigo),
-                shape = McShape.ControlCompact
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary
+                ),
+                shape = McShape.Control,
+                modifier = Modifier.heightIn(min = 48.dp)
             ) {
-                Text(stringResource(R.string.s834), color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.s834), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
             }
         }
         Spacer(Modifier.height(6.dp))
@@ -2558,7 +2617,7 @@ private fun ModsTab(
                             catKey
                         )
                     },
-                    label = { Text(catLabel, fontSize = 11.sp) }
+                    label = { Text(catLabel, fontSize = 12.sp) }
                 )
             }
         }
@@ -2567,23 +2626,26 @@ private fun ModsTab(
         var versionSearchInput by remember { mutableStateOf("") }
         Spacer(Modifier.height(8.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.s1061), color = Muted, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(R.string.s1061), color = Muted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
             Spacer(Modifier.size(6.dp))
             OutlinedButton(
                 onClick = { versionMenuOpen = true },
-                shape = McShape.ControlCompact
+                shape = McShape.Control,
+                modifier = Modifier.heightIn(min = 44.dp)
             ) {
                 Text(
-                    if (selectedModVersion.isNotBlank()) "📋 ${selectedModVersion} ▾" else "📋 Chọn / Nhập phiên bản ▾",
-                    fontSize = 11.sp,
+                    if (selectedModVersion.isNotBlank()) selectedModVersion else "Chọn / Nhập phiên bản",
+                    fontSize = 12.sp,
                     color = Indigo,
                     fontWeight = FontWeight.Bold,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
+                Spacer(Modifier.size(4.dp))
+                Icon(Icons.Rounded.ExpandMore, contentDescription = null, tint = Indigo, modifier = Modifier.size(16.dp))
             }
             Spacer(Modifier.size(8.dp))
-            Text(stringResource(R.string.s835), color = Muted, fontSize = 10.sp)
+            Text(stringResource(R.string.s835), color = Muted, fontSize = 12.sp)
         }
         if (versionMenuOpen) {
             val trimmedVerSearch = versionSearchInput.trim()
@@ -2592,10 +2654,11 @@ private fun ModsTab(
                 else modrinthGameVersions.filter { it.contains(trimmedVerSearch, ignoreCase = true) }
             }
             AlertDialog(
+                shape = McShape.Dialog,
                 onDismissRequest = { versionMenuOpen = false },
                 title = {
                     Text(
-                        "🎮 Lướt chọn hoặc nhập tay phiên bản Game",
+                        "Lướt chọn hoặc nhập tay phiên bản Game",
                         fontSize = 15.sp,
                         fontWeight = FontWeight.ExtraBold
                     )
@@ -2608,20 +2671,15 @@ private fun ModsTab(
                         OutlinedTextField(
                             value = versionSearchInput,
                             onValueChange = { versionSearchInput = it },
-                            placeholder = { Text("🔍 Nhập tìm hoặc gõ tay (VD: 1.21.4, 1.20.1, 1.16.5...)", fontSize = 11.5.sp) },
+                            placeholder = { Text("Nhập tìm hoặc gõ tay (VD: 1.21.4, 1.20.1, 1.16.5...)", fontSize = 12.sp) },
+                            leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null, modifier = Modifier.size(18.dp)) },
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth(),
                             trailingIcon = {
                                 if (versionSearchInput.isNotEmpty()) {
-                                    Text(
-                                        "✕",
-                                        color = Muted,
-                                        fontSize = 13.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        modifier = Modifier
-                                            .clickable { versionSearchInput = "" }
-                                            .padding(8.dp)
-                                    )
+                                    IconButton(onClick = { versionSearchInput = "" }) {
+                                        Icon(Icons.Rounded.Close, contentDescription = "Xóa", tint = Muted, modifier = Modifier.size(18.dp))
+                                    }
                                 }
                             }
                         )
@@ -2629,9 +2687,9 @@ private fun ModsTab(
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .clip(RoundedCornerShape(10.dp))
+                                    .clip(McShape.Control)
                                     .background(Mint.copy(alpha = 0.14f))
-                                    .border(1.dp, Mint.copy(alpha = 0.40f), RoundedCornerShape(10.dp))
+                                    .border(1.dp, Mint.copy(alpha = 0.40f), McShape.Control)
                                     .clickable {
                                         onSetModVersion(trimmedVerSearch)
                                         versionMenuOpen = false
@@ -2648,7 +2706,7 @@ private fun ModsTab(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    "✨ Tìm Mod/Plugin cho bản nhập tay: $trimmedVerSearch",
+                                    "Tìm Mod/Plugin cho bản nhập tay: $trimmedVerSearch",
                                     color = Mint,
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.ExtraBold,
@@ -2656,12 +2714,12 @@ private fun ModsTab(
                                 )
                                 Text(
                                     "Chọn luôn",
-                                    color = Color.White,
-                                    fontSize = 10.5.sp,
+                                    color = MaterialTheme.colorScheme.onPrimary,
+                                    fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold,
                                     modifier = Modifier
-                                        .clip(RoundedCornerShape(6.dp))
-                                        .background(Mint)
+                                        .clip(McShape.Chip)
+                                        .background(MaterialTheme.colorScheme.primary)
                                         .padding(horizontal = 8.dp, vertical = 4.dp)
                                 )
                             }
@@ -2681,12 +2739,12 @@ private fun ModsTab(
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .clip(RoundedCornerShape(10.dp))
+                                        .clip(McShape.Control)
                                         .background(
                                             when {
                                                 isCurrent -> Indigo.copy(alpha = 0.20f)
                                                 isServerVer -> Mint.copy(alpha = 0.12f)
-                                                else -> com.mineserve.mobile.ui.theme.FieldGray
+                                                else -> FieldGray
                                             }
                                         )
                                         .clickable {
@@ -2706,21 +2764,21 @@ private fun ModsTab(
                                 ) {
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
-                                            if (isServerVer) "🎯 Minecraft $v (Phiên bản Server hiện tại)"
-                                            else "📦 Minecraft $v",
+                                            if (isServerVer) "Minecraft $v (Phiên bản Server hiện tại)"
+                                            else "Minecraft $v",
                                             color = if (isCurrent) Indigo else if (isServerVer) Mint else MaterialTheme.colorScheme.onSurface,
                                             fontSize = 12.sp,
                                             fontWeight = FontWeight.ExtraBold
                                         )
                                     }
                                     Text(
-                                        if (isCurrent) "✓ Đang chọn" else "Chọn & Tìm",
-                                        color = if (isCurrent) Indigo else Color.White,
-                                        fontSize = 10.5.sp,
+                                        if (isCurrent) "Đang chọn" else "Chọn & Tìm",
+                                        color = if (isCurrent) Indigo else MaterialTheme.colorScheme.onPrimary,
+                                        fontSize = 12.sp,
                                         fontWeight = FontWeight.Bold,
                                         modifier = Modifier
-                                            .clip(RoundedCornerShape(6.dp))
-                                            .background(if (isCurrent) Indigo.copy(alpha = 0.15f) else Indigo)
+                                            .clip(McShape.Chip)
+                                            .background(if (isCurrent) Indigo.copy(alpha = 0.15f) else MaterialTheme.colorScheme.primary)
                                             .padding(horizontal = 8.dp, vertical = 4.dp)
                                     )
                                 }
@@ -2740,7 +2798,7 @@ private fun ModsTab(
             Text(
                 stringResource(R.string.s1063, selectedModVersion, currentServerVersion),
                 color = Coral,
-                fontSize = 10.sp,
+                fontSize = 12.sp,
                 fontWeight = FontWeight.SemiBold
             )
         }
@@ -2785,19 +2843,19 @@ private fun ModsTab(
                     ModrinthIcon(hit.icon_url)
                     Spacer(Modifier.size(8.dp))
                     Column(modifier = Modifier.weight(1f)) {
-                        Text(hit.title, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(hit.title, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         val downloadsText = formatModrinthDownloads(hit.downloads)
                         Text(
                             "${hit.author} · $downloadsText",
                             color = Muted,
-                            fontSize = 10.sp
+                            fontSize = 12.sp
                         )
                         // 当前核心不匹配红字提醒
                         if (hit.categories.isNotEmpty() && coreLoader !in hit.categories) {
                             Text(
                                 stringResource(R.string.s836, coreType.displayName),
                                 color = Coral,
-                                fontSize = 9.sp
+                                fontSize = 12.sp
                             )
                         }
                         // 选中版本与当前服务器版本不匹配红字提示（模组条目下方）
@@ -2805,7 +2863,7 @@ private fun ModsTab(
                             Text(
                                 stringResource(R.string.s1063, selectedModVersion, currentServerVersion),
                                 color = Coral,
-                                fontSize = 9.sp,
+                                fontSize = 12.sp,
                                 fontWeight = FontWeight.SemiBold
                             )
                         }
@@ -2815,28 +2873,33 @@ private fun ModsTab(
                         if (matchedInstalledMod.isEnabled) {
                             Box(
                                 modifier = Modifier
-                                    .clip(RoundedCornerShape(8.dp))
+                                    .clip(McShape.Chip)
                                     .background(MintSoft)
                                     .padding(horizontal = 10.dp, vertical = 6.dp)
                             ) {
-                                Text("✅ Đã cài", color = Mint, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                Text("Đã cài", color = Mint, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                             }
                         } else {
                             OutlinedButton(
                                 onClick = { onToggle(matchedInstalledMod.fileName) },
                                 enabled = !serverRunning,
-                                shape = McShape.ControlCompact
+                                shape = McShape.Control,
+                                modifier = Modifier.heightIn(min = 44.dp)
                             ) {
-                                Text("⏸ Đã tải · Bật", color = Indigo, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                Text("Đã tải · Bật", color = Indigo, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                             }
                         }
                     } else {
                         Button(
                             onClick = { onInstallModrinth(hit, selectedModVersion) },
-                            colors = ButtonDefaults.buttonColors(containerColor = Mint),
-                            shape = McShape.ControlCompact
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.primary,
+                                contentColor = MaterialTheme.colorScheme.onPrimary
+                            ),
+                            shape = McShape.Control,
+                            modifier = Modifier.heightIn(min = 44.dp)
                         ) {
-                            Text(stringResource(R.string.s837), color = Color.White, fontSize = 11.sp)
+                            Text(stringResource(R.string.s837), fontSize = 12.sp)
                         }
                     }
                 }
@@ -2846,9 +2909,9 @@ private fun ModsTab(
             TextButton(
                 onClick = onLoadMoreModrinth,
                 enabled = !isLoadingMore,
-                modifier = Modifier.fillMaxWidth().height(36.dp),
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 0.dp)
-            ) { Text(if (isLoadingMore) "Đang tải..." else stringResource(R.string.pl_load_more), color = Indigo, fontSize = 11.sp) }
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 10.dp, vertical = 6.dp)
+            ) { Text(if (isLoadingMore) "Đang tải..." else stringResource(R.string.pl_load_more), color = Indigo, fontSize = 12.sp) }
         }
     }
 
@@ -2882,14 +2945,14 @@ private fun PluginModrinthCard(
     var versionMenuOpen by remember { mutableStateOf(false) }
     val universalPluginCategories = remember {
         listOf(
-            "" to "🔥 Phổ biến nhất",
-            "optimization" to "⚡ Tối ưu",
-            "management" to "🛡️ Quản trị",
-            "economy" to "💰 Kinh tế",
-            "worldgen" to "🌍 Thế giới",
-            "minigame" to "🎮 Minigame",
-            "social" to "💬 Chat & Giao diện",
-            "utility" to "🔧 Tiện ích"
+            "" to "Phổ biến nhất",
+            "optimization" to "Tối ưu",
+            "management" to "Quản trị",
+            "economy" to "Kinh tế",
+            "worldgen" to "Thế giới",
+            "minigame" to "Minigame",
+            "social" to "Chat & Giao diện",
+            "utility" to "Tiện ích"
         )
     }
     LaunchedEffect(selectedVersion) {
@@ -2900,11 +2963,11 @@ private fun PluginModrinthCard(
     // 插件页统一使用 Modrinth 插件库（project_type=plugin，加载器以 bukkit/paper 为主）
     val coreLoader = "bukkit"
 
-    McCard(title = "🌐 Kho Plugin Modrinth Toàn Cầu (Mọi Plugin & Phiên Bản)") {
+    McCard(title = "Kho Plugin Modrinth Toàn Cầu (Mọi Plugin & Phiên Bản)") {
         Text(
             "Tìm kiếm bất kỳ Plugin nào trên Modrinth hoặc duyệt theo danh mục bên dưới. App tự động chọn phiên bản tương thích và tải kèm các Plugin phụ thuộc cần thiết.",
             color = Muted,
-            fontSize = 11.sp
+            fontSize = 12.sp
         )
         Spacer(Modifier.height(6.dp))
         // 搜索框 + 排序 + 搜索按钮
@@ -2912,18 +2975,19 @@ private fun PluginModrinthCard(
             OutlinedTextField(
                 value = query,
                 onValueChange = { query = it },
-                placeholder = { Text(stringResource(R.string.s1070), fontSize = 11.sp) },
+                placeholder = { Text(stringResource(R.string.s1070), fontSize = 12.sp) },
                 singleLine = true,
                 modifier = Modifier.weight(1f),
-                shape = McShape.ControlCompact
+                shape = McShape.Control
             )
             Spacer(Modifier.size(6.dp))
             Box {
                 OutlinedButton(
                     onClick = { sortMenuOpen = true },
-                    shape = McShape.ControlCompact
+                    shape = McShape.Control,
+                    modifier = Modifier.heightIn(min = 48.dp)
                 ) {
-                    Text(sortOptions[sortIndex].second, fontSize = 11.sp, color = Indigo)
+                    Text(sortOptions[sortIndex].second, fontSize = 12.sp, color = Indigo)
                 }
                 DropdownMenu(expanded = sortMenuOpen, onDismissRequest = { sortMenuOpen = false }) {
                     sortOptions.forEachIndexed { i, (_, label) ->
@@ -2942,10 +3006,14 @@ private fun PluginModrinthCard(
             Button(
                 onClick = { onSearch(query.trim(), selectedLoaders.toList(), sortOptions[sortIndex].first, selectedVersion, selectedPluginCategory) },
                 enabled = true,
-                colors = ButtonDefaults.buttonColors(containerColor = Indigo),
-                shape = McShape.ControlCompact
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary
+                ),
+                shape = McShape.Control,
+                modifier = Modifier.heightIn(min = 48.dp)
             ) {
-                Text(stringResource(R.string.s834), color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.s834), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
             }
         }
         Spacer(Modifier.height(6.dp))
@@ -2966,23 +3034,24 @@ private fun PluginModrinthCard(
                             catKey
                         )
                     },
-                    label = { Text(catLabel, fontSize = 11.sp) }
+                    label = { Text(catLabel, fontSize = 12.sp) }
                 )
             }
         }
         // 版本筛选 ｜ 加载器 下拉
         Spacer(Modifier.height(8.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.s1061), color = Muted, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(R.string.s1061), color = Muted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
             Spacer(Modifier.size(6.dp))
             Box {
                 OutlinedButton(
                     onClick = { versionMenuOpen = true },
-                    shape = McShape.ControlCompact
+                    shape = McShape.Control,
+                    modifier = Modifier.heightIn(min = 44.dp)
                 ) {
                     Text(
                         if (selectedVersion.isNotBlank()) selectedVersion else "--",
-                        fontSize = 11.sp,
+                        fontSize = 12.sp,
                         color = Indigo,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -2990,25 +3059,25 @@ private fun PluginModrinthCard(
                 }
                 DropdownMenu(expanded = versionMenuOpen, onDismissRequest = { versionMenuOpen = false }) {
                     if (gameVersions.isEmpty()) {
-                        DropdownMenuItem(text = { Text(stringResource(R.string.s1062), fontSize = 11.sp) }, onClick = { versionMenuOpen = false })
+                        DropdownMenuItem(text = { Text(stringResource(R.string.s1062), fontSize = 12.sp) }, onClick = { versionMenuOpen = false })
                     }
                     gameVersions.forEach { v ->
                         DropdownMenuItem(
-                            text = { Text(v, fontSize = 11.sp, color = if (v == currentServerVersion) Indigo else Muted) },
+                            text = { Text(v, fontSize = 12.sp, color = if (v == currentServerVersion) Indigo else Muted) },
                             onClick = { onSetVersion(v); versionMenuOpen = false }
                         )
                     }
                 }
             }
             Spacer(Modifier.size(8.dp))
-            Text(stringResource(R.string.s835), color = Muted, fontSize = 10.sp)
+            Text(stringResource(R.string.s835), color = Muted, fontSize = 12.sp)
         }
         if (selectedVersion.isNotBlank() && currentServerVersion.isNotBlank() && selectedVersion != currentServerVersion) {
             Spacer(Modifier.height(4.dp))
             Text(
                 stringResource(R.string.s1063, selectedVersion, currentServerVersion),
                 color = Coral,
-                fontSize = 10.sp,
+                fontSize = 12.sp,
                 fontWeight = FontWeight.SemiBold
             )
         }
@@ -3051,25 +3120,25 @@ private fun PluginModrinthCard(
                     ModrinthIcon(hit.icon_url)
                     Spacer(Modifier.size(8.dp))
                     Column(modifier = Modifier.weight(1f)) {
-                        Text(hit.title, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(hit.title, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         val downloadsText = formatModrinthDownloads(hit.downloads)
                         Text(
                             "${hit.author} · $downloadsText",
                             color = Muted,
-                            fontSize = 10.sp
+                            fontSize = 12.sp
                         )
                         if (hit.categories.isNotEmpty() && coreLoader !in hit.categories) {
                             Text(
                                 stringResource(R.string.s1071, coreLoader),
                                 color = Coral,
-                                fontSize = 9.sp
+                                fontSize = 12.sp
                             )
                         }
                         if (selectedVersion.isNotBlank() && currentServerVersion.isNotBlank() && selectedVersion != currentServerVersion) {
                             Text(
                                 stringResource(R.string.s1063, selectedVersion, currentServerVersion),
                                 color = Coral,
-                                fontSize = 9.sp,
+                                fontSize = 12.sp,
                                 fontWeight = FontWeight.SemiBold
                             )
                         }
@@ -3078,24 +3147,28 @@ private fun PluginModrinthCard(
                     if (matchedInstalledPlugin != null) {
                         Box(
                             modifier = Modifier
-                                .clip(RoundedCornerShape(8.dp))
+                                .clip(McShape.Chip)
                                 .background(MintSoft)
                                 .padding(horizontal = 10.dp, vertical = 6.dp)
                         ) {
                             Text(
-                                if (matchedInstalledPlugin.isEnabled) "✅ Đã cài" else "⏸ Đã tải",
+                                if (matchedInstalledPlugin.isEnabled) "Đã cài" else "Đã tải",
                                 color = Mint,
-                                fontSize = 11.sp,
+                                fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold
                             )
                         }
                     } else {
                         Button(
                             onClick = { onInstall(hit, selectedVersion) },
-                            colors = ButtonDefaults.buttonColors(containerColor = Mint),
-                            shape = McShape.ControlCompact
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.primary,
+                                contentColor = MaterialTheme.colorScheme.onPrimary
+                            ),
+                            shape = McShape.Control,
+                            modifier = Modifier.heightIn(min = 44.dp)
                         ) {
-                            Text(stringResource(R.string.s837), color = Color.White, fontSize = 11.sp)
+                            Text(stringResource(R.string.s837), fontSize = 12.sp)
                         }
                     }
                 }
@@ -3105,9 +3178,9 @@ private fun PluginModrinthCard(
             TextButton(
                 onClick = onLoadMore,
                 enabled = !isLoadingMore,
-                modifier = Modifier.fillMaxWidth().height(36.dp),
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 0.dp)
-            ) { Text(if (isLoadingMore) "Đang tải..." else stringResource(R.string.pl_load_more), color = Indigo, fontSize = 11.sp) }
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 10.dp, vertical = 6.dp)
+            ) { Text(if (isLoadingMore) "Đang tải..." else stringResource(R.string.pl_load_more), color = Indigo, fontSize = 12.sp) }
         }
     }
 
@@ -3137,16 +3210,16 @@ private fun LoaderFilterSection(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(8.dp))
+                .clip(McShape.Control)
                 .background(FieldGray)
                 .clickable { expanded = !expanded }
-                .padding(horizontal = 10.dp, vertical = 6.dp),
+                .padding(horizontal = 10.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
                 stringResource(R.string.s835),
                 color = Muted,
-                fontSize = 10.sp,
+                fontSize = 12.sp,
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.weight(1f)
             )
@@ -3154,11 +3227,16 @@ private fun LoaderFilterSection(
                 Text(
                     stringResource(R.string.ui_loader_selected, selected.size),
                     color = Indigo,
-                    fontSize = 10.sp
+                    fontSize = 12.sp
                 )
                 Spacer(Modifier.size(6.dp))
             }
-            Text(if (expanded) "▾" else "▸", color = Muted, fontSize = 11.sp)
+            Icon(
+                imageVector = if (expanded) Icons.Rounded.ExpandMore else Icons.Rounded.ChevronRight,
+                contentDescription = null,
+                tint = Muted,
+                modifier = Modifier.size(18.dp)
+            )
         }
         if (expanded) {
             Spacer(Modifier.height(4.dp))
@@ -3168,7 +3246,7 @@ private fun LoaderFilterSection(
                     FilterChip(
                         selected = isSelected,
                         onClick = { onToggle(loader) },
-                        label = { Text(loader, fontSize = 10.sp) },
+                        label = { Text(loader, fontSize = 12.sp) },
                         colors = FilterChipDefaults.filterChipColors(
                             selectedContainerColor = IndigoSoft,
                             selectedLabelColor = Indigo
@@ -3186,6 +3264,7 @@ private fun ModrinthDetailDialog(hit: PluginManager.ModrinthHit?, isPlugin: Bool
     val h = hit ?: return
     val info = rememberHitInfo(h, isPlugin)
     AlertDialog(
+        shape = McShape.Dialog,
         onDismissRequest = onDismiss,
         title = {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -3213,17 +3292,17 @@ private fun ModrinthDetailDialog(hit: PluginManager.ModrinthHit?, isPlugin: Bool
                     Text(
                         h.categories.joinToString(" · "),
                         color = Indigo,
-                        fontSize = 11.sp
+                        fontSize = 12.sp
                     )
                 }
                 Spacer(Modifier.height(8.dp))
                 AddonInfoLines(info, descMaxLines = 30, showSideExplain = true)
                 if (h.description.isNotBlank() && info.descVi != h.description) {
                     Spacer(Modifier.height(8.dp))
-                    Text("Mô tả gốc (tiếng Anh):", fontSize = 10.sp, color = Muted)
+                    Text("Mô tả gốc (tiếng Anh):", fontSize = 12.sp, color = Muted)
                     Text(
                         h.description,
-                        fontSize = 11.sp,
+                        fontSize = 12.sp,
                         color = Muted
                     )
                 }
@@ -3260,7 +3339,12 @@ private fun ModrinthIcon(url: String, size: Dp = 32.dp) {
                 contentScale = ContentScale.Crop
             )
         } else {
-            Text("🟦", fontSize = 14.sp)
+            Icon(
+                imageVector = Icons.Rounded.Extension,
+                contentDescription = null,
+                tint = Indigo,
+                modifier = Modifier.size(size * 0.56f)
+            )
         }
     }
 }
@@ -3310,7 +3394,7 @@ private fun AddonJarIcon(
             Text(
                 initials,
                 color = if (isEnabled) Indigo else Coral,
-                fontSize = 10.sp,
+                fontSize = 11.sp,
                 fontWeight = FontWeight.ExtraBold
             )
         }
@@ -3447,21 +3531,21 @@ private fun ModPackDecoderAndTransferCard(
     }
 
     McCard(
-        title = "📦 Kho 56 Mod Gốc (Phân 6 Nhóm & Đa Phiên Bản) + Giải Mã Gói Mod",
+        title = "Kho 56 Mod Gốc (Phân 6 Nhóm & Đa Phiên Bản) + Giải Mã Gói Mod",
         trailing = {
             Text(
-                if (downloaded56Count > 0) "✅ Đã cài $downloaded56Count/${all56Items.size} mod" else "Chưa cài (0/${all56Items.size})",
+                if (downloaded56Count > 0) "Đã cài $downloaded56Count/${all56Items.size} mod" else "Chưa cài (0/${all56Items.size})",
                 color = if (downloaded56Count > 0) Mint else Indigo,
-                fontSize = 11.sp,
+                fontSize = 12.sp,
                 fontWeight = FontWeight.Bold
             )
         }
     ) {
         Text(
-            "Đã tích hợp và PHÂN LOẠI ĐỦ 56 MOD từ 5 ảnh chụp màn hình của bạn thành 6 nhóm chức năng rõ ràng (hỗ trợ đa phiên bản Minecraft: 1.21.11, 1.21.4, 1.21.1, 1.20.4, 1.20.1, 1.19.2, 1.18.2, 1.16.5...).\n" +
-                "• Những mod nào đã tải sẽ hiển thị rõ '✅ Đã cài' và tự động bỏ qua khi tải lại để không bao giờ bị tải trùng!",
+            "Đã tích hợp và phân loại đủ 56 mod thành 6 nhóm chức năng rõ ràng (hỗ trợ đa phiên bản Minecraft: 1.21.11, 1.21.4, 1.21.1, 1.20.4, 1.20.1, 1.19.2, 1.18.2, 1.16.5...).\n" +
+                "• Những mod nào đã tải sẽ hiển thị rõ 'Đã cài' và tự động bỏ qua khi tải lại để không bao giờ bị tải trùng!",
             color = Muted,
-            fontSize = 11.sp,
+            fontSize = 12.sp,
             lineHeight = 16.sp
         )
         Spacer(Modifier.height(10.dp))
@@ -3472,9 +3556,9 @@ private fun ModPackDecoderAndTransferCard(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(10.dp))
+                .clip(McShape.Control)
                 .background(Indigo.copy(alpha = 0.08f))
-                .border(1.dp, Indigo.copy(alpha = 0.30f), RoundedCornerShape(10.dp))
+                .border(1.dp, Indigo.copy(alpha = 0.30f), McShape.Control)
                 .clickable { showPackVerPickerModal = true }
                 .padding(horizontal = 10.dp, vertical = 8.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -3482,25 +3566,25 @@ private fun ModPackDecoderAndTransferCard(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    "🌐 Phiên bản tải Mod: MC $effectiveMcVer" +
+                    "Phiên bản tải Mod: MC $effectiveMcVer" +
                         if (selectedCustomVersion.isBlank()) " (Theo Server)" else " (Đã chọn riêng)",
-                    fontSize = 11.5.sp,
+                    fontSize = 12.sp,
                     fontWeight = FontWeight.ExtraBold,
                     color = Indigo
                 )
                 Text(
                     "Ấn vào đây để lướt chọn hoặc nhập tay phiên bản rồi cài Mod",
-                    fontSize = 10.sp,
+                    fontSize = 12.sp,
                     color = Muted
                 )
             }
             Text(
-                "📋 Lướt chọn / Nhập ▾",
+                "Lướt chọn / Nhập",
                 color = Indigo,
-                fontSize = 10.5.sp,
+                fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier
-                    .clip(RoundedCornerShape(8.dp))
+                    .clip(McShape.Chip)
                     .background(Indigo.copy(alpha = 0.14f))
                     .padding(horizontal = 8.dp, vertical = 5.dp)
             )
@@ -3512,10 +3596,11 @@ private fun ModPackDecoderAndTransferCard(
                 else multiVersionPresets.filter { it.contains(trimmedPackVer, ignoreCase = true) }
             }
             AlertDialog(
+                shape = McShape.Dialog,
                 onDismissRequest = { showPackVerPickerModal = false },
                 title = {
                     Text(
-                        "🌐 Lướt chọn hoặc nhập tay phiên bản tải Mod",
+                        "Lướt chọn hoặc nhập tay phiên bản tải Mod",
                         fontSize = 15.sp,
                         fontWeight = FontWeight.ExtraBold
                     )
@@ -3528,20 +3613,15 @@ private fun ModPackDecoderAndTransferCard(
                         OutlinedTextField(
                             value = packVerSearchInput,
                             onValueChange = { packVerSearchInput = it },
-                            placeholder = { Text("🔍 Nhập tìm hoặc gõ tay (VD: 1.21.4, 1.20.1, 1.16.5...)", fontSize = 11.5.sp) },
+                            placeholder = { Text("Nhập tìm hoặc gõ tay (VD: 1.21.4, 1.20.1, 1.16.5...)", fontSize = 12.sp) },
+                            leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null, modifier = Modifier.size(18.dp)) },
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth(),
                             trailingIcon = {
                                 if (packVerSearchInput.isNotEmpty()) {
-                                    Text(
-                                        "✕",
-                                        color = Muted,
-                                        fontSize = 13.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        modifier = Modifier
-                                            .clickable { packVerSearchInput = "" }
-                                            .padding(8.dp)
-                                    )
+                                    IconButton(onClick = { packVerSearchInput = "" }) {
+                                        Icon(Icons.Rounded.Close, contentDescription = "Xóa", tint = Muted, modifier = Modifier.size(18.dp))
+                                    }
                                 }
                             }
                         )
@@ -3549,9 +3629,9 @@ private fun ModPackDecoderAndTransferCard(
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .clip(RoundedCornerShape(10.dp))
+                                    .clip(McShape.Control)
                                     .background(Mint.copy(alpha = 0.14f))
-                                    .border(1.dp, Mint.copy(alpha = 0.40f), RoundedCornerShape(10.dp))
+                                    .border(1.dp, Mint.copy(alpha = 0.40f), McShape.Control)
                                     .clickable {
                                         selectedCustomVersion = trimmedPackVer
                                         showPackVerPickerModal = false
@@ -3561,7 +3641,7 @@ private fun ModPackDecoderAndTransferCard(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    "✨ Dùng phiên bản nhập tay: MC $trimmedPackVer",
+                                    "Dùng phiên bản nhập tay: MC $trimmedPackVer",
                                     color = Mint,
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.ExtraBold,
@@ -3569,24 +3649,24 @@ private fun ModPackDecoderAndTransferCard(
                                 )
                                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                     Text(
-                                        "✓ Chọn",
+                                        "Chọn",
                                         color = Indigo,
-                                        fontSize = 10.5.sp,
+                                        fontSize = 12.sp,
                                         fontWeight = FontWeight.Bold,
                                         modifier = Modifier
-                                            .clip(RoundedCornerShape(6.dp))
+                                            .clip(McShape.Chip)
                                             .background(Indigo.copy(alpha = 0.14f))
                                             .padding(horizontal = 7.dp, vertical = 4.dp)
                                     )
                                     if (activeCoreExists && !serverRunning) {
                                         Text(
-                                            "⬇️ Cài 56 Mod",
-                                            color = Color.White,
-                                            fontSize = 10.5.sp,
+                                            "Cài 56 Mod",
+                                            color = MaterialTheme.colorScheme.onPrimary,
+                                            fontSize = 12.sp,
                                             fontWeight = FontWeight.ExtraBold,
                                             modifier = Modifier
-                                                .clip(RoundedCornerShape(6.dp))
-                                                .background(Mint)
+                                                .clip(McShape.Chip)
+                                                .background(MaterialTheme.colorScheme.primary)
                                                 .clickable {
                                                     selectedCustomVersion = trimmedPackVer
                                                     showPackVerPickerModal = false
@@ -3609,7 +3689,7 @@ private fun ModPackDecoderAndTransferCard(
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .clip(RoundedCornerShape(10.dp))
+                                        .clip(McShape.Control)
                                         .background(if (isAutoServerVer) Mint.copy(alpha = 0.18f) else FieldGray)
                                         .clickable {
                                             selectedCustomVersion = ""
@@ -3620,16 +3700,16 @@ private fun ModPackDecoderAndTransferCard(
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Text(
-                                        "🎯 Theo Server hiện tại (MC $serverMcVer)",
+                                        "Theo Server hiện tại (MC $serverMcVer)",
                                         color = if (isAutoServerVer) Mint else Indigo,
                                         fontSize = 12.sp,
                                         fontWeight = FontWeight.ExtraBold,
                                         modifier = Modifier.weight(1f)
                                     )
                                     Text(
-                                        if (isAutoServerVer) "✓ Đang chọn" else "Chọn",
+                                        if (isAutoServerVer) "Đang chọn" else "Chọn",
                                         color = if (isAutoServerVer) Mint else Indigo,
-                                        fontSize = 10.5.sp,
+                                        fontSize = 12.sp,
                                         fontWeight = FontWeight.Bold
                                     )
                                 }
@@ -3639,7 +3719,7 @@ private fun ModPackDecoderAndTransferCard(
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .clip(RoundedCornerShape(10.dp))
+                                        .clip(McShape.Control)
                                         .background(if (isSelected) Indigo.copy(alpha = 0.20f) else FieldGray)
                                         .clickable {
                                             selectedCustomVersion = ver
@@ -3650,7 +3730,7 @@ private fun ModPackDecoderAndTransferCard(
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Text(
-                                        "📦 Minecraft $ver",
+                                        "Minecraft $ver",
                                         color = if (isSelected) Indigo else MaterialTheme.colorScheme.onSurface,
                                         fontSize = 12.sp,
                                         fontWeight = FontWeight.ExtraBold,
@@ -3658,24 +3738,24 @@ private fun ModPackDecoderAndTransferCard(
                                     )
                                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                         Text(
-                                            if (isSelected) "✓ Đang chọn" else "Chọn",
+                                            if (isSelected) "Đang chọn" else "Chọn",
                                             color = Indigo,
-                                            fontSize = 10.5.sp,
+                                            fontSize = 12.sp,
                                             fontWeight = FontWeight.Bold,
                                             modifier = Modifier
-                                                .clip(RoundedCornerShape(6.dp))
+                                                .clip(McShape.Chip)
                                                 .background(Indigo.copy(alpha = 0.14f))
                                                 .padding(horizontal = 7.dp, vertical = 4.dp)
                                         )
                                         if (activeCoreExists && !serverRunning) {
                                             Text(
-                                                "⬇️ Cài 56 Mod",
-                                                color = Color.White,
-                                                fontSize = 10.5.sp,
+                                                "Cài 56 Mod",
+                                                color = MaterialTheme.colorScheme.onPrimary,
+                                                fontSize = 12.sp,
                                                 fontWeight = FontWeight.ExtraBold,
                                                 modifier = Modifier
-                                                    .clip(RoundedCornerShape(6.dp))
-                                                    .background(Mint)
+                                                    .clip(McShape.Chip)
+                                                    .background(MaterialTheme.colorScheme.primary)
                                                     .clickable {
                                                         selectedCustomVersion = ver
                                                         showPackVerPickerModal = false
@@ -3705,13 +3785,13 @@ private fun ModPackDecoderAndTransferCard(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(10.dp))
+                    .clip(McShape.Control)
                     .background(MintSoft)
                     .padding(10.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 Text(
-                    "✅ ĐÃ TẢI & CÀI ĐẶT ĐỦ 56/56 MOD GỐC (MC $effectiveMcVer)",
+                    "ĐÃ TẢI & CÀI ĐẶT ĐỦ 56/56 MOD GỐC (MC $effectiveMcVer)",
                     color = Mint,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.ExtraBold
@@ -3719,19 +3799,19 @@ private fun ModPackDecoderAndTransferCard(
                 Text(
                     "Toàn bộ 56/56 mod trong danh sách của bạn đã có sẵn trong thư mục mods/ (Đang bật: $enabled56Count/56). Bạn không cần tải lại nữa!",
                     color = MaterialTheme.colorScheme.onSurface,
-                    fontSize = 11.sp,
-                    lineHeight = 15.sp
+                    fontSize = 12.sp,
+                    lineHeight = 16.sp
                 )
                 OutlinedButton(
                     onClick = { showAutoPackConfirmDialog = true },
                     enabled = activeCoreExists && !serverRunning,
-                    shape = McShape.ControlCompact,
-                    modifier = Modifier.fillMaxWidth()
+                    shape = McShape.Control,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                 ) {
                     Text(
-                        "🔄 Tuỳ chọn: Kiểm tra / Dọn mod lạ / Cài lại",
+                        "Tuỳ chọn: Kiểm tra / Dọn mod lạ / Cài lại",
                         color = Indigo,
-                        fontSize = 11.sp,
+                        fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold
                     )
                 }
@@ -3741,27 +3821,29 @@ private fun ModPackDecoderAndTransferCard(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(10.dp))
+                    .clip(McShape.Control)
                     .background(IndigoSoft)
                     .padding(10.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 Text(
-                    "📊 Đã tải & cài $downloaded56Count/56 Mod gốc (Còn thiếu $missingCount Mod)",
+                    "Đã tải & cài $downloaded56Count/56 Mod gốc (Còn thiếu $missingCount Mod)",
                     color = Indigo,
-                    fontSize = 11.sp,
+                    fontSize = 12.sp,
                     fontWeight = FontWeight.Bold
                 )
                 Button(
                     onClick = { showAutoPackConfirmDialog = true },
                     enabled = activeCoreExists && !serverRunning,
-                    colors = ButtonDefaults.buttonColors(containerColor = Mint),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary
+                    ),
                     shape = McShape.Control,
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                 ) {
                     Text(
-                        "➕ Tải BỔ SUNG $missingCount Mod Còn Thiếu (MC $effectiveMcVer)",
-                        color = Color.White,
+                        "Tải BỔ SUNG $missingCount Mod Còn Thiếu (MC $effectiveMcVer)",
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold
                     )
@@ -3771,13 +3853,15 @@ private fun ModPackDecoderAndTransferCard(
             Button(
                 onClick = { showAutoPackConfirmDialog = true },
                 enabled = activeCoreExists && !serverRunning,
-                colors = ButtonDefaults.buttonColors(containerColor = Mint),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary
+                ),
                 shape = McShape.Control,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
             ) {
                 Text(
-                    "⚡ Dọn Mod Lạ & Tải ĐỦ 56/56 Mod Gốc (MC $effectiveMcVer)",
-                    color = Color.White,
+                    "Dọn Mod Lạ & Tải ĐỦ 56/56 Mod Gốc (MC $effectiveMcVer)",
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Bold
                 )
@@ -3794,20 +3878,26 @@ private fun ModPackDecoderAndTransferCard(
             Button(
                 onClick = { folderTreeLauncher.launch(null) },
                 enabled = activeCoreExists && !serverRunning,
-                colors = ButtonDefaults.buttonColors(containerColor = Indigo),
-                shape = McShape.ControlCompact,
-                modifier = Modifier.weight(1f)
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary
+                ),
+                shape = McShape.Control,
+                modifier = Modifier.weight(1f).heightIn(min = 48.dp)
             ) {
-                Text("📂 Tải Thư Mục Full Mod", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                Text("Tải Thư Mục Full Mod", fontSize = 12.sp, fontWeight = FontWeight.Bold)
             }
             Button(
                 onClick = { archiveLauncher.launch(arrayOf("application/zip", "application/x-modrinth-modpack+zip", "*/*")) },
                 enabled = activeCoreExists && !serverRunning,
-                colors = ButtonDefaults.buttonColors(containerColor = Indigo),
-                shape = McShape.ControlCompact,
-                modifier = Modifier.weight(1f)
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary
+                ),
+                shape = McShape.Control,
+                modifier = Modifier.weight(1f).heightIn(min = 48.dp)
             ) {
-                Text("🗜️ Giải Mã ZIP / .mrpack", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                Text("Giải Mã ZIP / .mrpack", fontSize = 12.sp, fontWeight = FontWeight.Bold)
             }
         }
 
@@ -3821,18 +3911,18 @@ private fun ModPackDecoderAndTransferCard(
             OutlinedButton(
                 onClick = { multiJarLauncher.launch(arrayOf("application/java-archive", "*/*")) },
                 enabled = activeCoreExists && !serverRunning,
-                shape = McShape.ControlCompact,
-                modifier = Modifier.weight(1f)
+                shape = McShape.Control,
+                modifier = Modifier.weight(1f).heightIn(min = 48.dp)
             ) {
-                Text("📑 Chọn Nhiều Tệp .jar", color = Indigo, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                Text("Chọn Nhiều Tệp .jar", color = Indigo, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
             }
             OutlinedButton(
                 onClick = { showServerTransferDialog = true },
                 enabled = activeCoreExists && !serverRunning,
-                shape = McShape.ControlCompact,
-                modifier = Modifier.weight(1f)
+                shape = McShape.Control,
+                modifier = Modifier.weight(1f).heightIn(min = 48.dp)
             ) {
-                Text("🔄 Chuyển Từ Server Cũ", color = Indigo, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                Text("Chuyển Từ Server Cũ", color = Indigo, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
             }
         }
 
@@ -3849,20 +3939,20 @@ private fun ModPackDecoderAndTransferCard(
                     exportZipLauncher.launch("full_mods_${safeCore}.zip")
                 },
                 enabled = activeCoreExists && hasInstalledMods,
-                shape = McShape.ControlCompact,
-                modifier = Modifier.weight(1f)
+                shape = McShape.Control,
+                modifier = Modifier.weight(1f).heightIn(min = 48.dp)
             ) {
-                Text("📤 Xuất Full Mod ra ZIP", color = Indigo, fontSize = 11.sp)
+                Text("Xuất Full Mod ra ZIP", color = Indigo, fontSize = 12.sp)
             }
             OutlinedButton(
                 onClick = { showFull56List = !showFull56List },
-                shape = McShape.ControlCompact,
-                modifier = Modifier.weight(1f)
+                shape = McShape.Control,
+                modifier = Modifier.weight(1f).heightIn(min = 48.dp)
             ) {
                 Text(
-                    if (showFull56List) "🔼 Thu gọn 6 Nhóm Mod" else "📋 Xem 6 Nhóm (Đã cài $downloaded56Count/56)",
+                    if (showFull56List) "Thu gọn 6 Nhóm Mod" else "Xem 6 Nhóm ($downloaded56Count/56)",
                     color = Mint,
-                    fontSize = 11.sp,
+                    fontSize = 12.sp,
                     fontWeight = FontWeight.Bold
                 )
             }
@@ -3873,13 +3963,13 @@ private fun ModPackDecoderAndTransferCard(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(McShape.Control)
                     .background(FieldGray)
                     .padding(10.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Text(
-                    "🗂️ Phân loại 56 Mod theo 6 Nhóm Chức Năng (Bấm chọn nhóm để lọc hoặc cài nguyên nhóm):",
+                    "Phân loại 56 Mod theo 6 Nhóm Chức Năng (Bấm chọn nhóm để lọc hoặc cài nguyên nhóm):",
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Bold,
                     color = Indigo
@@ -3893,19 +3983,19 @@ private fun ModPackDecoderAndTransferCard(
                     val allSelected = selectedCategoryGroup == "ALL"
                     Box(
                         modifier = Modifier
-                            .clip(RoundedCornerShape(8.dp))
-                            .background(if (allSelected) Indigo else MaterialTheme.colorScheme.surface)
+                            .clip(McShape.Chip)
+                            .background(if (allSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface)
                             .clickable { selectedCategoryGroup = "ALL" }
-                            .padding(horizontal = 9.dp, vertical = 5.dp)
+                            .padding(horizontal = 10.dp, vertical = 6.dp)
                     ) {
                         Text(
                             if (downloaded56Count >= all56Items.size) {
-                                "✅ Tất cả 6 Nhóm (Đã cài $downloaded56Count/${all56Items.size})"
+                                "Tất cả 6 Nhóm (Đã cài $downloaded56Count/${all56Items.size})"
                             } else {
-                                "📦 Tất cả 6 Nhóm ($downloaded56Count/${all56Items.size})"
+                                "Tất cả 6 Nhóm ($downloaded56Count/${all56Items.size})"
                             },
-                            color = if (allSelected) Color.White else Indigo,
-                            fontSize = 10.sp,
+                            color = if (allSelected) MaterialTheme.colorScheme.onPrimary else Indigo,
+                            fontSize = 12.sp,
                             fontWeight = FontWeight.Bold
                         )
                     }
@@ -3914,33 +4004,34 @@ private fun ModPackDecoderAndTransferCard(
                         val (installedInGroup, groupCount) = groupCountsByTitle[groupName] ?: (0 to 0)
                         val isGroupFull = groupCount > 0 && installedInGroup >= groupCount
                         val isGroupSelected = selectedCategoryGroup == groupName
+                        val cleanGroupName = stripLeadingDecorEmoji(groupName)
                         Box(
                             modifier = Modifier
-                                .clip(RoundedCornerShape(8.dp))
+                                .clip(McShape.Chip)
                                 .background(
                                     when {
-                                        isGroupSelected -> Indigo
+                                        isGroupSelected -> MaterialTheme.colorScheme.primary
                                         isGroupFull -> MintSoft
                                         else -> MaterialTheme.colorScheme.surface
                                     }
                                 )
                                 .clickable { selectedCategoryGroup = groupName }
-                                .padding(horizontal = 9.dp, vertical = 5.dp)
+                                .padding(horizontal = 10.dp, vertical = 6.dp)
                         ) {
                             Text(
                                 if (isGroupFull) {
-                                    "✅ $groupName (Đã cài $installedInGroup/$groupCount)"
+                                    "$cleanGroupName (Đã cài $installedInGroup/$groupCount)"
                                 } else if (installedInGroup > 0) {
-                                    "$groupName (Đã cài $installedInGroup/$groupCount)"
+                                    "$cleanGroupName (Đã cài $installedInGroup/$groupCount)"
                                 } else {
-                                    "$groupName (0/$groupCount)"
+                                    "$cleanGroupName (0/$groupCount)"
                                 },
                                 color = when {
-                                    isGroupSelected -> Color.White
+                                    isGroupSelected -> MaterialTheme.colorScheme.onPrimary
                                     isGroupFull -> Mint
                                     else -> MaterialTheme.colorScheme.onSurface
                                 },
-                                fontSize = 10.sp,
+                                fontSize = 12.sp,
                                 fontWeight = if (isGroupSelected || isGroupFull) FontWeight.Bold else FontWeight.SemiBold
                             )
                         }
@@ -3951,19 +4042,20 @@ private fun ModPackDecoderAndTransferCard(
                 if (selectedCategoryGroup != "ALL") {
                     val (installedInSelectedGroup, groupOnlyCount) = groupCountsByTitle[selectedCategoryGroup] ?: (0 to 0)
                     val missingInSelectedGroup = (groupOnlyCount - installedInSelectedGroup).coerceAtLeast(0)
+                    val cleanSelectedGroup = stripLeadingDecorEmoji(selectedCategoryGroup)
 
                     if (installedInSelectedGroup >= groupOnlyCount) {
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(8.dp))
+                                .clip(McShape.Control)
                                 .background(MintSoft)
                                 .padding(horizontal = 10.dp, vertical = 8.dp)
                         ) {
                             Text(
-                                "✅ Nhóm '$selectedCategoryGroup' đã tải & cài đặt đủ ($installedInSelectedGroup/$groupOnlyCount Mod)",
+                                "Nhóm '$cleanSelectedGroup' đã tải & cài đặt đủ ($installedInSelectedGroup/$groupOnlyCount Mod)",
                                 color = Mint,
-                                fontSize = 11.sp,
+                                fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold
                             )
                         }
@@ -3977,20 +4069,22 @@ private fun ModPackDecoderAndTransferCard(
                                 )
                             },
                             enabled = activeCoreExists && !serverRunning,
-                            colors = ButtonDefaults.buttonColors(containerColor = Indigo),
-                            shape = McShape.ControlCompact,
-                            modifier = Modifier.fillMaxWidth()
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.primary,
+                                contentColor = MaterialTheme.colorScheme.onPrimary
+                            ),
+                            shape = McShape.Control,
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                         ) {
                             Text(
                                 if (installedInSelectedGroup > 0) {
-                                    "➕ Đã cài $installedInSelectedGroup/$groupOnlyCount · Tải bổ sung $missingInSelectedGroup Mod thiếu của '$selectedCategoryGroup'"
-                                } else if (selectedCategoryGroup == "🧱 Thư viện Lõi") {
-                                    "⚡ Tải & Cài trọn bộ $selectedCategoryGroup ($groupOnlyCount Mod • MC $effectiveMcVer)"
+                                    "Đã cài $installedInSelectedGroup/$groupOnlyCount · Tải bổ sung $missingInSelectedGroup Mod thiếu của '$cleanSelectedGroup'"
+                                } else if (selectedCategoryGroup.contains("Thư viện Lõi")) {
+                                    "Tải & Cài trọn bộ $cleanSelectedGroup ($groupOnlyCount Mod • MC $effectiveMcVer)"
                                 } else {
-                                    "⚡ Tải & Cài Nhóm '$selectedCategoryGroup' ($groupOnlyCount Mod + Kèm Thư viện Lõi • MC $effectiveMcVer)"
+                                    "Tải & Cài Nhóm '$cleanSelectedGroup' ($groupOnlyCount Mod + Kèm Thư viện Lõi • MC $effectiveMcVer)"
                                 },
-                                color = Color.White,
-                                fontSize = 11.sp,
+                                fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold
                             )
                         }
@@ -4001,10 +4095,11 @@ private fun ModPackDecoderAndTransferCard(
                 OutlinedTextField(
                     value = catalogSearchQuery,
                     onValueChange = { catalogSearchQuery = it },
-                    placeholder = { Text("🔍 Tìm trong 56 Mod (VD: Macaw, Farmer, Lithium, Voice, Waystones...)", fontSize = 11.sp) },
+                    placeholder = { Text("Tìm trong 56 Mod (VD: Macaw, Farmer, Lithium, Voice, Waystones...)", fontSize = 12.sp) },
+                    leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null, modifier = Modifier.size(18.dp)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
-                    shape = McShape.ControlCompact
+                    shape = McShape.Control
                 )
 
                 // Hiển thị danh sách Mod theo từng nhóm rõ ràng (LazyColumn mượt 60-120FPS)
@@ -4028,6 +4123,7 @@ private fun ModPackDecoderAndTransferCard(
                     groupedDisplay.forEach { (grpTitle, grpItems) ->
                         val grpInstalledCount = grpItems.count { matchedModBySlug[it.slug] != null }
                         val grpIsFull = grpItems.isNotEmpty() && grpInstalledCount >= grpItems.size
+                        val cleanGrpTitle = stripLeadingDecorEmoji(grpTitle)
                         item(key = "grp_hdr_$grpTitle") {
                             Row(
                                 modifier = Modifier
@@ -4037,8 +4133,8 @@ private fun ModPackDecoderAndTransferCard(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    "$grpTitle (Đã cài $grpInstalledCount/${grpItems.size} mod)",
-                                    fontSize = 11.sp,
+                                    "$cleanGrpTitle (Đã cài $grpInstalledCount/${grpItems.size} mod)",
+                                    fontSize = 12.sp,
                                     fontWeight = FontWeight.ExtraBold,
                                     color = if (grpIsFull) Mint else Indigo,
                                     modifier = Modifier.weight(1f)
@@ -4046,23 +4142,23 @@ private fun ModPackDecoderAndTransferCard(
                                 if (selectedCategoryGroup == "ALL") {
                                     if (grpIsFull) {
                                         Text(
-                                            "✅ Đã cài đủ (${grpInstalledCount}/${grpItems.size})",
-                                            fontSize = 10.sp,
+                                            "Đã cài đủ (${grpInstalledCount}/${grpItems.size})",
+                                            fontSize = 12.sp,
                                             fontWeight = FontWeight.Bold,
                                             color = Mint,
                                             modifier = Modifier
-                                                .clip(RoundedCornerShape(6.dp))
+                                                .clip(McShape.Chip)
                                                 .background(MintSoft)
-                                                .padding(horizontal = 6.dp, vertical = 2.dp)
+                                                .padding(horizontal = 8.dp, vertical = 4.dp)
                                         )
                                     } else {
                                         Text(
-                                            if (grpInstalledCount > 0) "➕ Tải thiếu (${grpItems.size - grpInstalledCount} mod)" else "⚡ Cài nhóm này",
-                                            fontSize = 10.sp,
+                                            if (grpInstalledCount > 0) "Tải thiếu (${grpItems.size - grpInstalledCount} mod)" else "Cài nhóm này",
+                                            fontSize = 12.sp,
                                             fontWeight = FontWeight.Bold,
                                             color = Mint,
                                             modifier = Modifier
-                                                .clip(RoundedCornerShape(6.dp))
+                                                .clip(McShape.Chip)
                                                 .clickable(enabled = activeCoreExists && !serverRunning) {
                                                     vm.installUserScreenshotModCategory(
                                                         categoryGroup = grpTitle,
@@ -4070,7 +4166,7 @@ private fun ModPackDecoderAndTransferCard(
                                                         customMcVersion = selectedCustomVersion
                                                     )
                                                 }
-                                                .padding(horizontal = 6.dp, vertical = 2.dp)
+                                                .padding(horizontal = 8.dp, vertical = 4.dp)
                                         )
                                     }
                                 }
@@ -4122,11 +4218,11 @@ private fun ModPackDecoderAndTransferCard(
                                     Spacer(Modifier.height(2.dp))
                                     Text(
                                         if (matchedMod != null) {
-                                            "✅ Đã tải tệp: ${matchedMod.fileName} (${matchedMod.sizeText})"
+                                            "Đã tải tệp: ${matchedMod.fileName} (${matchedMod.sizeText})"
                                         } else {
                                             "Chưa tải (${item.originalJarName})"
                                         },
-                                        fontSize = 11.sp,
+                                        fontSize = 12.sp,
                                         color = if (matchedMod != null) Mint else Muted,
                                         fontWeight = if (matchedMod != null) FontWeight.SemiBold else FontWeight.Normal,
                                         maxLines = 1,
@@ -4138,14 +4234,14 @@ private fun ModPackDecoderAndTransferCard(
                                     Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                         Box(
                                             modifier = Modifier
-                                                .clip(RoundedCornerShape(6.dp))
+                                                .clip(McShape.Chip)
                                                 .background(if (isEnabledMod) MintSoft else CoralSoft)
                                                 .padding(horizontal = 7.dp, vertical = 3.dp)
                                         ) {
                                             Text(
-                                                if (isEnabledMod) "🟢 Đang bật" else "⏸ Đang tắt",
+                                                if (isEnabledMod) "Đang bật" else "Đang tắt",
                                                 color = if (isEnabledMod) Mint else Coral,
-                                                fontSize = 11.sp,
+                                                fontSize = 12.sp,
                                                 fontWeight = FontWeight.Bold
                                             )
                                         }
@@ -4163,12 +4259,15 @@ private fun ModPackDecoderAndTransferCard(
                                             vm.installSingleCatalogMod(item, customMcVersion = selectedCustomVersion)
                                         },
                                         enabled = activeCoreExists && !serverRunning,
-                                        colors = ButtonDefaults.buttonColors(containerColor = Indigo),
-                                        shape = RoundedCornerShape(8.dp),
-                                        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 10.dp, vertical = 5.dp),
-                                        modifier = Modifier.height(34.dp)
+                                        colors = ButtonDefaults.buttonColors(
+                                            containerColor = MaterialTheme.colorScheme.primary,
+                                            contentColor = MaterialTheme.colorScheme.onPrimary
+                                        ),
+                                        shape = McShape.Control,
+                                        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                                        modifier = Modifier.heightIn(min = 44.dp)
                                     ) {
-                                        Text("➕ Cài", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                        Text("Cài", fontSize = 12.sp, fontWeight = FontWeight.Bold)
                                     }
                                 }
                             }
@@ -4182,11 +4281,12 @@ private fun ModPackDecoderAndTransferCard(
     pendingCatalogModToggle?.let { (catalogItem, modEntry) ->
         val willEnable = !modEntry.isEnabled
         AlertDialog(
+            shape = McShape.Dialog,
             onDismissRequest = { pendingCatalogModToggle = null },
             title = {
                 Text(
-                    if (willEnable) "🟢 Xác nhận BẬT Mod '${catalogItem.title}'?"
-                    else "⚠️ Cảnh báo trước khi TẮT Mod '${catalogItem.title}'?",
+                    if (willEnable) "Xác nhận BẬT Mod '${catalogItem.title}'?"
+                    else "Cảnh báo trước khi TẮT Mod '${catalogItem.title}'?",
                     fontSize = 15.sp,
                     fontWeight = FontWeight.ExtraBold
                 )
@@ -4194,8 +4294,8 @@ private fun ModPackDecoderAndTransferCard(
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(
-                        "Nhóm phân loại: ${catalogItem.categoryGroup} • Tệp: ${modEntry.fileName} (${modEntry.sizeText})",
-                        fontSize = 11.sp,
+                        "Nhóm phân loại: ${stripLeadingDecorEmoji(catalogItem.categoryGroup)} • Tệp: ${modEntry.fileName} (${modEntry.sizeText})",
+                        fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
                         color = Indigo
                     )
@@ -4206,13 +4306,14 @@ private fun ModPackDecoderAndTransferCard(
                                 "• Phạm vi: ${catalogItem.scopeVi}\n\n" +
                                 "Hãy đảm bảo Server đang dừng và đã bật các Thư viện Lõi cần thiết trước khi khởi động."
                         } else {
+                            val cleanGroup = stripLeadingDecorEmoji(catalogItem.categoryGroup)
                             "Bạn sắp TẮT mod '${catalogItem.title}' (${catalogItem.descVi}).\n\n" +
                                 (if (catalogItem.categoryGroup.contains("Thư viện Lõi")) {
-                                    "🚨 CẢNH BÁO ĐẶC BIỆT: Đây là Mod thuộc nhóm '🧱 Thư viện Lõi'! Nếu bạn tắt mod này, các mod khác phụ thuộc vào nó sẽ bị lỗi không thể khởi động Server!"
+                                    "CẢNH BÁO ĐẶC BIỆT: Đây là Mod thuộc nhóm '$cleanGroup'! Nếu bạn tắt mod này, các mod khác phụ thuộc vào nó sẽ bị lỗi không thể khởi động Server!"
                                 } else if (catalogItem.scopeVi.contains("Server + Client")) {
-                                    "⚠️ CẢNH BÁO DỮ LIỆU THẾ GIỚI: Đây là Mod thêm nội dung (${catalogItem.categoryGroup}). Nếu bạn tắt mod này rồi mở Map đã từng đặt các khối/vật phẩm của mod, những khối đó trong Map sẽ biến mất!"
+                                    "CẢNH BÁO DỮ LIỆU THẾ GIỚI: Đây là Mod thêm nội dung ($cleanGroup). Nếu bạn tắt mod này rồi mở Map đã từng đặt các khối/vật phẩm của mod, những khối đó trong Map sẽ biến mất!"
                                 } else {
-                                    "ℹ️ Đây là Mod Tối ưu / Server-side (${catalogItem.categoryGroup}). Bạn có thể tắt/bật an toàn mà không làm mất khối trong Map, nhưng tốc độ TPS/RAM có thể giảm."
+                                    "Đây là Mod Tối ưu / Server-side ($cleanGroup). Bạn có thể tắt/bật an toàn mà không làm mất khối trong Map, nhưng tốc độ TPS/RAM có thể giảm."
                                 })
                         },
                         fontSize = 12.sp,
@@ -4227,11 +4328,13 @@ private fun ModPackDecoderAndTransferCard(
                         pendingCatalogModToggle = null
                         vm.toggleModEnabled(targetFile)
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = if (willEnable) Mint else Coral)
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = if (willEnable) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+                        contentColor = if (willEnable) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onError
+                    )
                 ) {
                     Text(
-                        if (willEnable) "🟢 Đồng ý Bật Mod" else "⏸ Đồng ý Tắt Mod",
-                        color = Color.White,
+                        if (willEnable) "Đồng ý Bật Mod" else "Đồng ý Tắt Mod",
                         fontWeight = FontWeight.Bold
                     )
                 }
@@ -4246,8 +4349,9 @@ private fun ModPackDecoderAndTransferCard(
 
     if (showServerTransferDialog) {
         AlertDialog(
+            shape = McShape.Dialog,
             onDismissRequest = { showServerTransferDialog = false },
-            title = { Text("🔄 Chuyển Mod & Config Từ Server Khác", fontSize = 15.sp, fontWeight = FontWeight.Bold) },
+            title = { Text("Chuyển Mod & Config Từ Server Khác", fontSize = 15.sp, fontWeight = FontWeight.Bold) },
             text = {
                 Column(
                     modifier = Modifier.verticalScroll(rememberScrollState()),
@@ -4255,7 +4359,7 @@ private fun ModPackDecoderAndTransferCard(
                 ) {
                     if (otherServers.isEmpty()) {
                         Text(
-                            "Hiện chỉ có 1 server trong ứng dụng. Nếu bộ mod cũ của bạn nằm trong thư mục điện thoại hoặc từ launcher khác (Pojav/Zalith/FCL), hãy bấm nút '📂 Tải Thư Mục Full Mod' hoặc '⚡ Dọn Mod Lạ & Tải ĐỦ 56/56 Mod Gốc' nhé!",
+                            "Hiện chỉ có 1 server trong ứng dụng. Nếu bộ mod cũ của bạn nằm trong thư mục điện thoại hoặc từ launcher khác (Pojav/Zalith/FCL), hãy bấm nút 'Tải Thư Mục Full Mod' hoặc 'Dọn Mod Lạ & Tải ĐỦ 56/56 Mod Gốc' nhé!",
                             color = Muted,
                             fontSize = 12.sp
                         )
@@ -4275,8 +4379,8 @@ private fun ModPackDecoderAndTransferCard(
                                     showServerTransferDialog = false
                                     vm.copyModsFromAnotherServer(srv.dirName, copyConfigsToo)
                                 },
-                                modifier = Modifier.fillMaxWidth(),
-                                shape = McShape.ControlCompact
+                                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                                shape = McShape.Control
                             ) {
                                 Text(
                                     "Chuyển từ: ${srv.name} (${srv.core.displayName} ${srv.version})",
@@ -4302,13 +4406,14 @@ private fun ModPackDecoderAndTransferCard(
         var forceReinstallAll by remember { mutableStateOf(false) }
         val missingCountDialog = (all56Items.size - downloaded56Count).coerceAtLeast(0)
         AlertDialog(
+            shape = McShape.Dialog,
             onDismissRequest = { showAutoPackConfirmDialog = false },
             title = {
                 Text(
                     if (downloaded56Count >= all56Items.size) {
-                        "✅ Đã Cài Đủ 56/56 Mod (MC $effectiveMcVer)"
+                        "Đã Cài Đủ 56/56 Mod (MC $effectiveMcVer)"
                     } else {
-                        "⚡ Cài Đặt Bộ 56 Mod Gốc (MC $effectiveMcVer)"
+                        "Cài Đặt Bộ 56 Mod Gốc (MC $effectiveMcVer)"
                     },
                     fontSize = 15.sp,
                     fontWeight = FontWeight.Bold
@@ -4322,46 +4427,46 @@ private fun ModPackDecoderAndTransferCard(
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(8.dp))
+                            .clip(McShape.Control)
                             .background(if (downloaded56Count >= all56Items.size) MintSoft else IndigoSoft)
                             .padding(8.dp)
                     ) {
                         Text(
                             if (downloaded56Count >= all56Items.size) {
-                                "✅ Máy chủ đã tải & cài đặt đủ 56/56 Mod! Hệ thống sẽ không tải lại các mod đã có (trừ khi bạn tích chọn 'Tải lại từ đầu' bên dưới)."
+                                "Máy chủ đã tải & cài đặt đủ 56/56 Mod! Hệ thống sẽ không tải lại các mod đã có (trừ khi bạn tích chọn 'Tải lại từ đầu' bên dưới)."
                             } else {
-                                "📊 Trạng thái hiện tại: Đã cài $downloaded56Count/56 Mod · Còn thiếu $missingCountDialog Mod.\nHệ thống sẽ giữ nguyên $downloaded56Count mod đã có và CHỈ TẢI BỔ SUNG $missingCountDialog mod còn thiếu!"
+                                "Trạng thái hiện tại: Đã cài $downloaded56Count/56 Mod · Còn thiếu $missingCountDialog Mod.\nHệ thống sẽ giữ nguyên $downloaded56Count mod đã có và CHỈ TẢI BỔ SUNG $missingCountDialog mod còn thiếu!"
                             },
-                            fontSize = 11.sp,
+                            fontSize = 12.sp,
                             color = if (downloaded56Count >= all56Items.size) Mint else Indigo,
                             fontWeight = FontWeight.SemiBold,
-                            lineHeight = 15.sp
+                            lineHeight = 16.sp
                         )
                     }
                     Text(
-                        "• ⚡ Tối ưu & Chống Lag (14 Mod): Alternate Current, C2ME, Chunky, Debugify, EntityCulling, FerriteCore, Ksyxis, Lithium, ModernFix-mVUS, NoisiumForked, ServerCore, Sodium, Stfu, ThreadTweak.\n" +
-                            "• 🧱 Thư viện Lõi (11 Mod): Architectury API, Balm, Cloth Config, Fabric API, Forge Config API Port, JamLib, MaLiLib, Player Animation Lib, Polymer, Puzzles Lib, YACL.\n" +
-                            "• 🏠 Nội thất Macaw's & Xây dựng (14 Mod): Trọn bộ 12 mod Macaw's + Furnish + Litematica.\n" +
-                            "• 🍳 Ẩm thực & Nông trại (8 Mod): Farmer's Delight Refabricated, 3D Placeable Food, Chef's Delight, Cooking for Blockheads, Crate Delight, More Delight, Rustic Delight, Ube's Delight.\n" +
-                            "• 🌿 Tiện ích & Voice Chat (6 Mod): Simple Voice Chat, Waystones, AppleSkin, Emotecraft, Quick Leaf Decay, RightClickHarvest.\n" +
-                            "• 🐾 Động vật & Sinh vật (3 Mod): Animal Garden (Manatee & Mouse), Tom's Mobs.",
-                        fontSize = 11.sp,
+                        "• Tối ưu & Chống Lag (14 Mod): Alternate Current, C2ME, Chunky, Debugify, EntityCulling, FerriteCore, Ksyxis, Lithium, ModernFix-mVUS, NoisiumForked, ServerCore, Sodium, Stfu, ThreadTweak.\n" +
+                            "• Thư viện Lõi (11 Mod): Architectury API, Balm, Cloth Config, Fabric API, Forge Config API Port, JamLib, MaLiLib, Player Animation Lib, Polymer, Puzzles Lib, YACL.\n" +
+                            "• Nội thất Macaw's & Xây dựng (14 Mod): Trọn bộ 12 mod Macaw's + Furnish + Litematica.\n" +
+                            "• Ẩm thực & Nông trại (8 Mod): Farmer's Delight Refabricated, 3D Placeable Food, Chef's Delight, Cooking for Blockheads, Crate Delight, More Delight, Rustic Delight, Ube's Delight.\n" +
+                            "• Tiện ích & Voice Chat (6 Mod): Simple Voice Chat, Waystones, AppleSkin, Emotecraft, Quick Leaf Decay, RightClickHarvest.\n" +
+                            "• Động vật & Sinh vật (3 Mod): Animal Garden (Manatee & Mouse), Tom's Mobs.",
+                        fontSize = 12.sp,
                         color = Muted,
-                        lineHeight = 16.sp
+                        lineHeight = 17.sp
                     )
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(8.dp))
+                            .clip(McShape.Control)
                             .background(FieldGray)
                             .clickable { cleanAllNon56 = !cleanAllNon56 }
                             .padding(8.dp)
                     ) {
                         Checkbox(checked = cleanAllNon56, onCheckedChange = { cleanAllNon56 = it })
                         Text(
-                            "🧹 Dọn sạch các mod lạ không nằm trong 56 mod này (Khuyên dùng để sửa dứt điểm lỗi server)",
-                            fontSize = 11.sp,
+                            "Dọn sạch các mod lạ không nằm trong 56 mod này (Khuyên dùng để sửa dứt điểm lỗi server)",
+                            fontSize = 12.sp,
                             fontWeight = FontWeight.SemiBold
                         )
                     }
@@ -4370,15 +4475,15 @@ private fun ModPackDecoderAndTransferCard(
                             verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(8.dp))
+                                .clip(McShape.Control)
                                 .background(FieldGray)
                                 .clickable { forceReinstallAll = !forceReinstallAll }
                                 .padding(8.dp)
                         ) {
                             Checkbox(checked = forceReinstallAll, onCheckedChange = { forceReinstallAll = it })
                             Text(
-                                "🔄 Tải lại từ đầu cả $downloaded56Count mod đã cài (Chỉ bật nếu file mod cũ bị hỏng)",
-                                fontSize = 11.sp
+                                "Tải lại từ đầu cả $downloaded56Count mod đã cài (Chỉ bật nếu file mod cũ bị hỏng)",
+                                fontSize = 12.sp
                             )
                         }
                     }
@@ -4394,7 +4499,10 @@ private fun ModPackDecoderAndTransferCard(
                             forceReinstallAll = forceReinstallAll
                         )
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = Mint)
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary
+                    )
                 ) {
                     Text(
                         if (!forceReinstallAll && missingCountDialog in 1 until all56Items.size) {
@@ -4404,7 +4512,6 @@ private fun ModPackDecoderAndTransferCard(
                         } else {
                             "Tải & Cài Đủ 56 Mod ($effectiveMcVer)"
                         },
-                        color = Color.White,
                         fontWeight = FontWeight.Bold
                     )
                 }
@@ -4431,21 +4538,21 @@ private fun ResourcePackConfigCard(
         mutableStateOf(props["require-resource-pack"]?.equals("true", ignoreCase = true) == true)
     }
 
-    McCard(title = "🎨 Quản Lý Gói Tài Nguyên (Resource Pack)") {
+    McCard(title = "Quản Lý Gói Tài Nguyên (Resource Pack)") {
         Text(
-            "💡 Phân biệt rõ 2 cách dùng Gói Tài Nguyên (Texture Pack / Resource Pack):\n" +
-                "1️⃣ Cài riêng trên máy người chơi: Người chơi tự chép tệp .zip vào thư mục `resourcepacks/` trong game của họ (không bắt buộc cài trên server).\n" +
-                "2️⃣ Đồng bộ tự động từ Server: Nhập đường dẫn tải trực tiếp (.zip) bên dưới để mọi người chơi khi vào server đều được tự động tải gói tài nguyên về máy!",
+            "Phân biệt rõ 2 cách dùng Gói Tài Nguyên (Texture Pack / Resource Pack):\n" +
+                "1. Cài riêng trên máy người chơi: Người chơi tự chép tệp .zip vào thư mục `resourcepacks/` trong game của họ (không bắt buộc cài trên server).\n" +
+                "2. Đồng bộ tự động từ Server: Nhập đường dẫn tải trực tiếp (.zip) bên dưới để mọi người chơi khi vào server đều được tự động tải gói tài nguyên về máy!",
             color = Muted,
-            fontSize = 11.sp,
+            fontSize = 12.sp,
             lineHeight = 16.sp
         )
         Spacer(Modifier.height(10.dp))
         OutlinedTextField(
             value = url,
             onValueChange = { url = it },
-            label = { Text("Đường dẫn tải trực tiếp Resource Pack (.zip URL)", fontSize = 11.sp) },
-            placeholder = { Text("https://example.com/resourcepack.zip", fontSize = 11.sp) },
+            label = { Text("Đường dẫn tải trực tiếp Resource Pack (.zip URL)", fontSize = 12.sp) },
+            placeholder = { Text("https://example.com/resourcepack.zip", fontSize = 12.sp) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth()
         )
@@ -4453,8 +4560,8 @@ private fun ResourcePackConfigCard(
         OutlinedTextField(
             value = sha1,
             onValueChange = { sha1 = it },
-            label = { Text("Mã kiểm tra SHA-1 (Tùy chọn, giúp game xác thực tệp)", fontSize = 11.sp) },
-            placeholder = { Text("Để trống nếu chưa có mã SHA-1", fontSize = 11.sp) },
+            label = { Text("Mã kiểm tra SHA-1 (Tùy chọn, giúp game xác thực tệp)", fontSize = 12.sp) },
+            placeholder = { Text("Để trống nếu chưa có mã SHA-1", fontSize = 12.sp) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth()
         )
@@ -4462,8 +4569,8 @@ private fun ResourcePackConfigCard(
         OutlinedTextField(
             value = prompt,
             onValueChange = { prompt = it },
-            label = { Text("Lời nhắn hiển thị khi mời người chơi tải gói", fontSize = 11.sp) },
-            placeholder = { Text("Hãy tải gói tài nguyên của server để hiển thị đầy đủ hình ảnh!", fontSize = 11.sp) },
+            label = { Text("Lời nhắn hiển thị khi mời người chơi tải gói", fontSize = 12.sp) },
+            placeholder = { Text("Hãy tải gói tài nguyên của server để hiển thị đầy đủ hình ảnh!", fontSize = 12.sp) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth()
         )
@@ -4472,7 +4579,7 @@ private fun ResourcePackConfigCard(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(8.dp))
+                .clip(McShape.Control)
                 .background(FieldGray)
                 .clickable { requirePack = !requirePack }
                 .padding(horizontal = 10.dp, vertical = 6.dp)
@@ -4480,7 +4587,7 @@ private fun ResourcePackConfigCard(
             Checkbox(checked = requirePack, onCheckedChange = { requirePack = it })
             Text(
                 "Bắt buộc người chơi phải chấp nhận Gói tài nguyên mới được vào server (require-resource-pack)",
-                fontSize = 11.sp,
+                fontSize = 12.sp,
                 modifier = Modifier.weight(1f)
             )
         }
@@ -4492,11 +4599,14 @@ private fun ResourcePackConfigCard(
             Button(
                 onClick = { vm.applyServerResourcePack(url, sha1, prompt, requirePack) },
                 enabled = activeCoreExists,
-                colors = ButtonDefaults.buttonColors(containerColor = Mint),
-                shape = McShape.ControlCompact,
-                modifier = Modifier.weight(1f)
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary
+                ),
+                shape = McShape.Control,
+                modifier = Modifier.weight(1f).heightIn(min = 48.dp)
             ) {
-                Text("💾 Lưu Gói Tài Nguyên Server", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                Text("Lưu Gói Tài Nguyên Server", fontSize = 12.sp, fontWeight = FontWeight.Bold)
             }
             if (url.isNotBlank()) {
                 OutlinedButton(
@@ -4508,9 +4618,10 @@ private fun ResourcePackConfigCard(
                         vm.applyServerResourcePack("", "", "", false)
                     },
                     enabled = activeCoreExists,
-                    shape = McShape.ControlCompact
+                    shape = McShape.Control,
+                    modifier = Modifier.heightIn(min = 48.dp)
                 ) {
-                    Text("Xóa", color = Coral, fontSize = 11.sp)
+                    Text("Xóa", color = Coral, fontSize = 12.sp)
                 }
             }
         }

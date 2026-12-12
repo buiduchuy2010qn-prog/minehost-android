@@ -13,25 +13,25 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material.icons.outlined.ExpandLess
-import androidx.compose.material.icons.outlined.ExpandMore
-import androidx.compose.material.icons.outlined.Extension
-import androidx.compose.material.icons.outlined.Image
-import androidx.compose.material.icons.outlined.KeyboardArrowDown
-import androidx.compose.material.icons.outlined.KeyboardArrowUp
-import androidx.compose.material.icons.outlined.Map
-import androidx.compose.material.icons.outlined.PlayArrow
-import androidx.compose.material.icons.outlined.Refresh
-import androidx.compose.material.icons.outlined.Save
-import androidx.compose.material.icons.outlined.Stop
-import androidx.compose.material.icons.outlined.Tune
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.ExpandLess
+import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.material.icons.rounded.Extension
+import androidx.compose.material.icons.rounded.Image
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.KeyboardArrowUp
+import androidx.compose.material.icons.rounded.Map
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Save
+import androidx.compose.material.icons.rounded.Stop
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -86,6 +86,7 @@ import com.mineserve.mobile.ui.theme.Mint
 import com.mineserve.mobile.ui.theme.MintSoft
 import com.mineserve.mobile.ui.theme.Muted
 import com.mineserve.mobile.ui.theme.TrackBg
+import com.mineserve.mobile.ui.theme.mineHostColors
 import kotlinx.coroutines.flow.collectLatest
 import kotlin.math.roundToInt
 
@@ -115,6 +116,7 @@ fun ServerManagementScreen(
     var expandedStorageServerName by remember { mutableStateOf<String?>(null) }
     var showQuickTuner by remember { mutableStateOf(true) }
     val snackbarHostState = remember { SnackbarHostState() }
+    val semantic = MaterialTheme.mineHostColors
 
     val loadedViewDist = (props["view-distance"]?.toIntOrNull() ?: 12).coerceIn(4, 32)
     val loadedSimDist = (props["simulation-distance"]?.toIntOrNull() ?: 8).coerceIn(4, 16)
@@ -156,18 +158,18 @@ fun ServerManagementScreen(
 
             // ── 0. Danh sách các Server riêng hiện có & Dung lượng từng Server / từng File Map ──
             McCard(
-                title = "🗂️ Quản Lý Các Server Riêng (${config.installedCores.size} máy chủ)",
+                title = "Quản Lý Các Server Riêng (${config.installedCores.size} máy chủ)",
                 trailing = {
-                    TextButton(onClick = { vm.refreshServerStorage() }) {
-                        Text("🔄 Tính dung lượng", color = Mint, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    TextButton(onClick = { vm.refreshServerStorage() }, modifier = Modifier.heightIn(min = 44.dp)) {
+                        Text("Tính dung lượng", color = Mint, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                     }
                 }
             ) {
                 Text(
                     "Mỗi Server có thư mục riêng, Map riêng, bộ Mod riêng và dung lượng hiển thị chi tiết tới từng tệp trong Map:",
                     color = Muted,
-                    fontSize = 11.sp,
-                    lineHeight = 15.sp
+                    fontSize = 12.sp,
+                    lineHeight = 16.sp
                 )
                 Spacer(Modifier.height(10.dp))
 
@@ -187,7 +189,7 @@ fun ServerManagementScreen(
                             Column(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .clip(RoundedCornerShape(12.dp))
+                                    .clip(McShape.Card)
                                     .background(if (isSelected) MintSoft else FieldBg)
                                     .padding(12.dp),
                                 verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -211,22 +213,22 @@ fun ServerManagementScreen(
                                             )
                                             Spacer(Modifier.size(6.dp))
                                             StatusPill(
-                                                if (isSelected && state.isRunning) "🟢 Đang chạy"
-                                                else if (isSelected) "✅ Đang chọn"
-                                                else "⚪ Server riêng",
+                                                if (isSelected && state.isRunning) "Đang chạy"
+                                                else if (isSelected) "Đang chọn"
+                                                else "Server riêng",
                                                 if (isSelected) Mint else Indigo
                                             )
                                         }
                                         Text(
                                             "${srv.core.displayName} · MC ${srv.version} · Thư mục: ${srv.dirName}",
                                             color = Muted,
-                                            fontSize = 11.sp
+                                            fontSize = 12.sp
                                         )
                                         if (storage != null) {
                                             Text(
-                                                "💾 Tổng Server: ${vm.formatStorageBytes(storage.totalBytes)} • 🌍 Map (${storage.activeWorldName}): ${vm.formatStorageBytes(storage.worldBytes)} • 🧩 Mod/Plugin: ${vm.formatStorageBytes(storage.modsBytes + storage.pluginsBytes)}",
+                                                "Tổng Server: ${vm.formatStorageBytes(storage.totalBytes)} • Map (${storage.activeWorldName}): ${vm.formatStorageBytes(storage.worldBytes)} • Mod/Plugin: ${vm.formatStorageBytes(storage.modsBytes + storage.pluginsBytes)}",
                                                 color = Indigo,
-                                                fontSize = 11.sp,
+                                                fontSize = 12.sp,
                                                 fontWeight = FontWeight.Bold
                                             )
                                         }
@@ -243,38 +245,42 @@ fun ServerManagementScreen(
                                         Button(
                                             onClick = { vm.setActiveCore(srv.name) },
                                             enabled = !state.isRunning,
-                                            colors = ButtonDefaults.buttonColors(containerColor = Indigo),
-                                            shape = RoundedCornerShape(8.dp)
+                                            colors = ButtonDefaults.buttonColors(containerColor = Indigo, contentColor = MaterialTheme.colorScheme.onPrimary),
+                                            shape = McShape.Control,
+                                            modifier = Modifier.heightIn(min = 44.dp)
                                         ) {
-                                            Text("▶️ Chọn Server này", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                            Text("Chọn Server này", fontSize = 12.sp, fontWeight = FontWeight.Bold)
                                         }
                                     } else {
                                         OutlinedButton(
                                             onClick = { showEditDialog = true },
-                                            shape = RoundedCornerShape(8.dp)
+                                            shape = McShape.Control,
+                                            modifier = Modifier.heightIn(min = 44.dp)
                                         ) {
-                                            Text("✏️ Đổi tên SV", color = Indigo, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                                            Text("Đổi tên SV", color = Indigo, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                                         }
                                     }
                                     OutlinedButton(
                                         onClick = {
                                             expandedStorageServerName = if (isStorageExpanded) null else srv.name
                                         },
-                                        shape = RoundedCornerShape(8.dp)
+                                        shape = McShape.Control,
+                                        modifier = Modifier.heightIn(min = 44.dp)
                                     ) {
                                         Text(
-                                            if (isStorageExpanded) "🔼 Ẩn chi tiết tệp Map" else "📂 Xem dung lượng từng tệp Map",
+                                            if (isStorageExpanded) "Ẩn chi tiết tệp Map" else "Xem dung lượng từng tệp Map",
                                             color = Mint,
-                                            fontSize = 11.sp,
+                                            fontSize = 12.sp,
                                             fontWeight = FontWeight.Bold
                                         )
                                     }
                                     if (!isSelected || !state.isRunning) {
                                         OutlinedButton(
                                             onClick = { serverToDelete = srv },
-                                            shape = RoundedCornerShape(8.dp)
+                                            shape = McShape.Control,
+                                            modifier = Modifier.heightIn(min = 44.dp)
                                         ) {
-                                            Text("🗑️ Xóa SV", color = Coral, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                                            Text("Xóa SV", color = Coral, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                                         }
                                     }
                                 }
@@ -284,45 +290,45 @@ fun ServerManagementScreen(
                                     Column(
                                         modifier = Modifier
                                             .fillMaxWidth()
-                                            .clip(RoundedCornerShape(8.dp))
+                                            .clip(McShape.Control)
                                             .background(TrackBg)
                                             .padding(10.dp),
                                         verticalArrangement = Arrangement.spacedBy(4.dp)
                                     ) {
                                         Text(
-                                            "📊 Chi tiết dung lượng Server '${srv.name}':",
-                                            fontSize = 11.sp,
+                                            "Chi tiết dung lượng Server '${srv.name}':",
+                                            fontSize = 12.sp,
                                             fontWeight = FontWeight.ExtraBold,
                                             color = Indigo
                                         )
-                                        Text("• Tệp Core (${srv.serverFile ?: "server.jar"}): ${vm.formatStorageBytes(storage.coreJarBytes)}", fontSize = 11.sp)
-                                        Text("• Thư mục mods/ & plugins/: ${vm.formatStorageBytes(storage.modsBytes + storage.pluginsBytes)}", fontSize = 11.sp)
-                                        Text("• Thư mục logs/ & crash-reports/: ${vm.formatStorageBytes(storage.logsBytes)}", fontSize = 11.sp)
+                                        Text("• Tệp Core (${srv.serverFile ?: "server.jar"}): ${vm.formatStorageBytes(storage.coreJarBytes)}", fontSize = 12.sp)
+                                        Text("• Thư mục mods/ & plugins/: ${vm.formatStorageBytes(storage.modsBytes + storage.pluginsBytes)}", fontSize = 12.sp)
+                                        Text("• Thư mục logs/ & crash-reports/: ${vm.formatStorageBytes(storage.logsBytes)}", fontSize = 12.sp)
                                         Text(
-                                            "🌍 Các tệp & thư mục bên trong Map '${storage.activeWorldName}' (Tổng: ${vm.formatStorageBytes(storage.worldBytes)}):",
-                                            fontSize = 11.sp,
+                                            "Các tệp & thư mục bên trong Map '${storage.activeWorldName}' (Tổng: ${vm.formatStorageBytes(storage.worldBytes)}):",
+                                            fontSize = 12.sp,
                                             fontWeight = FontWeight.Bold,
                                             color = Mint
                                         )
                                         if (storage.worldFileEntries.isEmpty()) {
-                                            Text("  (Chưa tạo Map — hãy khởi động Server lần đầu để sinh thế giới)", fontSize = 10.sp, color = Muted)
+                                            Text("  (Chưa tạo Map — hãy khởi động Server lần đầu để sinh thế giới)", fontSize = 12.sp, color = Muted)
                                         } else {
                                             storage.worldFileEntries.forEach { entry ->
-                                                val icon = if (entry.isDirectory) "📁" else "📄"
+                                                val typeTag = if (entry.isDirectory) "[Thư mục]" else "[Tệp]"
                                                 val countNote = if (entry.isDirectory) " (${entry.fileCount} tệp)" else ""
                                                 Row(
                                                     modifier = Modifier.fillMaxWidth(),
                                                     horizontalArrangement = Arrangement.SpaceBetween
                                                 ) {
                                                     Text(
-                                                        "$icon ${entry.name}$countNote",
-                                                        fontSize = 10.sp,
+                                                        "$typeTag ${entry.name}$countNote",
+                                                        fontSize = 12.sp,
                                                         color = MaterialTheme.colorScheme.onSurface,
                                                         modifier = Modifier.weight(1f)
                                                     )
                                                     Text(
                                                         vm.formatStorageBytes(entry.sizeBytes),
-                                                        fontSize = 10.sp,
+                                                        fontSize = 12.sp,
                                                         fontWeight = FontWeight.Bold,
                                                         color = Indigo
                                                     )
@@ -343,22 +349,22 @@ fun ServerManagementScreen(
                 ) {
                     Button(
                         onClick = onCreateServer,
-                        colors = ButtonDefaults.buttonColors(containerColor = Mint),
-                        shape = RoundedCornerShape(10.dp),
-                        modifier = Modifier.weight(1f)
+                        colors = ButtonDefaults.buttonColors(containerColor = semantic.success, contentColor = semantic.onSuccess),
+                        shape = McShape.Control,
+                        modifier = Modifier.weight(1f).heightIn(min = 48.dp)
                     ) {
-                        Text("➕ Tạo Thêm Server Riêng Mới (Nhiều Phiên Bản)", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        Text("Tạo Thêm Server Riêng Mới (Nhiều Phiên Bản)", fontSize = 12.5.sp, fontWeight = FontWeight.Bold)
                     }
                 }
             }
 
             // ── 0B. Thùng rác Server (Khôi phục trong vòng 30 ngày & Xóa vĩnh viễn dọn sạch) ──
             McCard(
-                title = "🗑️ Thùng Rác Server (${trashedServers.size} máy chủ • Lưu 30 ngày)",
+                title = "Thùng Rác Server (${trashedServers.size} máy chủ • Lưu 30 ngày)",
                 trailing = {
                     if (trashedServers.isNotEmpty()) {
-                        TextButton(onClick = { confirmEmptyTrash = true }) {
-                            Text("🧹 Dọn sạch thùng rác", color = Coral, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        TextButton(onClick = { confirmEmptyTrash = true }, modifier = Modifier.heightIn(min = 44.dp)) {
+                            Text("Dọn sạch thùng rác", color = Coral, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
@@ -366,15 +372,15 @@ fun ServerManagementScreen(
                 Text(
                     "Khi xóa Server, toàn bộ Map + Mod + Cấu hình được giữ an toàn trong Thùng rác 30 ngày để bạn khôi phục bất cứ lúc nào. Sau 30 ngày hoặc khi bấm 'Xóa vĩnh viễn', hệ thống sẽ dọn sạch 100% dung lượng.",
                     color = Muted,
-                    fontSize = 11.sp,
-                    lineHeight = 15.sp
+                    fontSize = 12.sp,
+                    lineHeight = 16.sp
                 )
                 Spacer(Modifier.height(8.dp))
                 if (trashedServers.isEmpty()) {
                     Text(
-                        "✅ Thùng rác hiện đang trống (không tốn dung lượng bộ nhớ).",
+                        "Thùng rác hiện đang trống (không tốn dung lượng bộ nhớ).",
                         color = Mint,
-                        fontSize = 11.sp,
+                        fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold
                     )
                 } else {
@@ -383,7 +389,7 @@ fun ServerManagementScreen(
                             Column(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .clip(RoundedCornerShape(10.dp))
+                                    .clip(McShape.Control)
                                     .background(CoralSoft)
                                     .padding(10.dp),
                                 verticalArrangement = Arrangement.spacedBy(6.dp)
@@ -395,7 +401,7 @@ fun ServerManagementScreen(
                                 ) {
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
-                                            "🗂️ ${item.name}",
+                                            item.name,
                                             fontSize = 13.sp,
                                             fontWeight = FontWeight.ExtraBold,
                                             color = MaterialTheme.colorScheme.onSurface
@@ -403,10 +409,10 @@ fun ServerManagementScreen(
                                         Text(
                                             "${item.coreName} · MC ${item.version} · Dung lượng: ${vm.formatStorageBytes(item.sizeBytes)}",
                                             color = Muted,
-                                            fontSize = 11.sp
+                                            fontSize = 12.sp
                                         )
                                     }
-                                    StatusPill("⏳ Còn ${item.daysRemaining} ngày", Coral)
+                                    StatusPill("Còn ${item.daysRemaining} ngày", Coral)
                                 }
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
@@ -415,18 +421,18 @@ fun ServerManagementScreen(
                                     Button(
                                         onClick = { vm.restoreTrashedServer(item.trashId) },
                                         enabled = !state.isRunning,
-                                        colors = ButtonDefaults.buttonColors(containerColor = Mint),
-                                        shape = RoundedCornerShape(8.dp),
-                                        modifier = Modifier.weight(1f)
+                                        colors = ButtonDefaults.buttonColors(containerColor = semantic.success, contentColor = semantic.onSuccess),
+                                        shape = McShape.Control,
+                                        modifier = Modifier.weight(1f).heightIn(min = 48.dp)
                                     ) {
-                                        Text("♻️ Khôi phục Server", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                        Text("Khôi phục Server", fontSize = 12.sp, fontWeight = FontWeight.Bold)
                                     }
                                     OutlinedButton(
                                         onClick = { trashItemToPurge = item },
-                                        shape = RoundedCornerShape(8.dp),
-                                        modifier = Modifier.weight(1f)
+                                        shape = McShape.Control,
+                                        modifier = Modifier.weight(1f).heightIn(min = 48.dp)
                                     ) {
-                                        Text("🔥 Xóa vĩnh viễn (Dọn sạch)", color = Coral, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                        Text("Xóa vĩnh viễn (Dọn sạch)", color = Coral, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                                     }
                                 }
                             }
@@ -436,7 +442,7 @@ fun ServerManagementScreen(
             }
 
             // ── 1. Bảng điều khiển nguồn & trạng thái trực tiếp ─────────────
-            McCard(title = "🎛️ Trung tâm Điều khiển Nhanh") {
+            McCard(title = "Trung tâm Điều khiển Nhanh") {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -453,7 +459,7 @@ fun ServerManagementScreen(
                             active?.let { "${it.core.displayName} · MC ${it.version} · Cổng $serverPort" }
                                 ?: "Hãy vào mục Tải xuống để tải Core hoặc nhập máy chủ có sẵn",
                             color = Muted,
-                            fontSize = 11.sp
+                            fontSize = 12.sp
                         )
                     }
                     StatusPill(
@@ -467,14 +473,14 @@ fun ServerManagementScreen(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    StatusPill("🔭 Tầm nhìn: $loadedViewDist Chunk (~${loadedViewDist * 16}m)", Indigo)
-                    StatusPill("⚡ Mô phỏng: $loadedSimDist Chunk", Indigo)
+                    StatusPill("Tầm nhìn: $loadedViewDist Chunk (~${loadedViewDist * 16}m)", Indigo)
+                    StatusPill("Mô phỏng: $loadedSimDist Chunk", Indigo)
                     StatusPill(
-                        if (loadedCracked) "🔓 Cho phép Cracked/Offline" else "🔐 Chỉ Bản quyền (Online)",
+                        if (loadedCracked) "Cho phép Cracked/Offline" else "Chỉ Bản quyền (Online)",
                         if (loadedCracked) Mint else Coral
                     )
                     if (state.isRunning) {
-                        StatusPill("👥 Online: ${onlinePlayers.size} người", Mint)
+                        StatusPill("Online: ${onlinePlayers.size} người", Mint)
                     }
                 }
 
@@ -483,45 +489,45 @@ fun ServerManagementScreen(
                     if (!state.isRunning) {
                         Button(
                             onClick = { vm.startServer() },
-                            colors = ButtonDefaults.buttonColors(containerColor = Mint),
-                            shape = RoundedCornerShape(10.dp),
-                            modifier = Modifier.fillMaxWidth()
+                            colors = ButtonDefaults.buttonColors(containerColor = semantic.success, contentColor = semantic.onSuccess),
+                            shape = McShape.Control,
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                         ) {
-                            Icon(Icons.Outlined.PlayArrow, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
+                            Icon(Icons.Rounded.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.size(6.dp))
-                            Text("Khởi động máy chủ ngay", color = Color.White, fontWeight = FontWeight.Bold)
+                            Text("Khởi động máy chủ ngay", fontWeight = FontWeight.Bold)
                         }
                     } else {
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Button(
                                 onClick = { vm.sendCommand("save-all") },
-                                colors = ButtonDefaults.buttonColors(containerColor = Indigo),
-                                shape = RoundedCornerShape(10.dp),
-                                modifier = Modifier.weight(1f)
+                                colors = ButtonDefaults.buttonColors(containerColor = Indigo, contentColor = MaterialTheme.colorScheme.onPrimary),
+                                shape = McShape.Control,
+                                modifier = Modifier.weight(1f).heightIn(min = 48.dp)
                             ) {
-                                Icon(Icons.Outlined.Save, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
+                                Icon(Icons.Rounded.Save, contentDescription = null, modifier = Modifier.size(16.dp))
                                 Spacer(Modifier.size(4.dp))
-                                Text("Lưu Map", color = Color.White, fontSize = 12.sp)
+                                Text("Lưu Map", fontSize = 12.sp)
                             }
                             Button(
                                 onClick = { vm.restartServer() },
-                                colors = ButtonDefaults.buttonColors(containerColor = Indigo),
-                                shape = RoundedCornerShape(10.dp),
-                                modifier = Modifier.weight(1f)
+                                colors = ButtonDefaults.buttonColors(containerColor = Indigo, contentColor = MaterialTheme.colorScheme.onPrimary),
+                                shape = McShape.Control,
+                                modifier = Modifier.weight(1f).heightIn(min = 48.dp)
                             ) {
-                                Icon(Icons.Outlined.Refresh, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
+                                Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
                                 Spacer(Modifier.size(4.dp))
-                                Text("Khởi động lại", color = Color.White, fontSize = 12.sp)
+                                Text("Khởi động lại", fontSize = 12.sp)
                             }
                             Button(
                                 onClick = { vm.stopServer() },
-                                colors = ButtonDefaults.buttonColors(containerColor = Coral),
-                                shape = RoundedCornerShape(10.dp),
-                                modifier = Modifier.weight(1f)
+                                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error, contentColor = MaterialTheme.colorScheme.onError),
+                                shape = McShape.Control,
+                                modifier = Modifier.weight(1f).heightIn(min = 48.dp)
                             ) {
-                                Icon(Icons.Outlined.Stop, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
+                                Icon(Icons.Rounded.Stop, contentDescription = null, modifier = Modifier.size(16.dp))
                                 Spacer(Modifier.size(4.dp))
-                                Text("Dừng", color = Color.White, fontSize = 12.sp)
+                                Text("Dừng", fontSize = 12.sp)
                             }
                         }
                     }
@@ -530,7 +536,7 @@ fun ServerManagementScreen(
 
             // ── 2. Bộ chỉnh nhanh Tầm nhìn (4 - 32 Chunk) & Tài khoản Cracked ──
             if (active != null) {
-                McCard(title = "🔭 Nâng Tầm Nhìn Máy Chủ (Lên tới 32 Chunk) & Cài Đặt Nhanh") {
+                McCard(title = "Nâng Tầm Nhìn Máy Chủ (Lên tới 32 Chunk) & Cài Đặt Nhanh") {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -539,17 +545,17 @@ fun ServerManagementScreen(
                         Text(
                             "Chỉnh nhanh tầm nhìn xa & chế độ Cracked không cần tìm trong file cấu hình",
                             color = Muted,
-                            fontSize = 11.sp,
+                            fontSize = 12.sp,
                             modifier = Modifier.weight(1f)
                         )
-                        TextButton(onClick = { showQuickTuner = !showQuickTuner }) {
+                        TextButton(onClick = { showQuickTuner = !showQuickTuner }, modifier = Modifier.heightIn(min = 44.dp)) {
                             Icon(
-                                if (showQuickTuner) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
+                                if (showQuickTuner) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
                                 contentDescription = null,
                                 tint = Indigo,
                                 modifier = Modifier.size(16.dp)
                             )
-                            Text(if (showQuickTuner) "Thu gọn" else "Mở rộng", color = Indigo, fontSize = 11.sp)
+                            Text(if (showQuickTuner) "Thu gọn" else "Mở rộng", color = Indigo, fontSize = 12.sp)
                         }
                     }
 
@@ -641,7 +647,7 @@ fun ServerManagementScreen(
                                 Text(
                                     "Tắt kiểm tra Mojang (online-mode=false) để bạn bè dùng Pojav, Zalith, TLauncher vào được ngay",
                                     color = Muted,
-                                    fontSize = 10.sp
+                                    fontSize = 12.sp
                                 )
                             }
                             Switch(
@@ -653,7 +659,7 @@ fun ServerManagementScreen(
 
                         Spacer(Modifier.height(8.dp))
                         HintNote(
-                            "💡 Mẹo nhìn xa không lag: Đặt Tầm nhìn = 16–24 Chunk và giữ Mô phỏng = 6–8 Chunk giúp nhìn thấy phong cảnh rất xa mà điện thoại vẫn mát và mượt!"
+                            "Mẹo nhìn xa không lag: Đặt Tầm nhìn = 16–24 Chunk và giữ Mô phỏng = 6–8 Chunk giúp nhìn thấy phong cảnh rất xa mà điện thoại vẫn mát và mượt!"
                         )
                         Spacer(Modifier.height(10.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -665,13 +671,15 @@ fun ServerManagementScreen(
                                         onlineMode = !crackedDraft
                                     )
                                 },
-                                colors = ButtonDefaults.buttonColors(containerColor = if (isQuickSaved) Mint else Indigo),
-                                shape = RoundedCornerShape(10.dp),
-                                modifier = Modifier.weight(1f)
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = if (isQuickSaved) semantic.success else Indigo,
+                                    contentColor = if (isQuickSaved) semantic.onSuccess else MaterialTheme.colorScheme.onPrimary
+                                ),
+                                shape = McShape.Control,
+                                modifier = Modifier.weight(1f).heightIn(min = 48.dp)
                             ) {
                                 Text(
-                                    if (isQuickSaved) "✅ Đã lưu cấu hình ($viewDistDraft Chunk)" else "💾 Lưu cấu hình nhanh ($viewDistDraft Chunk)",
-                                    color = Color.White,
+                                    if (isQuickSaved) "Đã lưu cấu hình ($viewDistDraft Chunk)" else "Lưu cấu hình nhanh ($viewDistDraft Chunk)",
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 12.sp
                                 )
@@ -686,9 +694,10 @@ fun ServerManagementScreen(
                                             autoRestartIfRunning = true
                                         )
                                     },
-                                    shape = RoundedCornerShape(10.dp)
+                                    shape = McShape.Control,
+                                    modifier = Modifier.heightIn(min = 48.dp)
                                 ) {
-                                    Text("Lưu & Khởi động lại", color = Indigo, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                                    Text("Lưu & Khởi động lại", color = Indigo, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                                 }
                             }
                         }
@@ -715,32 +724,32 @@ fun ServerManagementScreen(
                 ManagementEntry(
                     "Mod & Plugin",
                     "Cài đặt, cập nhật và bật/tắt Mod (.jar) hoặc Plugin cho máy chủ",
-                    Icons.Outlined.Extension,
+                    Icons.Rounded.Extension,
                     onPlugins
                 )
                 ManagementEntry(
                     "Quản lý thế giới (Map)",
                     "Chuyển đổi, nhập Map có sẵn (kèm Mod), xuất và đặt lại thế giới",
-                    Icons.Outlined.Map,
+                    Icons.Rounded.Map,
                     onWorlds
                 )
                 ManagementEntry(
                     "Cấu hình máy chủ chuyên sâu (server.properties)",
                     "Chỉnh sửa toàn bộ thông số server.properties / pnx.yml (chế độ chơi, cổng, MOTD, PVP, hạt giống...)",
-                    Icons.Outlined.Tune,
+                    Icons.Rounded.Tune,
                     onProperties
                 )
                 ManagementEntry(
                     "Biểu tượng máy chủ (server-icon.png)",
                     "Thay đổi ảnh đại diện 64x64 hiển thị trong danh sách máy chủ Java Edition",
-                    Icons.Outlined.Image,
+                    Icons.Rounded.Image,
                     onIcon
                 )
                 if (active != null) {
                     ManagementEntry(
                         "Sửa thông tin máy chủ",
                         "Đổi tên hiển thị, số phiên bản hoặc loại Core nhận diện",
-                        Icons.Outlined.Edit
+                        Icons.Rounded.Edit
                     ) {
                         showEditDialog = true
                     }
@@ -749,7 +758,7 @@ fun ServerManagementScreen(
                     Text(
                         "PowerNukkitX (Bedrock) không sử dụng server-icon.png của Java Edition.",
                         color = Coral,
-                        fontSize = 11.sp,
+                        fontSize = 12.sp,
                         modifier = Modifier.padding(horizontal = 2.dp)
                     )
                 }
@@ -770,7 +779,8 @@ fun ServerManagementScreen(
     serverToDelete?.let { targetSrv ->
         AlertDialog(
             onDismissRequest = { serverToDelete = null },
-            title = { Text("🗑️ Chuyển Server '${targetSrv.name}' vào Thùng rác?", fontWeight = FontWeight.Bold) },
+            shape = McShape.Dialog,
+            title = { Text("Chuyển Server '${targetSrv.name}' vào Thùng rác?", fontWeight = FontWeight.Bold) },
             text = {
                 Text(
                     "Toàn bộ tệp của Server '${targetSrv.name}' (bao gồm Map, Mod và cấu hình trong thư mục ${targetSrv.dirName}) sẽ được chuyển vào Thùng rác và lưu giữ an toàn trong 30 ngày.\n\n" +
@@ -784,13 +794,15 @@ fun ServerManagementScreen(
                         vm.deleteCore(targetSrv.name)
                         serverToDelete = null
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = Coral)
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error, contentColor = MaterialTheme.colorScheme.onError),
+                    shape = McShape.Control,
+                    modifier = Modifier.heightIn(min = 44.dp)
                 ) {
-                    Text("Chuyển vào Thùng rác (30 ngày)", color = Color.White, fontWeight = FontWeight.Bold)
+                    Text("Chuyển vào Thùng rác (30 ngày)", fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
-                TextButton(onClick = { serverToDelete = null }) {
+                TextButton(onClick = { serverToDelete = null }, modifier = Modifier.heightIn(min = 44.dp)) {
                     Text("Hủy")
                 }
             }
@@ -800,7 +812,8 @@ fun ServerManagementScreen(
     trashItemToPurge?.let { targetTrash ->
         AlertDialog(
             onDismissRequest = { trashItemToPurge = null },
-            title = { Text("🔥 Xóa vĩnh viễn & Dọn sạch '${targetTrash.name}'?", fontWeight = FontWeight.Bold) },
+            shape = McShape.Dialog,
+            title = { Text("Xóa vĩnh viễn & Dọn sạch '${targetTrash.name}'?", fontWeight = FontWeight.Bold) },
             text = {
                 Text(
                     "Toàn bộ Map, Mod, Plugin, bộ nhớ đệm và tệp của Server '${targetTrash.name}' (${vm.formatStorageBytes(targetTrash.sizeBytes)}) sẽ bị xóa sạch vĩnh viễn khỏi bộ nhớ máy và KHÔNG THỂ khôi phục lại. Bạn có chắc chắn không?"
@@ -812,13 +825,15 @@ fun ServerManagementScreen(
                         vm.permanentlyDeleteTrashedServer(targetTrash.trashId)
                         trashItemToPurge = null
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = Coral)
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error, contentColor = MaterialTheme.colorScheme.onError),
+                    shape = McShape.Control,
+                    modifier = Modifier.heightIn(min = 44.dp)
                 ) {
-                    Text("🔥 Xóa vĩnh viễn & Dọn sạch", color = Color.White, fontWeight = FontWeight.Bold)
+                    Text("Xóa vĩnh viễn & Dọn sạch", fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
-                TextButton(onClick = { trashItemToPurge = null }) {
+                TextButton(onClick = { trashItemToPurge = null }, modifier = Modifier.heightIn(min = 44.dp)) {
                     Text("Hủy")
                 }
             }
@@ -828,7 +843,8 @@ fun ServerManagementScreen(
     if (confirmEmptyTrash) {
         AlertDialog(
             onDismissRequest = { confirmEmptyTrash = false },
-            title = { Text("🧹 Dọn sạch toàn bộ Thùng rác?", fontWeight = FontWeight.Bold) },
+            shape = McShape.Dialog,
+            title = { Text("Dọn sạch toàn bộ Thùng rác?", fontWeight = FontWeight.Bold) },
             text = {
                 Text(
                     "Tất cả ${trashedServers.size} Server trong Thùng rác sẽ bị xóa vĩnh viễn và dọn sạch 100% khỏi bộ nhớ thiết bị. Thao tác này không thể hoàn tác!"
@@ -840,13 +856,15 @@ fun ServerManagementScreen(
                         vm.emptyServerTrash()
                         confirmEmptyTrash = false
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = Coral)
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error, contentColor = MaterialTheme.colorScheme.onError),
+                    shape = McShape.Control,
+                    modifier = Modifier.heightIn(min = 44.dp)
                 ) {
-                    Text("🧹 Dọn sạch tất cả", color = Color.White, fontWeight = FontWeight.Bold)
+                    Text("Dọn sạch tất cả", fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
-                TextButton(onClick = { confirmEmptyTrash = false }) {
+                TextButton(onClick = { confirmEmptyTrash = false }, modifier = Modifier.heightIn(min = 44.dp)) {
                     Text("Hủy")
                 }
             }
@@ -870,6 +888,7 @@ private fun EditServerInfoDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        shape = McShape.Dialog,
         title = { Text("Sửa thông tin máy chủ", fontSize = 16.sp, fontWeight = FontWeight.SemiBold) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -893,9 +912,9 @@ private fun EditServerInfoDialog(
                     readOnly = true,
                     label = { Text("Loại Core máy chủ") },
                     trailingIcon = {
-                        androidx.compose.material3.IconButton(onClick = { coreMenuExpanded = !coreMenuExpanded }) {
+                        androidx.compose.material3.IconButton(onClick = { coreMenuExpanded = !coreMenuExpanded }, modifier = Modifier.size(McIcon.Touch)) {
                             Icon(
-                                if (coreMenuExpanded) Icons.Outlined.KeyboardArrowUp else Icons.Outlined.KeyboardArrowDown,
+                                if (coreMenuExpanded) Icons.Rounded.KeyboardArrowUp else Icons.Rounded.KeyboardArrowDown,
                                 contentDescription = null
                             )
                         }
@@ -925,18 +944,18 @@ private fun EditServerInfoDialog(
                 Text(
                     "Tên và số phiên bản chỉ thay đổi nhãn hiển thị, không làm thay đổi tệp JAR thực tế.",
                     color = Coral,
-                    fontSize = 11.sp
+                    fontSize = 12.sp
                 )
                 if (selectedCore != currentCore) {
                     Text(
                         "Lưu ý: Đổi loại Core sẽ thay đổi cách ứng dụng truyền tham số khởi động và nhận diện thư mục mods/ hoặc plugins/. Hãy chọn đúng với Core thực tế.",
                         color = Coral,
-                        fontSize = 11.sp,
+                        fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold
                     )
                 }
                 error?.let {
-                    Text(it, color = Coral, fontSize = 11.sp)
+                    Text(it, color = Coral, fontSize = 12.sp)
                 }
             }
         },
@@ -944,10 +963,10 @@ private fun EditServerInfoDialog(
             TextButton(onClick = {
                 val problem = vm.updateServerDisplayInfo(currentName, name, version, selectedCore)
                 if (problem == null) onDismiss() else error = problem
-            }) { Text("Lưu", color = Indigo, fontWeight = FontWeight.SemiBold) }
+            }, modifier = Modifier.heightIn(min = 44.dp)) { Text("Lưu", color = Indigo, fontWeight = FontWeight.SemiBold) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Hủy") }
+            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 44.dp)) { Text("Hủy") }
         }
     )
 }
@@ -970,7 +989,7 @@ private fun ManagementEntry(title: String, description: String, icon: androidx.c
             Icon(icon, contentDescription = null, tint = Indigo, modifier = Modifier.size(McIcon.Item))
             Column(Modifier.weight(1f)) {
                 Text(title, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
-                Text(description, color = Muted, fontSize = 11.sp, lineHeight = 16.sp)
+                Text(description, color = Muted, fontSize = 12.sp, lineHeight = 16.sp)
             }
         }
     }
@@ -988,6 +1007,7 @@ private fun ServerCommandAndSettingsGuideCard(
     var targetPlayer by remember(onlinePlayers) {
         mutableStateOf(onlinePlayers.firstOrNull().orEmpty())
     }
+    val semantic = MaterialTheme.mineHostColors
 
     val isCrackedAllowed = props["online-mode"]?.trim()?.equals("false", ignoreCase = true) == true
     val isSecureProfileOff = props["enforce-secure-profile"]?.trim()?.equals("false", ignoreCase = true) == true
@@ -999,12 +1019,12 @@ private fun ServerCommandAndSettingsGuideCard(
     val currentGamemode = props["gamemode"]?.trim()?.ifBlank { "survival" } ?: "survival"
     val currentDifficulty = props["difficulty"]?.trim()?.ifBlank { "normal" } ?: "normal"
 
-    McCard(title = "📘 Mục Riêng: Quản Lý Cài Đặt & Lệnh Máy Chủ (Kèm Giải Thích)") {
+    McCard(title = "Mục Riêng: Quản Lý Cài Đặt & Lệnh Máy Chủ (Kèm Giải Thích)") {
         Text(
             "Tất cả các cài đặt sửa lỗi đăng nhập, luật thế giới (/gamerule) và lệnh quản trị đều được phân loại tại đây kèm giải thích tiếng Việt chi tiết để bạn bật/tắt chỉ với 1 chạm:",
             color = Muted,
-            fontSize = 11.sp,
-            lineHeight = 15.sp
+            fontSize = 12.sp,
+            lineHeight = 16.sp
         )
         Spacer(Modifier.height(10.dp))
 
@@ -1014,17 +1034,17 @@ private fun ServerCommandAndSettingsGuideCard(
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             SegPill(
-                text = "🔐 1. Đăng nhập & Sửa lỗi",
+                text = "1. Đăng nhập & Sửa lỗi",
                 selected = selectedSection == 0,
                 onClick = { selectedSection = 0 }
             )
             SegPill(
-                text = "🪄 2. Luật Thế Giới (/gamerule)",
+                text = "2. Luật Thế Giới (/gamerule)",
                 selected = selectedSection == 1,
                 onClick = { selectedSection = 1 }
             )
             SegPill(
-                text = "👑 3. Lệnh OP & Người Chơi",
+                text = "3. Lệnh OP & Người Chơi",
                 selected = selectedSection == 2,
                 onClick = { selectedSection = 2 }
             )
@@ -1040,15 +1060,15 @@ private fun ServerCommandAndSettingsGuideCard(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(12.dp))
+                            .clip(McShape.Card)
                             .background(if (isCrackedAllowed && isSecureProfileOff) MintSoft else CoralSoft)
                             .padding(12.dp)
                     ) {
                         Text(
                             if (isCrackedAllowed && isSecureProfileOff) {
-                                "✅ Đã bật Chế độ Cracked / Offline — Mọi tài khoản đều vào được!"
+                                "Đã bật Chế độ Cracked / Offline — Mọi tài khoản đều vào được!"
                             } else {
-                                "⚠️ Sửa lỗi: 'Không thể đăng nhập: Phiên chơi không hợp lệ'"
+                                "Sửa lỗi: 'Không thể đăng nhập: Phiên chơi không hợp lệ'"
                             },
                             color = if (isCrackedAllowed && isSecureProfileOff) Mint else Coral,
                             fontSize = 13.sp,
@@ -1060,7 +1080,7 @@ private fun ServerCommandAndSettingsGuideCard(
                                 "• Giải thích dễ hiểu: Khi mở máy chủ Minecraft (đặc biệt bản 1.19 – 1.21.11), mặc định game bắt buộc tài khoản phải mua bản quyền Microsoft. Nếu bạn hoặc bạn bè dùng TLauncher, FCL, PojavLauncher, Zalith hay tài khoản Offline sẽ bị báo lỗi 'Phiên chơi không hợp lệ'.\n" +
                                 "• Cách sửa: Bấm nút bên dưới để tắt kiểm tra bản quyền và tự động khởi động lại máy chủ để áp dụng ngay lập tức!",
                             color = MaterialTheme.colorScheme.onSurface,
-                            fontSize = 11.sp,
+                            fontSize = 12.sp,
                             lineHeight = 16.sp
                         )
                         Spacer(Modifier.height(8.dp))
@@ -1075,15 +1095,14 @@ private fun ServerCommandAndSettingsGuideCard(
                                         autoRestartIfRunning = true
                                     )
                                 },
-                                colors = ButtonDefaults.buttonColors(containerColor = Mint),
-                                shape = RoundedCornerShape(10.dp),
-                                modifier = Modifier.weight(1f)
+                                colors = ButtonDefaults.buttonColors(containerColor = semantic.success, contentColor = semantic.onSuccess),
+                                shape = McShape.Control,
+                                modifier = Modifier.weight(1f).heightIn(min = 48.dp)
                             ) {
                                 Text(
-                                    if (isRunning) "🛠️ Sửa lỗi & Tự khởi động lại ngay"
-                                    else "🛠️ Bật Cracked (Sửa lỗi ngay)",
-                                    color = Color.White,
-                                    fontSize = 11.sp,
+                                    if (isRunning) "Sửa lỗi & Tự khởi động lại ngay"
+                                    else "Bật Cracked (Sửa lỗi ngay)",
+                                    fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold
                                 )
                             }
@@ -1095,82 +1114,83 @@ private fun ServerCommandAndSettingsGuideCard(
                                         autoRestartIfRunning = true
                                     )
                                 },
-                                shape = RoundedCornerShape(10.dp)
+                                shape = McShape.Control,
+                                modifier = Modifier.heightIn(min = 48.dp)
                             ) {
-                                Text("🔒 Chỉ Bản quyền", color = Indigo, fontSize = 11.sp)
+                                Text("Chỉ Bản quyền", color = Indigo, fontSize = 12.sp)
                             }
                         }
                     }
 
                     // 2. Mở khóa vùng Hồi sinh (spawn-protection)
                     ExplainedSettingBox(
-                        title = "🛡️ Khóa bảo vệ khu vực Hồi sinh (spawn-protection)",
+                        title = "Khóa bảo vệ khu vực Hồi sinh (spawn-protection)",
                         currentStatus = if (spawnProt <= 0) "Đang MỞ KHÓA (0 ô — Ai cũng đập/xây được)" else "Đang KHÓA $spawnProt ô quanh điểm xuất hiện",
                         statusColor = if (spawnProt <= 0) Mint else Coral,
                         explanation = "Mặc định Minecraft khóa 16 ô vuông quanh điểm xuất hiện đầu tiên khiến bạn bè mới vào (chưa được cấp OP) không thể chặt cây hay đặt khối. Hãy chọn 'Mở khóa (0 ô)' để bạn bè đập/xây được ngay!",
-                        primaryLabel = "🔓 Mở khóa (0 ô)",
+                        primaryLabel = "Mở khóa (0 ô)",
                         primarySelected = spawnProt <= 0,
                         onPrimary = { vm.applyQuickServerConfig(spawnProtection = 0, autoRestartIfRunning = false) },
-                        secondaryLabel = "🛡️ Khóa 16 ô",
+                        secondaryLabel = "Khóa 16 ô",
                         secondarySelected = spawnProt > 0,
                         onSecondary = { vm.applyQuickServerConfig(spawnProtection = 16, autoRestartIfRunning = false) }
                     )
 
                     // 3. Cho phép Bay & Chống Kick nhầm (allow-flight)
                     ExplainedSettingBox(
-                        title = "🕊️ Cho phép Bay & Chống Kick nhầm (allow-flight)",
+                        title = "Cho phép Bay & Chống Kick nhầm (allow-flight)",
                         currentStatus = if (allowFlight) "Đang BẬT (Không bị kick khi bay/lag)" else "Đang TẮT (Dễ bị kick khi bay/lag)",
                         statusColor = if (allowFlight) Mint else Coral,
                         explanation = "Khi mạng 4G lag, cưỡi thú, dùng cánh Elytra hoặc cài Mod bay, máy chủ mặc định dễ đuổi nhầm người chơi với lỗi 'Flying is not enabled on this server'. Bật mục này sẽ khắc phục hoàn toàn!",
-                        primaryLabel = "✅ Cho phép Bay (true)",
+                        primaryLabel = "Cho phép Bay (true)",
                         primarySelected = allowFlight,
                         onPrimary = { vm.applyQuickServerConfig(allowFlight = true) },
-                        secondaryLabel = "❌ Tắt (false)",
+                        secondaryLabel = "Tắt (false)",
                         secondarySelected = !allowFlight,
                         onSecondary = { vm.applyQuickServerConfig(allowFlight = false) }
                     )
 
                     // 4. Khối lệnh Command Block (enable-command-block)
                     ExplainedSettingBox(
-                        title = "🧱 Khối Lệnh (enable-command-block)",
+                        title = "Khối Lệnh (enable-command-block)",
                         currentStatus = if (commandBlock) "Đang BẬT (Dùng được Command Block)" else "Đang TẮT",
                         statusColor = if (commandBlock) Mint else Muted,
                         explanation = "Bắt buộc phải BẬT nếu bạn tải Map phiêu lưu, Map Parkour, Map giải đố hoặc Map có sẵn hệ thống nút bấm dịch chuyển / cửa hàng bằng lệnh.",
-                        primaryLabel = "✅ Bật Khối Lệnh",
+                        primaryLabel = "Bật Khối Lệnh",
                         primarySelected = commandBlock,
                         onPrimary = { vm.applyQuickServerConfig(enableCommandBlock = true) },
-                        secondaryLabel = "❌ Tắt Khối Lệnh",
+                        secondaryLabel = "Tắt Khối Lệnh",
                         secondarySelected = !commandBlock,
                         onSecondary = { vm.applyQuickServerConfig(enableCommandBlock = false) }
                     )
 
                     // 5. Đánh nhau giữa người chơi (pvp)
                     ExplainedSettingBox(
-                        title = "⚔️ Đánh nhau giữa người chơi (pvp)",
+                        title = "Đánh nhau giữa người chơi (pvp)",
                         currentStatus = if (pvpEnabled) "Đang BẬT (Đánh nhau mất máu)" else "Đang TẮT (Hòa bình, không đánh trúng nhau)",
                         statusColor = if (pvpEnabled) Indigo else Mint,
                         explanation = "Quy định người chơi có thể dùng kiếm/cung gây sát thương lên nhau hay không. Tắt đi nếu bạn muốn cùng bạn bè đi đánh quái mà không sợ chém nhầm nhau.",
-                        primaryLabel = "⚔️ Bật Đánh Nhau",
+                        primaryLabel = "Bật Đánh Nhau",
                         primarySelected = pvpEnabled,
                         onPrimary = { vm.applyQuickServerConfig(pvp = true) },
-                        secondaryLabel = "🕊️ Tắt Đánh Nhau",
+                        secondaryLabel = "Tắt Đánh Nhau",
                         secondarySelected = !pvpEnabled,
                         onSecondary = { vm.applyQuickServerConfig(pvp = false) }
                     )
 
                     // 6. Danh sách trắng (white-list)
                     ExplainedSettingBox(
-                        title = "📋 Danh sách trắng bảo vệ phòng (white-list)",
+                        title = "Danh sách trắng bảo vệ phòng (white-list)",
                         currentStatus = if (whitelistEnabled) "Đang BẬT (Chỉ người trong danh sách mới vào được)" else "Đang TẮT (Ai có địa chỉ cũng vào được)",
                         statusColor = if (whitelistEnabled) Mint else Indigo,
                         explanation = "Khi BẬT, chỉ những tên nhân vật được bạn thêm bằng lệnh '/whitelist add <tên>' (hoặc có OP) mới vào được máy chủ. Rất hữu ích khi công khai địa chỉ nhưng muốn chặn người lạ.",
-                        primaryLabel = "🛡️ Bật Whitelist",
+                        primaryLabel = "Bật Whitelist",
                         primarySelected = whitelistEnabled,
                         onPrimary = {
                             vm.applyQuickServerConfig(whiteList = true)
                             if (isRunning) vm.sendCommand("whitelist on")
                         },
-                        secondaryLabel = "🌍 Tắt (Mở tự do)",
+                        secondaryLabel = "Tắt (Mở tự do)",
                         secondarySelected = !whitelistEnabled,
                         onSecondary = {
                             vm.applyQuickServerConfig(whiteList = false)
@@ -1182,17 +1202,17 @@ private fun ServerCommandAndSettingsGuideCard(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(10.dp))
+                            .clip(McShape.Control)
                             .background(FieldBg)
                             .padding(10.dp)
                     ) {
-                        Text("🎮 Chế độ chơi mặc định (gamemode) & Độ khó (difficulty):", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        Text("Chế độ chơi mặc định (gamemode) & Độ khó (difficulty):", fontSize = 12.5.sp, fontWeight = FontWeight.Bold)
                         Spacer(Modifier.height(2.dp))
                         Text(
                             "Áp dụng cho người chơi mới vào thế giới. Nếu chọn 'Bình yên (Peaceful)', quái vật thù địch sẽ không sinh ra và máu tự hồi đầy.",
                             color = Muted,
-                            fontSize = 10.sp,
-                            lineHeight = 14.sp
+                            fontSize = 12.sp,
+                            lineHeight = 16.sp
                         )
                         Spacer(Modifier.height(6.dp))
                         FlowRow(
@@ -1200,10 +1220,10 @@ private fun ServerCommandAndSettingsGuideCard(
                             verticalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
                             listOf(
-                                "survival" to "⚔️ Sinh tồn",
-                                "creative" to "🧱 Sáng tạo",
-                                "adventure" to "🗺️ Phiêu lưu",
-                                "spectator" to "👁️ Khán giả"
+                                "survival" to "Sinh tồn",
+                                "creative" to "Sáng tạo",
+                                "adventure" to "Phiêu lưu",
+                                "spectator" to "Khán giả"
                             ).forEach { (gm, label) ->
                                 SegPill(
                                     text = label,
@@ -1221,10 +1241,10 @@ private fun ServerCommandAndSettingsGuideCard(
                             verticalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
                             listOf(
-                                "peaceful" to "🕊️ Bình yên (Không quái)",
-                                "easy" to "🌱 Dễ",
-                                "normal" to "⚖️ Bình thường",
-                                "hard" to "🔥 Khó"
+                                "peaceful" to "Bình yên (Không quái)",
+                                "easy" to "Dễ",
+                                "normal" to "Bình thường",
+                                "hard" to "Khó"
                             ).forEach { (diff, label) ->
                                 SegPill(
                                     text = label,
@@ -1241,13 +1261,13 @@ private fun ServerCommandAndSettingsGuideCard(
                     if (isRunning) {
                         Button(
                             onClick = { vm.restartServer() },
-                            colors = ButtonDefaults.buttonColors(containerColor = Indigo),
-                            shape = RoundedCornerShape(10.dp),
-                            modifier = Modifier.fillMaxWidth()
+                            colors = ButtonDefaults.buttonColors(containerColor = Indigo, contentColor = MaterialTheme.colorScheme.onPrimary),
+                            shape = McShape.Control,
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                         ) {
-                            Icon(Icons.Outlined.Refresh, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
+                            Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.size(6.dp))
-                            Text("🔄 Khởi động lại máy chủ để áp dụng mọi thay đổi server.properties", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            Text("Khởi động lại máy chủ để áp dụng mọi thay đổi server.properties", fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
@@ -1257,60 +1277,60 @@ private fun ServerCommandAndSettingsGuideCard(
                 // ── TAB 1: LUẬT THẾ GIỚI (/GAMERULE) — CHẠY NGAY TRONG GAME ──
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     if (!isRunning) {
-                        HintNote("💡 Lưu ý: Máy chủ hiện đang dừng. Hãy khởi động máy chủ trước khi bấm các nút Luật Thế Giới (/gamerule) bên dưới để lệnh chạy trực tiếp vào game!")
+                        HintNote("Lưu ý: Máy chủ hiện đang dừng. Hãy khởi động máy chủ trước khi bấm các nút Luật Thế Giới (/gamerule) bên dưới để lệnh chạy trực tiếp vào game!")
                     } else {
-                        HintNote("⚡ Máy chủ đang chạy! Bạn bấm bất kỳ nút nào bên dưới là lệnh /gamerule sẽ có hiệu lực NGAY LẬP TỨC trong game mà không cần khởi động lại máy chủ.")
+                        HintNote("Máy chủ đang chạy! Bạn bấm bất kỳ nút nào bên dưới là lệnh /gamerule sẽ có hiệu lực NGAY LẬP TỨC trong game mà không cần khởi động lại máy chủ.")
                     }
 
                     GameruleExplainBox(
-                        title = "🎒 Giữ đồ khi chết (keepInventory)",
+                        title = "Giữ đồ khi chết (keepInventory)",
                         commandSyntax = "/gamerule keepInventory true | false",
                         explanation = "Khi BẬT (true): Người chơi bị chết sẽ giữ nguyên 100% vật phẩm trên người và cấp độ kinh nghiệm. Khi TẮT (false): Chết sẽ rơi toàn bộ đồ ra đất.",
-                        enableLabel = "✅ Bật Giữ Đồ",
-                        disableLabel = "❌ Tắt (Rơi đồ)",
+                        enableLabel = "Bật Giữ Đồ",
+                        disableLabel = "Tắt (Rơi đồ)",
                         isRunning = isRunning,
                         onEnable = { vm.sendCommand("gamerule keepInventory true") },
                         onDisable = { vm.sendCommand("gamerule keepInventory false") }
                     )
 
                     GameruleExplainBox(
-                        title = "💥 Chống Creeper nổ vỡ nhà (mobGriefing)",
+                        title = "Chống Creeper nổ vỡ nhà (mobGriefing)",
                         commandSyntax = "/gamerule mobGriefing false | true",
                         explanation = "Khi chọn Chống Phá Khối (false): Creeper nổ chỉ gây sát thương chứ KHÔNG làm vỡ tường nhà của bạn, Enderman không bê đất, Ghast không bắn thủng khối.",
-                        enableLabel = "🛡️ Chống Quái Phá Nhà (false)",
-                        disableLabel = "⚠️ Mặc định (true)",
+                        enableLabel = "Chống Quái Phá Nhà (false)",
+                        disableLabel = "Mặc định (true)",
                         isRunning = isRunning,
                         onEnable = { vm.sendCommand("gamerule mobGriefing false") },
                         onDisable = { vm.sendCommand("gamerule mobGriefing true") }
                     )
 
                     GameruleExplainBox(
-                        title = "💤 Chỉ cần 1 người ngủ là qua đêm (playersSleepingPercentage)",
+                        title = "Chỉ cần 1 người ngủ là qua đêm (playersSleepingPercentage)",
                         commandSyntax = "/gamerule playersSleepingPercentage 0 | 100",
                         explanation = "Khi chơi nhiều người, mặc định tất cả mọi người phải cùng nằm lên giường mới qua đêm. Bấm '1 Người Ngủ (0%)' để chỉ cần 1 người nằm xuống là trời sáng ngay!",
-                        enableLabel = "🌅 1 Người Ngủ Là Sáng (0%)",
-                        disableLabel = "🛌 Cả Phòng Cùng Ngủ (100%)",
+                        enableLabel = "1 Người Ngủ Là Sáng (0%)",
+                        disableLabel = "Cả Phòng Cùng Ngủ (100%)",
                         isRunning = isRunning,
                         onEnable = { vm.sendCommand("gamerule playersSleepingPercentage 0") },
                         onDisable = { vm.sendCommand("gamerule playersSleepingPercentage 100") }
                     )
 
                     GameruleExplainBox(
-                        title = "🔥 Chống lửa cháy lan (doFireTick)",
+                        title = "Chống lửa cháy lan (doFireTick)",
                         commandSyntax = "/gamerule doFireTick false | true",
                         explanation = "Khi TẮT (false): Lửa từ dung nham hoặc sét đánh sẽ không cháy lan làm thiêu rụi nhà gỗ hay rừng cây của bạn.",
-                        enableLabel = "🚒 Tắt Lửa Cháy Lan (false)",
-                        disableLabel = "🔥 Bật Cháy Lan (true)",
+                        enableLabel = "Tắt Lửa Cháy Lan (false)",
+                        disableLabel = "Bật Cháy Lan (true)",
                         isRunning = isRunning,
                         onEnable = { vm.sendCommand("gamerule doFireTick false") },
                         onDisable = { vm.sendCommand("gamerule doFireTick true") }
                     )
 
                     GameruleExplainBox(
-                        title = "⚡ Hồi sinh ngay lập tức (doImmediateRespawn)",
+                        title = "Hồi sinh ngay lập tức (doImmediateRespawn)",
                         commandSyntax = "/gamerule doImmediateRespawn true | false",
                         explanation = "Khi BẬT (true): Người chơi bị chết sẽ lập tức hồi sinh tại giường/điểm xuất hiện mà không hiện màn hình đỏ bắt bấm nút Hồi sinh.",
-                        enableLabel = "⚡ Bật Hồi Sinh Ngay (true)",
+                        enableLabel = "Bật Hồi Sinh Ngay (true)",
                         disableLabel = "Mặc định (false)",
                         isRunning = isRunning,
                         onEnable = { vm.sendCommand("gamerule doImmediateRespawn true") },
@@ -1318,22 +1338,22 @@ private fun ServerCommandAndSettingsGuideCard(
                     )
 
                     GameruleExplainBox(
-                        title = "👻 Tắt quái dơi Phantom ban đêm (doInsomnia)",
+                        title = "Tắt quái dơi Phantom ban đêm (doInsomnia)",
                         commandSyntax = "/gamerule doInsomnia false | true",
                         explanation = "Khi TẮT (false): Quái vật Phantom trên bầu trời ban đêm sẽ không bao giờ xuất hiện dù người chơi thức nhiều ngày không ngủ.",
-                        enableLabel = "🛡️ Tắt Quái Phantom (false)",
-                        disableLabel = "👻 Bật Phantom (true)",
+                        enableLabel = "Tắt Quái Phantom (false)",
+                        disableLabel = "Bật Phantom (true)",
                         isRunning = isRunning,
                         onEnable = { vm.sendCommand("gamerule doInsomnia false") },
                         onDisable = { vm.sendCommand("gamerule doInsomnia true") }
                     )
 
                     GameruleExplainBox(
-                        title = "☀️ Khóa thời gian luôn Ban Ngày (doDaylightCycle)",
+                        title = "Khóa thời gian luôn Ban Ngày (doDaylightCycle)",
                         commandSyntax = "/time set day + /gamerule doDaylightCycle false",
                         explanation = "Chỉnh mặt trời đứng yên ở ban ngày vĩnh viễn (không bao giờ tối) hoặc mở lại chu kỳ ngày đêm tự nhiên.",
-                        enableLabel = "☀️ Luôn Ban Ngày Vĩnh Viễn",
-                        disableLabel = "🔄 Ngày Đêm Bình Thường",
+                        enableLabel = "Luôn Ban Ngày Vĩnh Viễn",
+                        disableLabel = "Ngày Đêm Bình Thường",
                         isRunning = isRunning,
                         onEnable = {
                             vm.sendCommand("time set day")
@@ -1343,11 +1363,11 @@ private fun ServerCommandAndSettingsGuideCard(
                     )
 
                     GameruleExplainBox(
-                        title = "🌤️ Khóa thời tiết luôn Tạnh Mưa (doWeatherCycle)",
+                        title = "Khóa thời tiết luôn Tạnh Mưa (doWeatherCycle)",
                         commandSyntax = "/weather clear + /gamerule doWeatherCycle false",
                         explanation = "Giữ bầu trời luôn nắng đẹp vĩnh viễn, không bao giờ mưa bão hay sấm sét gây ồn và tụt FPS.",
-                        enableLabel = "☀️ Luôn Nắng Đẹp Vĩnh Viễn",
-                        disableLabel = "🌧️ Thời Tiết Tự Nhiên",
+                        enableLabel = "Luôn Nắng Đẹp Vĩnh Viễn",
+                        disableLabel = "Thời Tiết Tự Nhiên",
                         isRunning = isRunning,
                         onEnable = {
                             vm.sendCommand("weather clear")
@@ -1364,11 +1384,11 @@ private fun ServerCommandAndSettingsGuideCard(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(10.dp))
+                            .clip(McShape.Control)
                             .background(FieldBg)
                             .padding(10.dp)
                     ) {
-                        Text("👤 Bước 1: Chọn hoặc nhập tên nhân vật trong game:", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        Text("Bước 1: Chọn hoặc nhập tên nhân vật trong game:", fontSize = 12.5.sp, fontWeight = FontWeight.Bold)
                         Spacer(Modifier.height(4.dp))
                         if (onlinePlayers.isNotEmpty()) {
                             FlowRow(
@@ -1377,7 +1397,7 @@ private fun ServerCommandAndSettingsGuideCard(
                             ) {
                                 onlinePlayers.forEach { p ->
                                     SegPill(
-                                        text = "🟢 $p",
+                                        text = p,
                                         selected = targetPlayer == p,
                                         onClick = { targetPlayer = p }
                                     )
@@ -1388,7 +1408,7 @@ private fun ServerCommandAndSettingsGuideCard(
                         OutlinedTextField(
                             value = targetPlayer,
                             onValueChange = { targetPlayer = it },
-                            label = { Text("Tên nhân vật (VD: Steve hoặc @a cho tất cả)", fontSize = 11.sp) },
+                            label = { Text("Tên nhân vật (VD: Steve hoặc @a cho tất cả)", fontSize = 12.sp) },
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth()
                         )
@@ -1397,26 +1417,26 @@ private fun ServerCommandAndSettingsGuideCard(
                     val effectiveTarget = targetPlayer.trim().ifBlank { "@a" }
 
                     GameruleExplainBox(
-                        title = "👑 Cấp hoặc Thu hồi quyền Admin (OP)",
+                        title = "Cấp hoặc Thu hồi quyền Admin (OP)",
                         commandSyntax = "/op ${targetPlayer.trim().ifBlank { "<TênNhânVật>" }}  |  /deop ${targetPlayer.trim().ifBlank { "<TênNhânVật>" }}",
                         explanation = "Cấp quyền Quản trị viên tối cao (Operator) cho nhân vật để người đó có thể tự gõ mọi lệnh (/gamemode, /tp, /give, /time...) ngay trong ô chat của game. (Lưu ý: Lệnh /op cần nhập đúng tên nhân vật ở Bước 1).",
-                        enableLabel = "👑 Cấp OP (${targetPlayer.trim().ifBlank { "Nhập tên ở Bước 1" }})",
-                        disableLabel = "🚫 Thu hồi OP",
+                        enableLabel = "Cấp OP (${targetPlayer.trim().ifBlank { "Nhập tên ở Bước 1" }})",
+                        disableLabel = "Thu hồi OP",
                         isRunning = isRunning,
                         onEnable = {
                             if (targetPlayer.isNotBlank()) {
                                 vm.sendCommand("op ${targetPlayer.trim()}")
-                                vm.notifyActionDone("👑 Đã gửi lệnh cấp quyền Admin: /op ${targetPlayer.trim()}")
+                                vm.notifyActionDone("Đã gửi lệnh cấp quyền Admin: /op ${targetPlayer.trim()}")
                             } else {
-                                vm.notifyActionDone("⚠️ Hãy nhập tên nhân vật ở ô Bước 1 phía trên trước khi cấp OP!")
+                                vm.notifyActionDone("Hãy nhập tên nhân vật ở ô Bước 1 phía trên trước khi cấp OP!")
                             }
                         },
                         onDisable = {
                             if (targetPlayer.isNotBlank()) {
                                 vm.sendCommand("deop ${targetPlayer.trim()}")
-                                vm.notifyActionDone("🚫 Đã gửi lệnh thu hồi OP: /deop ${targetPlayer.trim()}")
+                                vm.notifyActionDone("Đã gửi lệnh thu hồi OP: /deop ${targetPlayer.trim()}")
                             } else {
-                                vm.notifyActionDone("⚠️ Hãy nhập tên nhân vật ở ô Bước 1 phía trên trước khi thu hồi OP!")
+                                vm.notifyActionDone("Hãy nhập tên nhân vật ở ô Bước 1 phía trên trước khi thu hồi OP!")
                             }
                         }
                     )
@@ -1424,18 +1444,18 @@ private fun ServerCommandAndSettingsGuideCard(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(10.dp))
+                            .clip(McShape.Control)
                             .background(FieldBg)
                             .padding(10.dp)
                     ) {
-                        Text("🎨 Đổi chế độ chơi cho '$effectiveTarget' (/gamemode):", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        Text("Đổi chế độ chơi cho '$effectiveTarget' (/gamemode):", fontSize = 12.5.sp, fontWeight = FontWeight.Bold)
                         Text(
                             "• Sáng tạo (Creative): Bất tử, bay tự do và lấy vô hạn mọi vật phẩm.\n" +
                                 "• Sinh tồn (Survival): Có thanh máu, thanh thức ăn và tự khai thác tài nguyên.\n" +
                                 "• Khán giả (Spectator): Bay xuyên tường để quan sát bản đồ.",
                             color = Muted,
-                            fontSize = 10.sp,
-                            lineHeight = 14.sp
+                            fontSize = 12.sp,
+                            lineHeight = 16.sp
                         )
                         Spacer(Modifier.height(6.dp))
                         FlowRow(
@@ -1443,39 +1463,40 @@ private fun ServerCommandAndSettingsGuideCard(
                             verticalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
                             listOf(
-                                "creative" to "🧱 Sáng tạo",
-                                "survival" to "⚔️ Sinh tồn",
-                                "adventure" to "🗺️ Phiêu lưu",
-                                "spectator" to "👁️ Khán giả"
+                                "creative" to "Sáng tạo",
+                                "survival" to "Sinh tồn",
+                                "adventure" to "Phiêu lưu",
+                                "spectator" to "Khán giả"
                             ).forEach { (gm, label) ->
                                 OutlinedButton(
                                     onClick = { vm.sendCommand("gamemode $gm $effectiveTarget") },
                                     enabled = isRunning,
-                                    shape = RoundedCornerShape(8.dp)
+                                    shape = McShape.ControlCompact,
+                                    modifier = Modifier.heightIn(min = 44.dp)
                                 ) {
-                                    Text(label, color = Indigo, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                                    Text(label, color = Indigo, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                                 }
                             }
                         }
                     }
 
                     GameruleExplainBox(
-                        title = "🔦 Nhìn trong bóng tối & Tăng kinh nghiệm (/effect, /xp)",
+                        title = "Nhìn trong bóng tối & Tăng kinh nghiệm (/effect, /xp)",
                         commandSyntax = "/effect give $effectiveTarget night_vision infinite 1 true",
                         explanation = "Tặng hiệu ứng nhìn sáng trưng trong hang tối/ban đêm mà không cần cắm đuốc, hoặc tặng ngay 30 cấp độ kinh nghiệm để phù phép đồ.",
-                        enableLabel = "🔦 Bật Nhìn Đêm Vĩnh Viễn",
-                        disableLabel = "✨ Tặng +30 Cấp XP",
+                        enableLabel = "Bật Nhìn Đêm Vĩnh Viễn",
+                        disableLabel = "Tặng +30 Cấp XP",
                         isRunning = isRunning,
                         onEnable = { vm.sendCommand("effect give $effectiveTarget night_vision infinite 1 true") },
                         onDisable = { vm.sendCommand("xp add $effectiveTarget 30 levels") }
                     )
 
                     GameruleExplainBox(
-                        title = "📋 Thêm vào Danh sách trắng hoặc Đuổi khỏi phòng (/whitelist, /kick)",
+                        title = "Thêm vào Danh sách trắng hoặc Đuổi khỏi phòng (/whitelist, /kick)",
                         commandSyntax = "/whitelist add $effectiveTarget  |  /kick $effectiveTarget",
                         explanation = "Cho phép nhân vật này vào phòng khi bật Whitelist, hoặc mời người chơi ra khỏi máy chủ.",
-                        enableLabel = "✅ Thêm vào Whitelist",
-                        disableLabel = "👢 Kick khỏi phòng",
+                        enableLabel = "Thêm vào Whitelist",
+                        disableLabel = "Kick khỏi phòng",
                         isRunning = isRunning,
                         onEnable = {
                             if (targetPlayer.isNotBlank()) vm.sendCommand("whitelist add ${targetPlayer.trim()}")
@@ -1506,38 +1527,38 @@ private fun ExplainedSettingBox(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(10.dp))
+            .clip(McShape.Control)
             .background(FieldBg)
             .padding(10.dp)
     ) {
-        Text(title, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+        Text(title, fontSize = 12.5.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(2.dp))
-        Text(currentStatus, color = statusColor, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+        Text(currentStatus, color = statusColor, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
         Spacer(Modifier.height(4.dp))
-        Text(explanation, color = Muted, fontSize = 10.sp, lineHeight = 14.sp)
+        Text(explanation, color = Muted, fontSize = 12.sp, lineHeight = 16.sp)
         Spacer(Modifier.height(8.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(
                 onClick = onPrimary,
                 colors = ButtonDefaults.buttonColors(
                     containerColor = if (primarySelected) Indigo else TrackBg,
-                    contentColor = if (primarySelected) Color.White else Indigo
+                    contentColor = if (primarySelected) MaterialTheme.colorScheme.onPrimary else Indigo
                 ),
-                shape = RoundedCornerShape(8.dp),
-                modifier = Modifier.weight(1f)
+                shape = McShape.Control,
+                modifier = Modifier.weight(1f).heightIn(min = 44.dp)
             ) {
-                Text(primaryLabel, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                Text(primaryLabel, fontSize = 12.sp, fontWeight = FontWeight.Bold)
             }
             Button(
                 onClick = onSecondary,
                 colors = ButtonDefaults.buttonColors(
                     containerColor = if (secondarySelected) Indigo else TrackBg,
-                    contentColor = if (secondarySelected) Color.White else Indigo
+                    contentColor = if (secondarySelected) MaterialTheme.colorScheme.onPrimary else Indigo
                 ),
-                shape = RoundedCornerShape(8.dp),
-                modifier = Modifier.weight(1f)
+                shape = McShape.Control,
+                modifier = Modifier.weight(1f).heightIn(min = 44.dp)
             ) {
-                Text(secondaryLabel, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                Text(secondaryLabel, fontSize = 12.sp, fontWeight = FontWeight.Bold)
             }
         }
     }
@@ -1554,35 +1575,36 @@ private fun GameruleExplainBox(
     onEnable: () -> Unit,
     onDisable: () -> Unit
 ) {
+    val semantic = MaterialTheme.mineHostColors
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(10.dp))
+            .clip(McShape.Control)
             .background(FieldBg)
             .padding(10.dp)
     ) {
-        Text(title, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-        Text("Lệnh gốc: $commandSyntax", color = Indigo, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
+        Text(title, fontSize = 12.5.sp, fontWeight = FontWeight.Bold)
+        Text("Lệnh gốc: $commandSyntax", color = Indigo, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
         Spacer(Modifier.height(4.dp))
-        Text(explanation, color = Muted, fontSize = 10.sp, lineHeight = 14.sp)
+        Text(explanation, color = Muted, fontSize = 12.sp, lineHeight = 16.sp)
         Spacer(Modifier.height(8.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(
                 onClick = onEnable,
                 enabled = isRunning,
-                colors = ButtonDefaults.buttonColors(containerColor = Mint),
-                shape = RoundedCornerShape(8.dp),
-                modifier = Modifier.weight(1f)
+                colors = ButtonDefaults.buttonColors(containerColor = semantic.success, contentColor = semantic.onSuccess),
+                shape = McShape.Control,
+                modifier = Modifier.weight(1f).heightIn(min = 48.dp)
             ) {
-                Text(enableLabel, color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                Text(enableLabel, fontSize = 12.sp, fontWeight = FontWeight.Bold)
             }
             OutlinedButton(
                 onClick = onDisable,
                 enabled = isRunning,
-                shape = RoundedCornerShape(8.dp),
-                modifier = Modifier.weight(1f)
+                shape = McShape.Control,
+                modifier = Modifier.weight(1f).heightIn(min = 48.dp)
             ) {
-                Text(disableLabel, color = Indigo, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                Text(disableLabel, color = Indigo, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
             }
         }
     }

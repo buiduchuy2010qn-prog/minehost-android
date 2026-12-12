@@ -29,6 +29,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -182,7 +183,7 @@ fun FrpProfileEditorScreen(
                 Spacer(Modifier.height(14.dp))
                 Text(
                     stringResource(R.string.net_frp_edit_kind),
-                    color = Muted, fontSize = 11.sp, fontWeight = FontWeight.SemiBold
+                    color = Muted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold
                 )
                 Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -293,13 +294,13 @@ fun FrpProfileEditorScreen(
                         onBack()
                     }
                 },
-                colors = ButtonDefaults.buttonColors(containerColor = Indigo),
+                colors = ButtonDefaults.buttonColors(containerColor = Indigo, contentColor = MaterialTheme.colorScheme.onPrimary),
                 shape = RoundedCornerShape(12.dp),
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 14.dp)
             ) {
-                Text(stringResource(R.string.net_frp_edit_save), color = Color.White)
+                Text(stringResource(R.string.net_frp_edit_save))
             }
 
             if (!isNew) {
@@ -414,12 +415,12 @@ private fun SakuraTunnelSection(
             Button(
                 onClick = { refresh(withNodes = false) },
                 enabled = token.isNotBlank() && !loading,
-                colors = ButtonDefaults.buttonColors(containerColor = Indigo),
+                colors = ButtonDefaults.buttonColors(containerColor = Indigo, contentColor = MaterialTheme.colorScheme.onPrimary),
                 shape = RoundedCornerShape(10.dp),
                 modifier = Modifier.weight(1f)
             ) {
                 if (loading) {
-                    CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp, color = Color.White)
+                    CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary)
                     Spacer(Modifier.size(6.dp))
                 }
                 Text(stringResource(R.string.net_frp_edit_fetch), fontSize = 12.sp)
@@ -436,7 +437,7 @@ private fun SakuraTunnelSection(
 
         if (message.isNotBlank()) {
             Spacer(Modifier.height(6.dp))
-            Text(message, color = Coral, fontSize = 11.sp)
+            Text(message, color = Coral, fontSize = 12.sp)
         }
 
         account?.let { acc ->
@@ -448,13 +449,13 @@ private fun SakuraTunnelSection(
                     acc.group,
                     "${tunnels.size}" + (acc.maxTunnels?.let { "/$it" } ?: "")
                 ),
-                color = Muted, fontSize = 11.sp
+                color = Muted, fontSize = 12.sp
             )
         }
 
         if (tunnels.isEmpty() && !loading) {
             Spacer(Modifier.height(6.dp))
-            Text(stringResource(R.string.net_frp_edit_empty_sakura), color = Muted, fontSize = 11.sp)
+            Text(stringResource(R.string.net_frp_edit_empty_sakura), color = Muted, fontSize = 12.sp)
         }
 
         tunnels.forEach { t ->
@@ -542,12 +543,12 @@ private fun MeFrpTunnelSection(
         Button(
             onClick = { refresh() },
             enabled = token.isNotBlank() && !loading,
-            colors = ButtonDefaults.buttonColors(containerColor = Indigo),
+            colors = ButtonDefaults.buttonColors(containerColor = Indigo, contentColor = MaterialTheme.colorScheme.onPrimary),
             shape = RoundedCornerShape(10.dp),
             modifier = Modifier.fillMaxWidth()
         ) {
             if (loading) {
-                CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp, color = Color.White)
+                CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary)
                 Spacer(Modifier.size(6.dp))
             }
             Text(stringResource(R.string.net_frp_edit_fetch), fontSize = 12.sp)
@@ -555,7 +556,7 @@ private fun MeFrpTunnelSection(
 
         if (message.isNotBlank()) {
             Spacer(Modifier.height(6.dp))
-            Text(message, color = Coral, fontSize = 11.sp)
+            Text(message, color = Coral, fontSize = 12.sp)
         }
 
         account?.let { acc ->
@@ -567,13 +568,13 @@ private fun MeFrpTunnelSection(
                     acc.group,
                     "${proxies.size}" + (acc.maxTunnels?.let { "/$it" } ?: "")
                 ),
-                color = Muted, fontSize = 11.sp
+                color = Muted, fontSize = 12.sp
             )
         }
 
         if (proxies.isEmpty() && !loading) {
             Spacer(Modifier.height(6.dp))
-            Text(stringResource(R.string.net_frp_edit_empty_me), color = Muted, fontSize = 11.sp)
+            Text(stringResource(R.string.net_frp_edit_empty_me), color = Muted, fontSize = 12.sp)
         }
 
         proxies.forEach { p ->
@@ -629,7 +630,7 @@ private fun TunnelRow(
             Text(
                 subtitle,
                 color = Muted,
-                fontSize = 10.sp,
+                fontSize = 12.sp,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
@@ -655,11 +656,12 @@ private fun SakuraCreateTunnelDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        shape = McShape.Dialog,
         title = { Text(stringResource(R.string.net_frp_edit_sakura_title), fontSize = 16.sp, fontWeight = FontWeight.SemiBold) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (nodes.isEmpty()) {
-                    Text(stringResource(R.string.net_frp_edit_sakura_node_empty), color = Coral, fontSize = 11.sp)
+                    Text(stringResource(R.string.net_frp_edit_sakura_node_empty), color = Coral, fontSize = 12.sp)
                 }
                 Box {
                     OutlinedTextField(

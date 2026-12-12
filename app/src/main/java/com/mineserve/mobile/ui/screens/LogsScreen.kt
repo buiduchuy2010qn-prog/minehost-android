@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.size
@@ -32,14 +33,15 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.outlined.ContentCopy
-import androidx.compose.material.icons.outlined.KeyboardArrowDown
-import androidx.compose.material.icons.outlined.KeyboardArrowUp
-import androidx.compose.material.icons.automirrored.outlined.Send
-import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.Send
+import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.KeyboardArrowUp
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.derivedStateOf
@@ -70,7 +72,9 @@ import com.mineserve.mobile.ui.theme.Ink
 import com.mineserve.mobile.ui.theme.McIcon
 import com.mineserve.mobile.ui.theme.McShape
 import com.mineserve.mobile.ui.theme.McSpacing
+import com.mineserve.mobile.ui.theme.MineHostSemanticColors
 import com.mineserve.mobile.ui.theme.Muted
+import com.mineserve.mobile.ui.theme.mineHostColors
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -101,15 +105,16 @@ fun LogsScreen(vm: McViewModel, onBack: () -> Unit) {
 
     // 日志每 200ms 批量刷新一次。显示文本和颜色的计算放到后台线程完成，
     // 避免每次刷新都在主线程对全量行做汉化映射，导致触摸输入/滚动掉帧。
+    val semantic = MaterialTheme.mineHostColors
     var displayLines by remember { mutableStateOf(emptyList<Pair<String, Color>>()) }
-    LaunchedEffect(lines, logLocalized, isChineseLocale) {
+    LaunchedEffect(lines, logLocalized, isChineseLocale, semantic) {
         if (lines.isEmpty()) {
             displayLines = emptyList()
         } else {
             displayLines = withContext(Dispatchers.Default) {
                 lines.map { line ->
                     val text = if (logLocalized && isChineseLocale) localizeLogLine(line) else line
-                    text to consoleLineColor(line)
+                    text to consoleLineColor(line, semantic)
                 }
             }
         }
@@ -153,20 +158,20 @@ fun LogsScreen(vm: McViewModel, onBack: () -> Unit) {
         ) {
             IconButton(onClick = onBack, modifier = Modifier.size(McIcon.Touch)) {
                 Icon(
-                    Icons.AutoMirrored.Outlined.ArrowBack,
+                    Icons.AutoMirrored.Rounded.ArrowBack,
                     contentDescription = stringResource(R.string.s404),
                     tint = Ink,
                     modifier = Modifier.size(McIcon.Item)
                 )
             }
             Column(modifier = Modifier.weight(1f)) {
-                Text("LOG STREAM", color = Muted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.6.sp)
+                Text("LOG STREAM", color = Muted, fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.6.sp)
                 Text(stringResource(R.string.s557), color = Ink, fontSize = 18.sp, fontWeight = FontWeight.Bold)
             }
             // 日志设置齿轮按钮（汉化开关）
             IconButton(onClick = { showLogSettings = true }, modifier = Modifier.size(McIcon.Touch)) {
                 Icon(
-                    Icons.Outlined.Settings,
+                    Icons.Rounded.Settings,
                     contentDescription = stringResource(R.string.ui_log_localize),
                     tint = Indigo,
                     modifier = Modifier.size(McIcon.Item)
@@ -176,18 +181,18 @@ fun LogsScreen(vm: McViewModel, onBack: () -> Unit) {
 
         // 快捷指令栏：原版 MC 常用指令，横向滑动查看全部
         val quickCommands = listOf(
-            Triple("🕐", R.string.cmd_time_day, "/time set day"),
-            Triple("🌙", R.string.cmd_time_night, "/time set night"),
-            Triple("☀️", R.string.cmd_weather_clear, "/weather clear"),
-            Triple("🌧️", R.string.cmd_weather_rain, "/weather rain"),
-            Triple("⛈️", R.string.cmd_weather_thunder, "/weather thunder"),
-            Triple("🎮", R.string.cmd_gamemode_survival, "/gamemode survival"),
-            Triple("🧱", R.string.cmd_gamemode_creative, "/gamemode creative"),
-            Triple("👥", R.string.cmd_list, "/list"),
-            Triple("🐢", R.string.cmd_tps, "/tps"),
-            Triple("💾", R.string.cmd_save_all, "/save-all"),
-            Triple("📣", R.string.cmd_say, "/say "),
-            Triple("👟", R.string.cmd_kick, "/kick ")
+            R.string.cmd_time_day to "/time set day",
+            R.string.cmd_time_night to "/time set night",
+            R.string.cmd_weather_clear to "/weather clear",
+            R.string.cmd_weather_rain to "/weather rain",
+            R.string.cmd_weather_thunder to "/weather thunder",
+            R.string.cmd_gamemode_survival to "/gamemode survival",
+            R.string.cmd_gamemode_creative to "/gamemode creative",
+            R.string.cmd_list to "/list",
+            R.string.cmd_tps to "/tps",
+            R.string.cmd_save_all to "/save-all",
+            R.string.cmd_say to "/say ",
+            R.string.cmd_kick to "/kick "
         )
         Row(
             modifier = Modifier
@@ -196,17 +201,17 @@ fun LogsScreen(vm: McViewModel, onBack: () -> Unit) {
                 .padding(horizontal = McSpacing.Page, vertical = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            quickCommands.forEach { (emoji, labelRes, cmd) ->
+            quickCommands.forEach { (labelRes, cmd) ->
                 androidx.compose.material3.TextButton(
                     onClick = { vm.sendCommand(cmd) },
-                    modifier = Modifier.defaultMinSize(minWidth = 1.dp, minHeight = 1.dp).height(28.dp),
-                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
+                    modifier = Modifier.defaultMinSize(minWidth = 1.dp, minHeight = 44.dp).heightIn(min = 44.dp),
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
                     shape = McShape.Small,
-                    colors = androidx.compose.material3.ButtonDefaults.textButtonColors(contentColor = Color(0xFF89B4FA))
+                    colors = androidx.compose.material3.ButtonDefaults.textButtonColors(contentColor = semantic.terminalInfo)
                 ) {
                     Text(
-                        "$emoji ${stringResource(labelRes)}",
-                        fontSize = 10.sp,
+                        stringResource(labelRes),
+                        fontSize = 12.sp,
                         fontWeight = FontWeight.Medium
                     )
                 }
@@ -217,7 +222,7 @@ fun LogsScreen(vm: McViewModel, onBack: () -> Unit) {
         if (serverState.isRunning || lines.isNotEmpty()) {
             TerminalPanel(
                 title = stringResource(R.string.mc_terminal),
-                statusColor = Color(0xFFA6E3A1),
+                statusColor = semantic.terminalCmd,
                 expanded = mcExpanded,
                 onToggle = { mcExpanded = !mcExpanded },
                 onCopy = {
@@ -243,11 +248,11 @@ fun LogsScreen(vm: McViewModel, onBack: () -> Unit) {
                 .fillMaxWidth()
                 .padding(horizontal = 12.dp, vertical = 8.dp)
                 .clip(McShape.Card)
-                .background(Color(0xFF1E1E2E))
+                .background(semantic.terminalBg)
         ) {
             if (lines.isEmpty()) {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text(stringResource(R.string.s561), color = Color(0xFF8888AA), fontSize = 12.sp)
+                    Text(stringResource(R.string.s561), color = semantic.terminalMuted, fontSize = 12.sp)
                 }
             } else {
                 // 自动滚动：仅当用户已位于底部附近时才跟随（瞬时，不打扰上翻）
@@ -274,7 +279,7 @@ fun LogsScreen(vm: McViewModel, onBack: () -> Unit) {
                     ) { _, (text, color) ->
                         Text(
                             text,
-                            color = color, fontSize = 10.sp, fontFamily = FontFamily.Monospace
+                            color = color, fontSize = 12.sp, fontFamily = FontFamily.Monospace
                         )
                     }
                 }
@@ -307,7 +312,7 @@ fun LogsScreen(vm: McViewModel, onBack: () -> Unit) {
                 modifier = Modifier.size(McIcon.Touch)
             ) {
                 Icon(
-                    Icons.AutoMirrored.Outlined.Send,
+                    Icons.AutoMirrored.Rounded.Send,
                     contentDescription = stringResource(R.string.s563),
                     tint = Indigo,
                     modifier = Modifier.size(McIcon.Item)
@@ -320,7 +325,7 @@ fun LogsScreen(vm: McViewModel, onBack: () -> Unit) {
         // ── 会话面板 2：Termux 终端（始终显示） ──
             TerminalPanel(
                 title = stringResource(R.string.termux_terminal),
-                statusColor = Color(0xFF89B4FA),
+                statusColor = semantic.terminalInfo,
                 expanded = termuxExpanded,
                 onToggle = { termuxExpanded = !termuxExpanded },
                 onCopy = {
@@ -340,11 +345,11 @@ fun LogsScreen(vm: McViewModel, onBack: () -> Unit) {
                         .fillMaxWidth()
                         .padding(horizontal = 12.dp, vertical = 8.dp)
                         .clip(McShape.Card)
-                        .background(Color(0xFF1E1E2E))
+                        .background(semantic.terminalBg)
                 ) {
                     if (termuxLines.isEmpty()) {
                         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                            Text(stringResource(R.string.termux_placeholder), color = Color(0xFF8888AA), fontSize = 12.sp)
+                            Text(stringResource(R.string.termux_placeholder), color = semantic.terminalMuted, fontSize = 12.sp)
                         }
                     } else {
                         val tState = rememberLazyListState()
@@ -363,8 +368,8 @@ fun LogsScreen(vm: McViewModel, onBack: () -> Unit) {
                             ) { _, line ->
                                 Text(
                                     line,
-                                    color = if (line.startsWith("$ ")) Color(0xFFA6E3A1) else Color(0xFFCDD6F4),
-                                    fontSize = 10.sp,
+                                    color = if (line.startsWith("$ ")) semantic.terminalCmd else semantic.terminalText,
+                                    fontSize = 12.sp,
                                     fontFamily = FontFamily.Monospace
                                 )
                             }
@@ -401,7 +406,7 @@ fun LogsScreen(vm: McViewModel, onBack: () -> Unit) {
                             CircularProgressIndicator(modifier = Modifier.size(McIcon.Action), strokeWidth = 2.dp, color = Indigo)
                         } else {
                             Icon(
-                                Icons.AutoMirrored.Outlined.Send,
+                                Icons.AutoMirrored.Rounded.Send,
                                 contentDescription = stringResource(R.string.s563),
                                 tint = Indigo,
                                 modifier = Modifier.size(McIcon.Item)
@@ -416,12 +421,13 @@ fun LogsScreen(vm: McViewModel, onBack: () -> Unit) {
     if (showLogSettings) {
         AlertDialog(
             onDismissRequest = { showLogSettings = false },
+            shape = McShape.Dialog,
             title = { Text(stringResource(R.string.ui_log_localize), fontSize = 15.sp, fontWeight = FontWeight.Bold) },
             text = {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(stringResource(R.string.ui_log_localize), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                        Text(stringResource(R.string.ui_log_localize_hint), color = Muted, fontSize = 10.sp, lineHeight = 14.sp)
+                        Text(stringResource(R.string.ui_log_localize_hint), color = Muted, fontSize = 12.sp, lineHeight = 16.sp)
                     }
                     Switch(
                         checked = logLocalized,
@@ -476,13 +482,13 @@ private fun assignStableLineIds(
 }
 
 /** 日志行颜色（纯主线程判断，开销很小） */
-private fun consoleLineColor(line: String): Color = when {
-    line.contains("[ERROR]") || line.contains("ERROR") || line.contains("FATAL") -> Color(0xFFF38BA8)
-    line.contains("[WARN]") || line.contains("WARN") -> Color(0xFFF9E2AF)
-    line.contains("[tunnel]") -> Color(0xFF89B4FA)
-    line.contains("[crash]") -> Color(0xFFFAB387)
-    line.contains("[bootstrap]") -> Color(0xFFA6E3A1)
-    else -> Color(0xFFCDD6F4)
+private fun consoleLineColor(line: String, colors: MineHostSemanticColors): Color = when {
+    line.contains("[ERROR]") || line.contains("ERROR") || line.contains("FATAL") -> colors.terminalError
+    line.contains("[WARN]") || line.contains("WARN") -> colors.terminalWarn
+    line.contains("[tunnel]") -> colors.terminalInfo
+    line.contains("[crash]") -> colors.rust
+    line.contains("[bootstrap]") -> colors.terminalCmd
+    else -> colors.terminalText
 }
 
 // 正则只在进程生命周期内编译一次（原先每次 localizeLogLine 都重新编译）。
@@ -550,9 +556,9 @@ private fun TerminalPanel(
             Spacer(Modifier.weight(1f))
             // 会话面板各自的复制按钮（复制本面板日志）
             if (onCopy != null) {
-                IconButton(onClick = onCopy, modifier = Modifier.size(McIcon.TouchCompact)) {
+                IconButton(onClick = onCopy, modifier = Modifier.size(McIcon.Touch)) {
                     Icon(
-                        Icons.Outlined.ContentCopy,
+                        Icons.Rounded.ContentCopy,
                         contentDescription = stringResource(R.string.s560),
                         tint = Indigo,
                         modifier = Modifier.size(McIcon.Action)
@@ -560,7 +566,7 @@ private fun TerminalPanel(
                 }
             }
             Icon(
-                if (expanded) Icons.Outlined.KeyboardArrowUp else Icons.Outlined.KeyboardArrowDown,
+                if (expanded) Icons.Rounded.KeyboardArrowUp else Icons.Rounded.KeyboardArrowDown,
                 contentDescription = null,
                 tint = Muted,
                 modifier = Modifier.size(McIcon.Action)

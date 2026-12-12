@@ -19,27 +19,27 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.FolderOpen
-import androidx.compose.material.icons.outlined.CreateNewFolder
-import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material.icons.outlined.Description
-import androidx.compose.material.icons.outlined.FileDownload
-import androidx.compose.material.icons.outlined.Folder
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.ArrowUpward
+import androidx.compose.material.icons.rounded.CreateNewFolder
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Description
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.FileDownload
+import androidx.compose.material.icons.rounded.Folder
+import androidx.compose.material.icons.rounded.FolderOpen
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.KeyboardArrowUp
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Upload
 import androidx.compose.material3.IconButton
-import androidx.compose.material.icons.outlined.ArrowUpward
-import androidx.compose.material.icons.outlined.KeyboardArrowDown
-import androidx.compose.material.icons.outlined.KeyboardArrowUp
-import androidx.compose.material.icons.outlined.Refresh
-import androidx.compose.material.icons.outlined.Upload
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -81,6 +81,7 @@ import com.mineserve.mobile.ui.theme.McShape
 import com.mineserve.mobile.ui.theme.McSpacing
 import com.mineserve.mobile.ui.theme.Mint
 import com.mineserve.mobile.ui.theme.Muted
+import com.mineserve.mobile.ui.theme.mineHostColors
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import java.io.File
@@ -179,7 +180,7 @@ fun FileManagerScreen(vm: McViewModel, onOpenMtGuide: () -> Unit = {}) {
                     Text(
                         stringResource(R.string.files_actions_collapsed_hint),
                         color = Muted,
-                        fontSize = 11.sp,
+                        fontSize = 12.sp,
                         modifier = Modifier.weight(1f)
                     )
                 }
@@ -194,20 +195,20 @@ fun FileManagerScreen(vm: McViewModel, onOpenMtGuide: () -> Unit = {}) {
 
                         Button(
                             onClick = onOpenMtGuide,
-                            colors = ButtonDefaults.buttonColors(containerColor = Indigo),
-                            shape = McShape.ControlCompact,
+                            colors = ButtonDefaults.buttonColors(containerColor = Indigo, contentColor = MaterialTheme.colorScheme.onPrimary),
+                            shape = McShape.Control,
                             contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 8.dp),
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier.weight(1f).heightIn(min = 48.dp)
                         ) {
                             Text(stringResource(R.string.s489), fontSize = 12.sp, maxLines = 1)
                         }
                         OutlinedButton(
                             onClick = { exportServerLauncher.launch(exportServerFileName) },
-                            shape = McShape.ControlCompact,
+                            shape = McShape.Control,
                             contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 8.dp),
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier.weight(1f).heightIn(min = 48.dp)
                         ) {
-                            Icon(Icons.Outlined.FileDownload, contentDescription = null, modifier = Modifier.size(McIcon.Inline))
+                            Icon(Icons.Rounded.FileDownload, contentDescription = null, modifier = Modifier.size(McIcon.Inline))
                             Spacer(Modifier.size(4.dp))
                             Text(stringResource(R.string.s491), fontSize = 12.sp, color = Indigo, maxLines = 1)
                         }
@@ -215,10 +216,10 @@ fun FileManagerScreen(vm: McViewModel, onOpenMtGuide: () -> Unit = {}) {
                 }
                 IconButton(
                     onClick = { topActionsExpanded = !topActionsExpanded },
-                    modifier = Modifier.size(McIcon.TouchCompact)
+                    modifier = Modifier.size(McIcon.Touch)
                 ) {
                     Icon(
-                        if (topActionsExpanded) Icons.Outlined.KeyboardArrowUp else Icons.Outlined.KeyboardArrowDown,
+                        if (topActionsExpanded) Icons.Rounded.KeyboardArrowUp else Icons.Rounded.KeyboardArrowDown,
                         contentDescription = null,
                         tint = Muted,
                         modifier = Modifier.size(McIcon.Item)
@@ -238,18 +239,18 @@ fun FileManagerScreen(vm: McViewModel, onOpenMtGuide: () -> Unit = {}) {
                     val displayPath = if (relPath.isEmpty()) "servers/" else "servers/$relPath"
 
                     Text(
-                        displayPath, color = Muted, fontSize = 11.sp,
+                        displayPath, color = Muted, fontSize = 12.sp,
                         maxLines = 1, overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f)
                     )
 
                     // 向上按钮
-                    IconButton(onClick = { vm.navigateUp() }, modifier = Modifier.size(McIcon.TouchCompact)) {
-                        Icon(Icons.Outlined.ArrowUpward, stringResource(R.string.s494), tint = Indigo, modifier = Modifier.size(McIcon.Action))
+                    IconButton(onClick = { vm.navigateUp() }, modifier = Modifier.size(McIcon.Touch)) {
+                        Icon(Icons.Rounded.ArrowUpward, stringResource(R.string.s494), tint = Indigo, modifier = Modifier.size(McIcon.Action))
                     }
                     // 刷新按钮
-                    IconButton(onClick = { vm.refreshFiles() }, modifier = Modifier.size(McIcon.TouchCompact)) {
-                        Icon(Icons.Outlined.Refresh, stringResource(R.string.s333), tint = Indigo, modifier = Modifier.size(McIcon.Action))
+                    IconButton(onClick = { vm.refreshFiles() }, modifier = Modifier.size(McIcon.Touch)) {
+                        Icon(Icons.Rounded.Refresh, stringResource(R.string.s333), tint = Indigo, modifier = Modifier.size(McIcon.Action))
                     }
                 }
 
@@ -271,35 +272,36 @@ fun FileManagerScreen(vm: McViewModel, onOpenMtGuide: () -> Unit = {}) {
                             parentDir?.let { if (canGoUp) vm.loadFiles(it) }
                         },
                         enabled = canGoUp,
-                        colors = ButtonDefaults.buttonColors(containerColor = Indigo),
-                        shape = McShape.ControlCompact,
-                        modifier = Modifier.weight(1f)
+                        colors = ButtonDefaults.buttonColors(containerColor = Indigo, contentColor = MaterialTheme.colorScheme.onPrimary),
+                        shape = McShape.Control,
+                        modifier = Modifier.weight(1f).heightIn(min = 48.dp)
                     ) {
                         Icon(
-                            Icons.AutoMirrored.Outlined.ArrowBack,
+                            Icons.AutoMirrored.Rounded.ArrowBack,
                             contentDescription = stringResource(R.string.s495),
                             modifier = Modifier.size(16.dp)
                         )
                         Spacer(Modifier.size(4.dp))
-                        Text(stringResource(R.string.s496), color = Color.White, fontSize = 11.sp)
+                        Text(stringResource(R.string.s496), fontSize = 12.sp)
                     }
 
                     // 上传文件
+                    val semantic = MaterialTheme.mineHostColors
                     Button(
                         onClick = {
                             filePickerLauncher.launch(arrayOf("*/*"))
                         },
-                        colors = ButtonDefaults.buttonColors(containerColor = Mint),
-                        shape = McShape.ControlCompact,
-                        modifier = Modifier.weight(1f)
+                        colors = ButtonDefaults.buttonColors(containerColor = semantic.success, contentColor = semantic.onSuccess),
+                        shape = McShape.Control,
+                        modifier = Modifier.weight(1f).heightIn(min = 48.dp)
                     ) {
                         Icon(
-                            Icons.Outlined.Upload,
+                            Icons.Rounded.Upload,
                             contentDescription = stringResource(R.string.s497),
                             modifier = Modifier.size(16.dp)
                         )
                         Spacer(Modifier.size(4.dp))
-                        Text(stringResource(R.string.s497), color = Color.White, fontSize = 11.sp)
+                        Text(stringResource(R.string.s497), fontSize = 12.sp)
                     }
 
                     // 新建文件夹
@@ -308,17 +310,17 @@ fun FileManagerScreen(vm: McViewModel, onOpenMtGuide: () -> Unit = {}) {
                             newDirName = ""
                             showNewDirDialog = true
                         },
-                        colors = ButtonDefaults.buttonColors(containerColor = Indigo),
-                        shape = McShape.ControlCompact,
-                        modifier = Modifier.weight(1f)
+                        colors = ButtonDefaults.buttonColors(containerColor = Indigo, contentColor = MaterialTheme.colorScheme.onPrimary),
+                        shape = McShape.Control,
+                        modifier = Modifier.weight(1f).heightIn(min = 48.dp)
                     ) {
                         Icon(
-                            Icons.Outlined.CreateNewFolder,
+                            Icons.Rounded.CreateNewFolder,
                             contentDescription = stringResource(R.string.s498),
                             modifier = Modifier.size(16.dp)
                         )
                         Spacer(Modifier.size(4.dp))
-                        Text(stringResource(R.string.s499), color = Color.White, fontSize = 11.sp)
+                        Text(stringResource(R.string.s499), fontSize = 12.sp)
                     }
                 }
             }
@@ -329,7 +331,7 @@ fun FileManagerScreen(vm: McViewModel, onOpenMtGuide: () -> Unit = {}) {
             if (files.isEmpty()) {
                 McCard(title = stringResource(R.string.s500)) {
                     EmptyHint(
-                        icon = Icons.Outlined.FolderOpen,
+                        icon = Icons.Rounded.FolderOpen,
                         text = if (currentPath.isEmpty()) stringResource(R.string.s501) else stringResource(R.string.s502)
                     )
                 }
@@ -366,6 +368,7 @@ fun FileManagerScreen(vm: McViewModel, onOpenMtGuide: () -> Unit = {}) {
     showDeleteConfirm?.let { fileToDelete ->
         AlertDialog(
             onDismissRequest = { showDeleteConfirm = null },
+            shape = McShape.Dialog,
             title = { Text(stringResource(R.string.s401), fontWeight = FontWeight.Bold) },
             text = {
                 val deleteFolderPrefix = stringResource(R.string.s503)
@@ -409,6 +412,7 @@ fun FileManagerScreen(vm: McViewModel, onOpenMtGuide: () -> Unit = {}) {
     if (showNewDirDialog) {
         AlertDialog(
             onDismissRequest = { showNewDirDialog = false },
+            shape = McShape.Dialog,
             title = { Text(stringResource(R.string.s498), fontWeight = FontWeight.Bold) },
             text = {
                 OutlinedTextField(
@@ -469,13 +473,13 @@ private fun FileItemRow(
         // 文件类型图标
         Box(
             modifier = Modifier
-                .size(36.dp)
-                .clip(RoundedCornerShape(10.dp))
+                .size(40.dp)
+                .clip(McShape.ControlCompact)
                 .background(if (entry.isDirectory) Mint.copy(alpha = 0.15f) else IndigoSoft),
             contentAlignment = Alignment.Center
         ) {
             Icon(
-                imageVector = if (entry.isDirectory) Icons.Outlined.Folder else Icons.Outlined.Description,
+                imageVector = if (entry.isDirectory) Icons.Rounded.Folder else Icons.Rounded.Description,
                 contentDescription = null,
                 tint = if (entry.isDirectory) Mint else Indigo,
                 modifier = Modifier.size(20.dp)
@@ -502,7 +506,7 @@ private fun FileItemRow(
                     Text(
                         "【$ann】",
                         color = Muted,
-                        fontSize = 10.sp,
+                        fontSize = 12.sp,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -511,7 +515,7 @@ private fun FileItemRow(
             Text(
                 if (entry.isDirectory) entry.modifiedText else "${entry.sizeText} · ${entry.modifiedText}",
                 color = Muted,
-                fontSize = 11.sp,
+                fontSize = 12.sp,
                 maxLines = 1
             )
         }
@@ -519,7 +523,7 @@ private fun FileItemRow(
         // 导出按钮
         IconButton(onClick = onExport, modifier = Modifier.padding(start = 2.dp).size(McIcon.Touch)) {
             Icon(
-                Icons.Outlined.FileDownload,
+                Icons.Rounded.FileDownload,
                 contentDescription = stringResource(R.string.s335),
                 tint = Indigo,
                 modifier = Modifier.size(McIcon.Action)
@@ -527,16 +531,16 @@ private fun FileItemRow(
         }
 
         if (canEdit) IconButton(onClick = onEdit, modifier = Modifier.size(McIcon.Touch)) {
-            Icon(Icons.Outlined.Edit, contentDescription = stringResource(R.string.fm_edit_text), tint = Indigo, modifier = Modifier.size(McIcon.Action))
+            Icon(Icons.Rounded.Edit, contentDescription = stringResource(R.string.fm_edit_text), tint = Indigo, modifier = Modifier.size(McIcon.Action))
         }
 
         // 删除按钮
-        TextButton(
+        IconButton(
             onClick = onDelete,
-            modifier = Modifier.padding(start = 4.dp)
+            modifier = Modifier.size(McIcon.Touch)
         ) {
             Icon(
-                Icons.Outlined.Delete,
+                Icons.Rounded.Delete,
                 contentDescription = stringResource(R.string.s339),
                 tint = Coral,
                 modifier = Modifier.size(McIcon.Action)

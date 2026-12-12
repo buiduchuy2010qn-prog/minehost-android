@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -27,15 +28,15 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.ContentCopy
-import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.History
-import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.automirrored.outlined.Logout
-import androidx.compose.material.icons.outlined.Person
-import androidx.compose.material.icons.outlined.Refresh
-import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material.icons.outlined.VideogameAsset
+import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.History
+import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.automirrored.rounded.Logout
+import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.VideogameAsset
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
@@ -93,6 +94,7 @@ import com.mineserve.mobile.ui.theme.McSpacing
 import com.mineserve.mobile.ui.theme.Mint
 import com.mineserve.mobile.ui.theme.MintSoft
 import com.mineserve.mobile.ui.theme.Muted
+import com.mineserve.mobile.ui.theme.mineHostColors
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
@@ -106,8 +108,8 @@ private enum class PlayerListTab(val labelRes: Int) {
 
 private enum class HistoryFilterMode(val label: String) {
     ALL("Tất cả"),
-    ONLINE("🟢 Online"),
-    OFFLINE("⚪ Offline")
+    ONLINE("Online"),
+    OFFLINE("Offline")
 }
 
 private enum class HistorySortMode(val label: String) {
@@ -241,7 +243,7 @@ fun PlayersScreen(
                         .size(McIcon.Touch)
                 ) {
                     Icon(
-                        Icons.Outlined.History,
+                        Icons.Rounded.History,
                         contentDescription = stringResource(R.string.s673),
                         tint = Indigo,
                         modifier = Modifier.size(McIcon.Item)
@@ -271,11 +273,11 @@ fun PlayersScreen(
                         PlayerListTab.Banned -> banned.size
                     }
                     val tabLabel = when (tab) {
-                        PlayerListTab.Online -> "🟢 Online"
-                        PlayerListTab.History -> "📜 Lịch sử"
-                        PlayerListTab.Ops -> "👑 OP"
-                        PlayerListTab.Whitelist -> "🛡️ Trắng"
-                        PlayerListTab.Banned -> "🚫 Cấm"
+                        PlayerListTab.Online -> "Online"
+                        PlayerListTab.History -> "Lịch sử"
+                        PlayerListTab.Ops -> "OP"
+                        PlayerListTab.Whitelist -> "Trắng"
+                        PlayerListTab.Banned -> "Cấm"
                     }
                     if (count > 0) "$tabLabel ($count)" else tabLabel
                 },
@@ -438,10 +440,11 @@ private fun PlayerHistoryDialog(
     var clearConfirm by remember { mutableStateOf(false) }
     val filtered = remember(history, search) { history.filter { matchesPlayerQuery(it.player, search) } }
     AlertDialog(
+        shape = McShape.Dialog,
         onDismissRequest = onDismiss,
         title = {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Outlined.History, contentDescription = null, tint = Indigo, modifier = Modifier.size(20.dp))
+                Icon(Icons.Rounded.History, contentDescription = null, tint = Indigo, modifier = Modifier.size(20.dp))
                 Spacer(Modifier.size(8.dp))
                 Text(stringResource(R.string.s677), fontWeight = FontWeight.Bold)
             }
@@ -462,7 +465,7 @@ private fun PlayerHistoryDialog(
                         .fillMaxWidth()
                         .verticalScroll(rememberScrollState())
                 ) {
-                    Text(stringResource(R.string.player_history_summary, summaries.size, formatActivitySeconds(summaries.sumOf { it.totalSeconds })), color = Muted, fontSize = 11.sp)
+                    Text(stringResource(R.string.player_history_summary, summaries.size, formatActivitySeconds(summaries.sumOf { it.totalSeconds })), color = Muted, fontSize = 12.sp)
                     OutlinedTextField(value = search, onValueChange = { search = it }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp), singleLine = true, label = { Text(stringResource(R.string.player_search)) })
                     filtered.forEach { h ->
                         Row(
@@ -475,14 +478,14 @@ private fun PlayerHistoryDialog(
                             val isJoin = h.event == stringResource(R.string.s189)
                             Box(
                                 modifier = Modifier
-                                    .clip(RoundedCornerShape(4.dp))
+                                    .clip(McShape.Chip)
                                     .background(if (isJoin) MintSoft else CoralSoft)
                                     .padding(horizontal = 6.dp, vertical = 2.dp)
                             ) {
                                 Text(
                                     h.event,
                                     color = if (isJoin) Mint else Coral,
-                                    fontSize = 10.sp,
+                                    fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold
                                 )
                             }
@@ -490,12 +493,12 @@ private fun PlayerHistoryDialog(
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     h.player,
-                                    fontSize = 12.sp,
+                                    fontSize = 13.sp,
                                     fontWeight = FontWeight.SemiBold,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
-                                Text(buildString { append(h.time); if (h.sessionStart != null && h.sessionEnd != null) append("  |  ${formatActivitySeconds(((h.sessionEnd - h.sessionStart) / 1000).coerceAtLeast(0))}"); if (h.interrupted) append("  |  Gián đoạn") }, color = Muted, fontSize = 10.sp)
+                                Text(buildString { append(h.time); if (h.sessionStart != null && h.sessionEnd != null) append("  |  ${formatActivitySeconds(((h.sessionEnd - h.sessionStart) / 1000).coerceAtLeast(0))}"); if (h.interrupted) append("  |  Gián đoạn") }, color = Muted, fontSize = 12.sp)
                             }
                         }
                     }
@@ -510,7 +513,7 @@ private fun PlayerHistoryDialog(
             }
         }
     )
-    if (clearConfirm) AlertDialog(onDismissRequest = { clearConfirm = false }, title = { Text(stringResource(R.string.player_clear_title)) }, text = { Text(stringResource(R.string.player_clear_hint)) }, confirmButton = { TextButton(onClick = { onClear(); clearConfirm = false }) { Text(stringResource(R.string.player_clear), color = Coral) } }, dismissButton = { TextButton(onClick = { clearConfirm = false }) { Text(stringResource(R.string.props_cancel)) } })
+    if (clearConfirm) AlertDialog(shape = McShape.Dialog, onDismissRequest = { clearConfirm = false }, title = { Text(stringResource(R.string.player_clear_title)) }, text = { Text(stringResource(R.string.player_clear_hint)) }, confirmButton = { TextButton(onClick = { onClear(); clearConfirm = false }) { Text(stringResource(R.string.player_clear), color = Coral) } }, dismissButton = { TextButton(onClick = { clearConfirm = false }) { Text(stringResource(R.string.props_cancel)) } })
 }
 
 @Composable
@@ -536,10 +539,10 @@ private fun ServerStatusBanner(
         trailing = {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
-                    Icons.Outlined.Refresh,
+                    Icons.Rounded.Refresh,
                     contentDescription = stringResource(R.string.s333),
                     tint = Indigo,
-                    modifier = Modifier.size(14.dp).clickable { onRefresh() }
+                    modifier = Modifier.size(16.dp).clickable { onRefresh() }
                 )
             }
         }
@@ -597,21 +600,21 @@ private fun OnlineTab(
 ) {
     var search by remember { mutableStateOf("") }
     val filteredPlayers = remember(players, search) { players.filter { matchesPlayerQuery(it, search) } }
-    McCard(title = "🟢 Phần A — Người chơi đang trực tuyến (${if (isRunning) players.size else 0})") {
+    McCard(title = "Phần A — Người chơi đang trực tuyến (${if (isRunning) players.size else 0})") {
         if (isRunning) {
             OutlinedTextField(
                 value = search,
                 onValueChange = { search = it },
                 modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
                 singleLine = true,
-                leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
-                label = { Text(stringResource(R.string.player_search), fontSize = 11.sp) }
+                leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
+                label = { Text(stringResource(R.string.player_search), fontSize = 12.sp) }
             )
         }
         if (!isRunning) {
             StatusRow(color = Coral, text = "Server đang dừng — hiện không có ai trực tuyến. Xem danh sách người chơi đã từng tham gia ở Phần B bên dưới.")
         } else if (filteredPlayers.isEmpty()) {
-            EmptyHint(icon = Icons.Outlined.Person, text = stringResource(R.string.s685))
+            EmptyHint(icon = Icons.Rounded.Person, text = stringResource(R.string.s685))
         } else {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 filteredPlayers.forEach { name ->
@@ -636,10 +639,10 @@ private fun OnlineTab(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.End
         ) {
-            TextButton(onClick = onRefresh) {
-                Icon(Icons.Outlined.Refresh, contentDescription = null, modifier = Modifier.size(14.dp), tint = Indigo)
+            TextButton(onClick = onRefresh, modifier = Modifier.heightIn(min = 48.dp)) {
+                Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(16.dp), tint = Indigo)
                 Spacer(Modifier.size(4.dp))
-                Text(stringResource(R.string.s686), color = Indigo, fontSize = 11.sp)
+                Text(stringResource(R.string.s686), color = Indigo, fontSize = 12.sp)
             }
         }
     }
@@ -678,8 +681,8 @@ private fun OnlinePlayerRow(
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     Text(
-                        if (isOp) "👑 $name" else name,
-                        fontSize = 13.sp,
+                        if (isOp) "$name (OP)" else name,
+                        fontSize = 14.sp,
                         fontWeight = FontWeight.Bold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -687,14 +690,14 @@ private fun OnlinePlayerRow(
                     )
                     Box(
                         modifier = Modifier
-                            .clip(RoundedCornerShape(4.dp))
+                            .clip(McShape.Chip)
                             .background(Mint.copy(alpha = 0.18f))
                             .padding(horizontal = 6.dp, vertical = 2.dp)
                     ) {
                         Text(
-                            "🟢 Trực tuyến",
+                            "Trực tuyến",
                             color = Mint,
-                            fontSize = 9.sp,
+                            fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
                             maxLines = 1,
                             softWrap = false
@@ -710,23 +713,23 @@ private fun OnlinePlayerRow(
                         if (sessionSec > 0L) append(" • Phiên này: ${formatActivitySeconds(sessionSec)}")
                     }.ifBlank { stringResource(R.string.s318) },
                     color = Mint,
-                    fontSize = 10.sp,
+                    fontSize = 12.sp,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
             }
             // Sao chép tên người chơi
-            IconButton(onClick = onCopy, modifier = Modifier.size(McIcon.TouchCompact)) {
-                Icon(Icons.Outlined.ContentCopy, contentDescription = stringResource(R.string.s687), tint = Indigo, modifier = Modifier.size(16.dp))
+            IconButton(onClick = onCopy, modifier = Modifier.size(McIcon.Touch)) {
+                Icon(Icons.Rounded.ContentCopy, contentDescription = stringResource(R.string.s687), tint = Indigo, modifier = Modifier.size(18.dp))
             }
             // Đuổi (Kick) người chơi
-            IconButton(onClick = onKick, modifier = Modifier.size(McIcon.TouchCompact)) {
-                Icon(Icons.AutoMirrored.Outlined.Logout, contentDescription = stringResource(R.string.s688), tint = Coral, modifier = Modifier.size(16.dp))
+            IconButton(onClick = onKick, modifier = Modifier.size(McIcon.Touch)) {
+                Icon(Icons.AutoMirrored.Rounded.Logout, contentDescription = stringResource(R.string.s688), tint = Coral, modifier = Modifier.size(18.dp))
             }
             // Chuyển chế độ chơi
             Box {
-                IconButton(onClick = { modeMenuOpen = true }, modifier = Modifier.size(McIcon.TouchCompact)) {
-                    Icon(Icons.Outlined.VideogameAsset, contentDescription = stringResource(R.string.s689), tint = Indigo, modifier = Modifier.size(16.dp))
+                IconButton(onClick = { modeMenuOpen = true }, modifier = Modifier.size(McIcon.Touch)) {
+                    Icon(Icons.Rounded.VideogameAsset, contentDescription = stringResource(R.string.s689), tint = Indigo, modifier = Modifier.size(18.dp))
                 }
                 DropdownMenu(expanded = modeMenuOpen, onDismissRequest = { modeMenuOpen = false }) {
                     listOf(R.string.s281 to 0, R.string.s282 to 1, R.string.s283 to 2, R.string.s284 to 3).forEach { (labelRes, mode) ->
@@ -748,9 +751,9 @@ private fun OnlinePlayerRow(
                 onClick = onOpenInventory,
                 label = {
                     Text(
-                        "🎒 Mở Túi đồ",
+                        "Mở Túi đồ",
                         color = Indigo,
-                        fontSize = 10.sp,
+                        fontSize = 12.sp,
                         fontWeight = FontWeight.ExtraBold
                     )
                 }
@@ -759,9 +762,9 @@ private fun OnlinePlayerRow(
                 onClick = onToggleOp,
                 label = {
                     Text(
-                        if (isOp) "👑 Đang là OP (Bấm gỡ)" else "👑 Cấp OP (1 chạm)",
-                        color = if (isOp) Coral else Color(0xFFD97706),
-                        fontSize = 10.sp,
+                        if (isOp) "Đang là OP (Bấm gỡ)" else "Cấp OP (1 chạm)",
+                        color = if (isOp) Coral else MaterialTheme.mineHostColors.warning,
+                        fontSize = 12.sp,
                         fontWeight = FontWeight.ExtraBold
                     )
                 }
@@ -822,13 +825,13 @@ private fun PersistentPlayerHistorySection(
     }
 
     McCard(
-        title = "📜 Phần B — Lịch sử người chơi đã từng tham gia (${summaries.size})"
+        title = "Phần B — Lịch sử người chơi đã từng tham gia (${summaries.size})"
     ) {
         Text(
             "Danh sách được lưu bền vững theo từng server trên thiết bị — giữ nguyên ngay cả sau khi dừng server, đóng ứng dụng hoặc khởi động lại điện thoại.",
             color = Muted,
-            fontSize = 10.sp,
-            lineHeight = 14.sp
+            fontSize = 12.sp,
+            lineHeight = 16.sp
         )
         Spacer(Modifier.height(8.dp))
 
@@ -839,23 +842,23 @@ private fun PersistentPlayerHistorySection(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(8.dp))
+                .clip(McShape.Control)
                 .background(IndigoSoft)
                 .padding(horizontal = 10.dp, vertical = 8.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                "Tổng: ${summaries.size} người (🟢 $onlineCount online • ⚪ $offlineCount ngoại tuyến)",
+                "Tổng: ${summaries.size} người ($onlineCount online • $offlineCount ngoại tuyến)",
                 color = Indigo,
-                fontSize = 11.sp,
+                fontSize = 12.sp,
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.weight(1f)
             )
             Text(
                 "Tích lũy: ${formatActivitySeconds(totalPlaySec)}",
                 color = Muted,
-                fontSize = 10.sp
+                fontSize = 12.sp
             )
         }
 
@@ -865,11 +868,11 @@ private fun PersistentPlayerHistorySection(
         OutlinedTextField(
             value = search,
             onValueChange = { search = it },
-            placeholder = { Text("Tìm theo tên người chơi hoặc UUID...", fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-            leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null, modifier = Modifier.size(15.dp)) },
+            placeholder = { Text("Tìm theo tên người chơi hoặc UUID...", fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+            leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null, modifier = Modifier.size(18.dp)) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
-            shape = McShape.ControlCompact
+            shape = McShape.Control
         )
 
         Spacer(Modifier.height(6.dp))
@@ -877,14 +880,14 @@ private fun PersistentPlayerHistorySection(
         Box(modifier = Modifier.fillMaxWidth()) {
             OutlinedButton(
                 onClick = { sortMenuOpen = true },
-                shape = McShape.ControlCompact,
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 10.dp, vertical = 4.dp),
-                modifier = Modifier.fillMaxWidth().height(34.dp)
+                shape = McShape.Control,
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp)
             ) {
                 Text(
-                    "🔃 Sắp xếp: ${sortMode.label} ▾",
+                    "Sắp xếp: ${sortMode.label}",
                     color = Indigo,
-                    fontSize = 11.sp,
+                    fontSize = 12.sp,
                     fontWeight = FontWeight.SemiBold,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -920,21 +923,24 @@ private fun PersistentPlayerHistorySection(
                 if (selected) {
                     Button(
                         onClick = { filterMode = mode },
-                        colors = ButtonDefaults.buttonColors(containerColor = Indigo),
-                        shape = McShape.ControlCompact,
-                        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 4.dp, vertical = 4.dp),
-                        modifier = Modifier.weight(1f).height(34.dp)
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            contentColor = MaterialTheme.colorScheme.onPrimary
+                        ),
+                        shape = McShape.Control,
+                        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 6.dp, vertical = 4.dp),
+                        modifier = Modifier.weight(1f).heightIn(min = 44.dp)
                     ) {
-                        Text("${mode.label} ($count)", color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                        Text("${mode.label} ($count)", fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                     }
                 } else {
                     OutlinedButton(
                         onClick = { filterMode = mode },
-                        shape = McShape.ControlCompact,
-                        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 4.dp, vertical = 4.dp),
-                        modifier = Modifier.weight(1f).height(34.dp)
+                        shape = McShape.Control,
+                        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 6.dp, vertical = 4.dp),
+                        modifier = Modifier.weight(1f).heightIn(min = 44.dp)
                     ) {
-                        Text("${mode.label} ($count)", color = Indigo, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                        Text("${mode.label} ($count)", color = Indigo, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                     }
                 }
             }
@@ -944,12 +950,12 @@ private fun PersistentPlayerHistorySection(
 
         if (summaries.isEmpty()) {
             EmptyHint(
-                icon = Icons.Outlined.History,
+                icon = Icons.Rounded.History,
                 text = "Chưa có lịch sử người chơi nào trên server này. Khi bạn bè tham gia server, tên, UUID, thời điểm vào/rời và thời gian chơi sẽ tự động lưu lại tại đây."
             )
         } else if (filteredSummaries.isEmpty()) {
             EmptyHint(
-                icon = Icons.Outlined.Search,
+                icon = Icons.Rounded.Search,
                 text = "Không tìm thấy người chơi nào khớp với bộ lọc hiện tại."
             )
         } else {
@@ -977,8 +983,8 @@ private fun PersistentPlayerHistorySection(
                                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                                 ) {
                                     Text(
-                                        if (isPlayerOp) "👑 ${item.player}" else item.player,
-                                        fontSize = 13.sp,
+                                        if (isPlayerOp) "${item.player} (OP)" else item.player,
+                                        fontSize = 14.sp,
                                         fontWeight = FontWeight.Bold,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis,
@@ -986,14 +992,14 @@ private fun PersistentPlayerHistorySection(
                                     )
                                     Box(
                                         modifier = Modifier
-                                            .clip(RoundedCornerShape(4.dp))
+                                            .clip(McShape.Chip)
                                             .background((if (item.active) Mint else Muted).copy(alpha = 0.18f))
                                             .padding(horizontal = 6.dp, vertical = 2.dp)
                                     ) {
                                         Text(
-                                            if (item.active) "🟢 Trực tuyến" else "⚪ Ngoại tuyến",
+                                            if (item.active) "Trực tuyến" else "Ngoại tuyến",
                                             color = if (item.active) Mint else Muted,
-                                            fontSize = 9.sp,
+                                            fontSize = 12.sp,
                                             fontWeight = FontWeight.Bold,
                                             maxLines = 1,
                                             softWrap = false
@@ -1003,22 +1009,22 @@ private fun PersistentPlayerHistorySection(
                                 Text(
                                     "UUID: ${item.uuid ?: "Chưa ghi nhận UUID"}",
                                     color = Muted,
-                                    fontSize = 9.sp,
+                                    fontSize = 12.sp,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
                             }
                             IconButton(
                                 onClick = { onCopyText(item.uuid ?: item.player) },
-                                modifier = Modifier.size(McIcon.TouchCompact)
+                                modifier = Modifier.size(McIcon.Touch)
                             ) {
-                                Icon(Icons.Outlined.ContentCopy, contentDescription = "Sao chép", tint = Indigo, modifier = Modifier.size(15.dp))
+                                Icon(Icons.Rounded.ContentCopy, contentDescription = "Sao chép", tint = Indigo, modifier = Modifier.size(18.dp))
                             }
                             IconButton(
                                 onClick = { pendingDeletePlayer = item.player },
-                                modifier = Modifier.size(McIcon.TouchCompact)
+                                modifier = Modifier.size(McIcon.Touch)
                             ) {
-                                Icon(Icons.Outlined.Delete, contentDescription = "Xóa bản ghi", tint = Coral, modifier = Modifier.size(15.dp))
+                                Icon(Icons.Rounded.Delete, contentDescription = "Xóa bản ghi", tint = Coral, modifier = Modifier.size(18.dp))
                             }
                         }
 
@@ -1033,8 +1039,8 @@ private fun PersistentPlayerHistorySection(
                                 onClick = { onOpenInventory(item.player) },
                                 label = {
                                     Text(
-                                        "🎒 Mở Túi đồ",
-                                        fontSize = 10.sp,
+                                        "Mở Túi đồ",
+                                        fontSize = 12.sp,
                                         fontWeight = FontWeight.ExtraBold,
                                         color = Indigo
                                     )
@@ -1044,10 +1050,10 @@ private fun PersistentPlayerHistorySection(
                                 onClick = { onToggleOp(item.player, isPlayerOp) },
                                 label = {
                                     Text(
-                                        if (isPlayerOp) "👑 Đang là OP (Bấm gỡ)" else "👑 Cấp OP (1 chạm)",
-                                        fontSize = 10.sp,
+                                        if (isPlayerOp) "Đang là OP (Bấm gỡ)" else "Cấp OP (1 chạm)",
+                                        fontSize = 12.sp,
                                         fontWeight = FontWeight.ExtraBold,
-                                        color = if (isPlayerOp) Coral else Color(0xFFD97706)
+                                        color = if (isPlayerOp) Coral else MaterialTheme.mineHostColors.warning
                                     )
                                 }
                             )
@@ -1055,8 +1061,8 @@ private fun PersistentPlayerHistorySection(
                                 onClick = { onToggleWhitelist(item.player, isPlayerWl) },
                                 label = {
                                     Text(
-                                        if (isPlayerWl) "🛡️ Đã Whitelist (Bấm gỡ)" else "🛡️ +Whitelist",
-                                        fontSize = 10.sp,
+                                        if (isPlayerWl) "Đã Whitelist (Bấm gỡ)" else "+Whitelist",
+                                        fontSize = 12.sp,
                                         fontWeight = FontWeight.Bold,
                                         color = Indigo
                                     )
@@ -1065,11 +1071,11 @@ private fun PersistentPlayerHistorySection(
                             if (isRunning && item.active) {
                                 AssistChip(
                                     onClick = { onSetGameMode(item.player, 1) },
-                                    label = { Text("🧱 Sáng tạo", fontSize = 10.sp, fontWeight = FontWeight.Bold) }
+                                    label = { Text("Sáng tạo", fontSize = 12.sp, fontWeight = FontWeight.Bold) }
                                 )
                                 AssistChip(
                                     onClick = { onSetGameMode(item.player, 0) },
-                                    label = { Text("🗡️ Sinh tồn", fontSize = 10.sp, fontWeight = FontWeight.Bold) }
+                                    label = { Text("Sinh tồn", fontSize = 12.sp, fontWeight = FontWeight.Bold) }
                                 )
                             }
                         }
@@ -1083,8 +1089,8 @@ private fun PersistentPlayerHistorySection(
                                 append("• Số lần tham gia: ${item.sessions} phiên • Tổng thời gian chơi: ${formatActivitySeconds(item.totalSeconds)}")
                             },
                             color = Muted,
-                            fontSize = 10.sp,
-                            lineHeight = 14.sp
+                            fontSize = 12.sp,
+                            lineHeight = 16.sp
                         )
                     }
                 }
@@ -1099,14 +1105,14 @@ private fun PersistentPlayerHistorySection(
             ) {
                 OutlinedButton(
                     onClick = onExportCsv,
-                    shape = McShape.ControlCompact,
-                    contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 4.dp),
-                    modifier = Modifier.weight(1f).height(40.dp)
+                    shape = McShape.Control,
+                    contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+                    modifier = Modifier.weight(1f).heightIn(min = 48.dp)
                 ) {
                     Text(
                         stringResource(R.string.player_export_csv),
                         color = Indigo,
-                        fontSize = 11.sp,
+                        fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -1114,14 +1120,14 @@ private fun PersistentPlayerHistorySection(
                 }
                 OutlinedButton(
                     onClick = { confirmClearAll = true },
-                    shape = McShape.ControlCompact,
-                    contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 4.dp),
-                    modifier = Modifier.weight(1f).height(40.dp)
+                    shape = McShape.Control,
+                    contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+                    modifier = Modifier.weight(1f).heightIn(min = 48.dp)
                 ) {
                     Text(
-                        "🗑️ Xóa lịch sử",
+                        "Xóa lịch sử",
                         color = Coral,
-                        fontSize = 11.sp,
+                        fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -1133,12 +1139,13 @@ private fun PersistentPlayerHistorySection(
 
     pendingDeletePlayer?.let { targetPlayer ->
         AlertDialog(
+            shape = McShape.Dialog,
             onDismissRequest = { pendingDeletePlayer = null },
             title = { Text("Xóa lịch sử của「$targetPlayer」?", fontWeight = FontWeight.Bold) },
             text = {
                 Text(
                     "Bản ghi lịch sử tham gia của「$targetPlayer」trong ứng dụng sẽ bị xóa.\n\n" +
-                        "🛡️ An toàn dữ liệu: Thao tác này KHÔNG xóa nhân vật, túi đồ hay dữ liệu thế giới (world/playerdata) trong server.",
+                        "An toàn dữ liệu: Thao tác này KHÔNG xóa nhân vật, túi đồ hay dữ liệu thế giới (world/playerdata) trong server.",
                     fontSize = 12.sp
                 )
             },
@@ -1162,12 +1169,13 @@ private fun PersistentPlayerHistorySection(
 
     if (confirmClearAll) {
         AlertDialog(
+            shape = McShape.Dialog,
             onDismissRequest = { confirmClearAll = false },
             title = { Text("Xóa toàn bộ lịch sử người chơi?", fontWeight = FontWeight.Bold) },
             text = {
                 Text(
                     "Toàn bộ danh sách lịch sử người chơi của server này trong ứng dụng sẽ được làm trống.\n\n" +
-                        "🛡️ An toàn dữ liệu: Thao tác này KHÔNG xóa thế giới, túi đồ (playerdata), danh sách OP, Whitelist hay Ban của server.",
+                        "An toàn dữ liệu: Thao tác này KHÔNG xóa thế giới, túi đồ (playerdata), danh sách OP, Whitelist hay Ban của server.",
                     fontSize = 12.sp
                 )
             },
@@ -1215,7 +1223,7 @@ private fun OpsTab(
         Text(
             stringResource(R.string.s691),
             color = Muted,
-            fontSize = 10.sp
+            fontSize = 12.sp
         )
         Spacer(Modifier.height(10.dp))
 
@@ -1223,20 +1231,20 @@ private fun OpsTab(
         OutlinedTextField(
             value = search,
             onValueChange = { search = it },
-            placeholder = { Text(stringResource(R.string.s692), fontSize = 11.sp) },
-            leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null, modifier = Modifier.size(14.dp)) },
+            placeholder = { Text(stringResource(R.string.s692), fontSize = 12.sp) },
+            leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null, modifier = Modifier.size(16.dp)) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
-            shape = McShape.ControlCompact
+            shape = McShape.Control
         )
         Spacer(Modifier.height(10.dp))
 
         if (ops.isEmpty()) {
-            EmptyHint(icon = Icons.Outlined.Person, text = stringResource(R.string.s693))
+            EmptyHint(icon = Icons.Rounded.Person, text = stringResource(R.string.s693))
         } else {
             val filtered = ops.filter { matchesPlayerQuery(it.name, search) }
             if (filtered.isEmpty()) {
-                EmptyHint(icon = Icons.Outlined.Person, text = stringResource(R.string.s694))
+                EmptyHint(icon = Icons.Rounded.Person, text = stringResource(R.string.s694))
             } else {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     filtered.forEach { op ->
@@ -1253,7 +1261,7 @@ private fun OpsTab(
         }
 
         Spacer(Modifier.height(12.dp))
-        Text("⚡ Cấp quyền OP 1 chạm cho người chơi trong Server (Không cần nhập tay):", color = Indigo, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold)
+        Text("Cấp quyền OP 1 chạm cho người chơi trong Server (Không cần nhập tay):", color = Indigo, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
         Spacer(Modifier.height(6.dp))
         if (knownPlayers.isNotEmpty()) {
             FlowRow(
@@ -1262,7 +1270,7 @@ private fun OpsTab(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 knownPlayers.forEach { kp ->
-                    val dot = if (kp.isOnline) "🟢" else "🕒"
+                    val dot = if (kp.isOnline) "Online" else "Offline"
                     AssistChip(
                         onClick = {
                             if (useDefaultLevel) {
@@ -1273,8 +1281,8 @@ private fun OpsTab(
                         },
                         label = {
                             Text(
-                                if (kp.isOp) "👑 ${kp.name} (Đã OP)" else "$dot ${kp.name} (+Cấp OP)",
-                                fontSize = 11.sp,
+                                if (kp.isOp) "${kp.name} (Đã OP)" else "${kp.name} ($dot · +Cấp OP)",
+                                fontSize = 12.sp,
                                 fontWeight = if (kp.isOnline) FontWeight.ExtraBold else FontWeight.SemiBold,
                                 color = if (kp.isOp) Mint else Indigo
                             )
@@ -1285,9 +1293,9 @@ private fun OpsTab(
             Spacer(Modifier.height(8.dp))
         } else {
             Text(
-                "ℹ️ Chưa có người chơi nào trong danh sách server. Khi có người vào server, tên của họ sẽ tự động hiện sẵn tại đây để bấm cấp OP 1 chạm!",
+                "Chưa có người chơi nào trong danh sách server. Khi có người vào server, tên của họ sẽ tự động hiện sẵn tại đây để bấm cấp OP 1 chạm!",
                 color = Muted,
-                fontSize = 10.sp
+                fontSize = 12.sp
             )
             Spacer(Modifier.height(6.dp))
         }
@@ -1295,10 +1303,10 @@ private fun OpsTab(
         OutlinedTextField(
             value = opName,
             onValueChange = { opName = it },
-            label = { Text("Hoặc nhập tên người chơi khác (nếu chưa từng vào server)", fontSize = 11.sp) },
+            label = { Text("Hoặc nhập tên người chơi khác (nếu chưa từng vào server)", fontSize = 12.sp) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
-            shape = McShape.ControlCompact
+            shape = McShape.Control
         )
         Spacer(Modifier.height(8.dp))
 
@@ -1315,20 +1323,20 @@ private fun OpsTab(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     stringResource(R.string.s1031),
-                    fontSize = 11.sp
+                    fontSize = 12.sp
                 )
                 // 显示当前配置的默认 OP 等级
                 Text(
                     if (defaultOpLevel != null) stringResource(R.string.s1059, defaultOpLevel)
                     else stringResource(R.string.s1060),
                     color = Muted,
-                    fontSize = 10.sp
+                    fontSize = 12.sp
                 )
             }
             Text(
                 stringResource(R.string.s1032),
                 color = Indigo,
-                fontSize = 11.sp,
+                fontSize = 12.sp,
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.clickable { onNavigateProperties() }
             )
@@ -1341,15 +1349,15 @@ private fun OpsTab(
             Box {
                 OutlinedButton(
                     onClick = { levelMenuOpen = true },
-                    shape = McShape.ControlCompact,
-                    modifier = Modifier.fillMaxWidth()
+                    shape = McShape.Control,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                 ) {
-                    Text(stringResource(selectedLevel.labelRes), color = Indigo, fontSize = 11.sp)
+                    Text(stringResource(selectedLevel.labelRes), color = Indigo, fontSize = 12.sp)
                 }
                 DropdownMenu(expanded = levelMenuOpen, onDismissRequest = { levelMenuOpen = false }) {
                     OpLevel.values().forEach { lvl ->
                         DropdownMenuItem(
-                            text = { Text(stringResource(lvl.labelRes), fontSize = 11.sp) },
+                            text = { Text(stringResource(lvl.labelRes), fontSize = 12.sp) },
                             onClick = { selectedLevel = lvl; levelMenuOpen = false }
                         )
                     }
@@ -1363,13 +1371,13 @@ private fun OpsTab(
                 Text(
                     stringResource(R.string.s1033),
                     color = Coral,
-                    fontSize = 10.sp,
+                    fontSize = 12.sp,
                     modifier = Modifier.weight(1f)
                 )
                 Text(
                     stringResource(R.string.s1034),
                     color = Indigo,
-                    fontSize = 10.sp,
+                    fontSize = 12.sp,
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.clickable { onNavigateOpGuide() }
                 )
@@ -1377,7 +1385,7 @@ private fun OpsTab(
             Text(
                 stringResource(R.string.s1036),
                 color = Muted,
-                fontSize = 9.sp
+                fontSize = 12.sp
             )
         }
         Spacer(Modifier.height(8.dp))
@@ -1393,15 +1401,17 @@ private fun OpsTab(
                 }
             },
             enabled = opName.isNotBlank(),
-            colors = ButtonDefaults.buttonColors(containerColor = Indigo),
-            shape = McShape.ControlCompact,
-            modifier = Modifier.fillMaxWidth()
+            colors = ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary
+            ),
+            shape = McShape.Control,
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
         ) {
             Text(
                 if (useDefaultLevel) stringResource(R.string.s1035)
                 else stringResource(R.string.s700, selectedLevel.value),
-                color = Color.White,
-                fontSize = 11.sp
+                fontSize = 12.sp
             )
         }
     }
@@ -1439,7 +1449,7 @@ private fun WhitelistTab(
                     if (whitelistEnabled) stringResource(R.string.s703)
                     else stringResource(R.string.s704),
                     color = Muted,
-                    fontSize = 10.sp
+                    fontSize = 12.sp
                 )
             }
             Switch(
@@ -1450,27 +1460,27 @@ private fun WhitelistTab(
         }
         if (!isRunning) {
             Spacer(Modifier.height(4.dp))
-            Text(stringResource(R.string.s274), color = Coral, fontSize = 10.sp)
+            Text(stringResource(R.string.s274), color = Coral, fontSize = 12.sp)
         }
 
         Spacer(Modifier.height(12.dp))
         OutlinedTextField(
             value = search,
             onValueChange = { search = it },
-            placeholder = { Text(stringResource(R.string.s705), fontSize = 11.sp) },
-            leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null, modifier = Modifier.size(14.dp)) },
+            placeholder = { Text(stringResource(R.string.s705), fontSize = 12.sp) },
+            leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null, modifier = Modifier.size(16.dp)) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
-            shape = McShape.ControlCompact
+            shape = McShape.Control
         )
         Spacer(Modifier.height(10.dp))
 
         if (whitelist.isEmpty()) {
-            EmptyHint(icon = Icons.Outlined.Person, text = stringResource(R.string.s706))
+            EmptyHint(icon = Icons.Rounded.Person, text = stringResource(R.string.s706))
         } else {
             val filtered = whitelist.filter { matchesPlayerQuery(it.name, search) }
             if (filtered.isEmpty()) {
-                EmptyHint(icon = Icons.Outlined.Person, text = stringResource(R.string.s707))
+                EmptyHint(icon = Icons.Rounded.Person, text = stringResource(R.string.s707))
             } else {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     filtered.forEach { w ->
@@ -1487,7 +1497,7 @@ private fun WhitelistTab(
         }
 
         Spacer(Modifier.height(12.dp))
-        Text("⚡ Thêm vào Whitelist 1 chạm (Chọn người chơi trong Server — Không cần nhập tay):", color = Indigo, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold)
+        Text("Thêm vào Whitelist 1 chạm (Chọn người chơi trong Server — Không cần nhập tay):", color = Indigo, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
         Spacer(Modifier.height(6.dp))
         if (knownPlayers.isNotEmpty()) {
             FlowRow(
@@ -1496,13 +1506,13 @@ private fun WhitelistTab(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 knownPlayers.forEach { kp ->
-                    val dot = if (kp.isOnline) "🟢" else "🕒"
+                    val dot = if (kp.isOnline) "Online" else "Offline"
                     AssistChip(
                         onClick = { onWhitelistAdd(kp.name) },
                         label = {
                             Text(
-                                if (kp.isWhitelisted) "🛡️ ${kp.name} (Đã thêm)" else "$dot ${kp.name} (+Whitelist)",
-                                fontSize = 11.sp,
+                                if (kp.isWhitelisted) "${kp.name} (Đã thêm)" else "${kp.name} ($dot · +Whitelist)",
+                                fontSize = 12.sp,
                                 fontWeight = if (kp.isOnline) FontWeight.ExtraBold else FontWeight.SemiBold,
                                 color = if (kp.isWhitelisted) Mint else Indigo
                             )
@@ -1520,10 +1530,10 @@ private fun WhitelistTab(
             OutlinedTextField(
                 value = newName,
                 onValueChange = { newName = it },
-                label = { Text("Hoặc nhập tên người chơi mới", fontSize = 11.sp) },
+                label = { Text("Hoặc nhập tên người chơi mới", fontSize = 12.sp) },
                 singleLine = true,
                 modifier = Modifier.weight(1f),
-                shape = McShape.ControlCompact
+                shape = McShape.Control
             )
             Button(
                 onClick = {
@@ -1533,9 +1543,13 @@ private fun WhitelistTab(
                     }
                 },
                 enabled = newName.isNotBlank(),
-                colors = ButtonDefaults.buttonColors(containerColor = Indigo),
-                shape = McShape.ControlCompact
-            ) { Text(stringResource(R.string.s709), color = Color.White, fontSize = 11.sp) }
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary
+                ),
+                shape = McShape.Control,
+                modifier = Modifier.heightIn(min = 48.dp)
+            ) { Text(stringResource(R.string.s709), fontSize = 12.sp) }
         }
     }
 }
@@ -1558,21 +1572,21 @@ private fun BannedTab(
 
     McCard(title = stringResource(R.string.s660)) {
         if (banned.isEmpty()) {
-            EmptyHint(icon = Icons.Outlined.Person, text = stringResource(R.string.s710))
+            EmptyHint(icon = Icons.Rounded.Person, text = stringResource(R.string.s710))
         } else {
             OutlinedTextField(
                 value = search,
                 onValueChange = { search = it },
-                placeholder = { Text(stringResource(R.string.s711), fontSize = 11.sp) },
-                leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null, modifier = Modifier.size(14.dp)) },
+                placeholder = { Text(stringResource(R.string.s711), fontSize = 12.sp) },
+                leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null, modifier = Modifier.size(16.dp)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
-                shape = McShape.ControlCompact
+                shape = McShape.Control
             )
             Spacer(Modifier.height(10.dp))
             val filtered = banned.filter { matchesPlayerQuery(it.name, search) }
             if (filtered.isEmpty()) {
-                EmptyHint(icon = Icons.Outlined.Person, text = stringResource(R.string.s712))
+                EmptyHint(icon = Icons.Rounded.Person, text = stringResource(R.string.s712))
             } else {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     filtered.forEach { b ->
@@ -1590,7 +1604,7 @@ private fun BannedTab(
         }
 
         Spacer(Modifier.height(12.dp))
-        Text("⚡ Chọn nhanh người chơi trong Server để Cấm (1 chạm — Không cần nhập tay):", color = Coral, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold)
+        Text("Chọn nhanh người chơi trong Server để Cấm (1 chạm — Không cần nhập tay):", color = Coral, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
         Spacer(Modifier.height(6.dp))
         if (knownPlayers.isNotEmpty()) {
             FlowRow(
@@ -1599,11 +1613,11 @@ private fun BannedTab(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 knownPlayers.forEach { kp ->
-                    val dot = if (kp.isOnline) "🟢" else "🕒"
+                    val dot = if (kp.isOnline) "Online" else "Offline"
                     FilterChip(
                         selected = banName.equals(kp.name, ignoreCase = true),
                         onClick = { banName = kp.name },
-                        label = { Text("$dot ${kp.name}", fontSize = 11.sp, fontWeight = FontWeight.Bold) }
+                        label = { Text("${kp.name} ($dot)", fontSize = 12.sp, fontWeight = FontWeight.Bold) }
                     )
                 }
             }
@@ -1612,34 +1626,34 @@ private fun BannedTab(
         OutlinedTextField(
             value = banName,
             onValueChange = { banName = it },
-            label = { Text(stringResource(R.string.s697), fontSize = 11.sp) },
+            label = { Text(stringResource(R.string.s697), fontSize = 12.sp) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
-            shape = McShape.ControlCompact
+            shape = McShape.Control
         )
         Spacer(Modifier.height(6.dp))
         OutlinedTextField(
             value = banReason,
             onValueChange = { banReason = it },
-            label = { Text(stringResource(R.string.s717), fontSize = 11.sp) },
+            label = { Text(stringResource(R.string.s717), fontSize = 12.sp) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
-            shape = McShape.ControlCompact
+            shape = McShape.Control
         )
         Spacer(Modifier.height(6.dp))
         // 封禁时长选择
         Box {
             OutlinedButton(
                 onClick = { durationMenuOpen = true },
-                shape = McShape.ControlCompact,
-                modifier = Modifier.fillMaxWidth()
+                shape = McShape.Control,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
             ) {
-                Text(stringResource(selectedDuration.labelRes), color = Indigo, fontSize = 11.sp)
+                Text(stringResource(selectedDuration.labelRes), color = Indigo, fontSize = 12.sp)
             }
             DropdownMenu(expanded = durationMenuOpen, onDismissRequest = { durationMenuOpen = false }) {
                 BanDuration.values().forEach { d ->
                     DropdownMenuItem(
-                        text = { Text(stringResource(d.labelRes), fontSize = 11.sp) },
+                        text = { Text(stringResource(d.labelRes), fontSize = 12.sp) },
                         onClick = { selectedDuration = d; durationMenuOpen = false }
                     )
                 }
@@ -1647,7 +1661,7 @@ private fun BannedTab(
         }
         Spacer(Modifier.height(8.dp))
         if (!isRunning) {
-            Text(stringResource(R.string.s718), color = Coral, fontSize = 10.sp)
+            Text(stringResource(R.string.s718), color = Coral, fontSize = 12.sp)
         }
         Button(
             onClick = {
@@ -1658,15 +1672,17 @@ private fun BannedTab(
                 }
             },
             enabled = isRunning && banName.isNotBlank(),
-            colors = ButtonDefaults.buttonColors(containerColor = Coral),
-            shape = McShape.ControlCompact,
-            modifier = Modifier.fillMaxWidth()
+            colors = ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.error,
+                contentColor = MaterialTheme.colorScheme.onError
+            ),
+            shape = McShape.Control,
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
         ) {
             Text(
                 if (selectedDuration == BanDuration.FOREVER) stringResource(R.string.s714)
                 else stringResource(R.string.s719, stringResource(selectedDuration.labelRes)),
-                color = Color.White,
-                fontSize = 11.sp
+                fontSize = 12.sp
             )
         }
     }
@@ -1732,6 +1748,7 @@ private fun PlayerDetailDialog(
     }
 
     AlertDialog(
+        shape = McShape.Dialog,
         onDismissRequest = onDismiss,
         properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
         modifier = Modifier.fillMaxWidth(0.95f),
@@ -1742,9 +1759,9 @@ private fun PlayerDetailDialog(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(playerName, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
                     Text(
-                        if (selectedDialogTab == 1) "🎒 Quản lý Túi đồ & Trang bị" else stringResource(R.string.s720),
+                        if (selectedDialogTab == 1) "Quản lý Túi đồ & Trang bị" else stringResource(R.string.s720),
                         color = Muted,
-                        fontSize = 11.sp
+                        fontSize = 12.sp
                     )
                 }
             }
@@ -1752,7 +1769,7 @@ private fun PlayerDetailDialog(
         text = {
             Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                 SegmentedTabs(
-                    options = listOf("📋 Thông tin", "🎒 Túi đồ"),
+                    options = listOf("Thông tin", "Túi đồ"),
                     selectedIndex = selectedDialogTab,
                     modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp),
                     onSelect = { selectedDialogTab = it }
@@ -1842,16 +1859,16 @@ private fun PlayerDetailDialog(
                 Spacer(Modifier.height(6.dp))
                 OutlinedButton(
                     onClick = { selectedDialogTab = 1 },
-                    shape = McShape.ControlCompact,
-                    modifier = Modifier.fillMaxWidth()
+                    shape = McShape.Control,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                 ) {
-                    Text("🎒 Mở Túi đồ, Giáp & Ender Chest của $playerName", color = Indigo, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    Text("Mở Túi đồ, Giáp & Ender Chest của $playerName", color = Indigo, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 }
 
                 activity?.let { summary ->
                     Spacer(Modifier.height(8.dp))
-                    Text("Lịch sử tham gia bền vững", color = Indigo, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
-                    DetailRow("Trạng thái hiện tại", if (summary.active) "🟢 Đang trực tuyến" else "⚪ Ngoại tuyến")
+                    Text("Lịch sử tham gia bền vững", color = Indigo, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    DetailRow("Trạng thái hiện tại", if (summary.active) "Đang trực tuyến" else "Ngoại tuyến")
                     DetailRow("Lần đầu tham gia", summary.firstSeenTime ?: "Chưa có dữ liệu")
                     DetailRow("Lần vào gần nhất", summary.lastJoinTime ?: "Chưa có dữ liệu")
                     DetailRow("Lần rời gần nhất", summary.lastLeaveTime ?: if (summary.active) "Đang trực tuyến" else "Chưa có dữ liệu")
@@ -1859,8 +1876,8 @@ private fun PlayerDetailDialog(
                     DetailRow("Tổng thời gian đã chơi", formatActivitySeconds(summary.totalSeconds))
                     DetailRow("Ghi chú phiên gần nhất", summary.lastExitReason ?: if (summary.active) "Đang trực tuyến" else "Chưa có dữ liệu")
                     Spacer(Modifier.height(6.dp))
-                    TextButton(onClick = { confirmDeleteThisPlayer = true }) {
-                        Text("🗑️ Xóa bản ghi lịch sử của người chơi này", color = Coral, fontSize = 11.sp)
+                    TextButton(onClick = { confirmDeleteThisPlayer = true }, modifier = Modifier.heightIn(min = 48.dp)) {
+                        Text("Xóa bản ghi lịch sử của người chơi này", color = Coral, fontSize = 12.sp)
                     }
                 }
 
@@ -1870,7 +1887,7 @@ private fun PlayerDetailDialog(
                 val isCurrentlyOp = currentOps.any { it.name.equals(playerName, ignoreCase = true) }
                 val isCurrentlyWhitelisted = currentWhitelist.any { it.name.equals(playerName, ignoreCase = true) }
 
-                Text("⚡ Cấp quyền 1 chạm (Hoạt động cả khi Server đang bật hoặc tắt):", color = Indigo, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold)
+                Text("Cấp quyền 1 chạm (Hoạt động cả khi Server đang bật hoặc tắt):", color = Indigo, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
                 Spacer(Modifier.height(6.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
                     Button(
@@ -1878,15 +1895,15 @@ private fun PlayerDetailDialog(
                             if (isCurrentlyOp) vm.deopPlayer(playerName) else vm.opPlayer(playerName)
                         },
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = if (isCurrentlyOp) Coral else Color(0xFFD97706),
-                            contentColor = Color.White
+                            containerColor = if (isCurrentlyOp) Coral else MaterialTheme.mineHostColors.warning,
+                            contentColor = if (isCurrentlyOp) MaterialTheme.colorScheme.onError else MaterialTheme.mineHostColors.onWarning
                         ),
-                        shape = McShape.ControlCompact,
-                        modifier = Modifier.weight(1f)
+                        shape = McShape.Control,
+                        modifier = Modifier.weight(1f).heightIn(min = 48.dp)
                     ) {
                         Text(
-                            if (isCurrentlyOp) "🚫 Gỡ OP ($playerName)" else "👑 Cấp OP ($playerName)",
-                            fontSize = 10.5.sp,
+                            if (isCurrentlyOp) "Gỡ OP ($playerName)" else "Cấp OP ($playerName)",
+                            fontSize = 12.sp,
                             fontWeight = FontWeight.ExtraBold
                         )
                     }
@@ -1894,12 +1911,12 @@ private fun PlayerDetailDialog(
                         onClick = {
                             if (isCurrentlyWhitelisted) vm.whitelistRemove(playerName) else vm.whitelistAdd(playerName)
                         },
-                        shape = McShape.ControlCompact,
-                        modifier = Modifier.weight(1f)
+                        shape = McShape.Control,
+                        modifier = Modifier.weight(1f).heightIn(min = 48.dp)
                     ) {
                         Text(
-                            if (isCurrentlyWhitelisted) "🛡️ Gỡ Whitelist" else "🛡️ +Whitelist",
-                            fontSize = 10.5.sp,
+                            if (isCurrentlyWhitelisted) "Gỡ Whitelist" else "+Whitelist",
+                            fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
                             color = Indigo
                         )
@@ -1908,26 +1925,26 @@ private fun PlayerDetailDialog(
 
                 Spacer(Modifier.height(10.dp))
                 if (!isRunning) {
-                    Text(stringResource(R.string.s726), color = Coral, fontSize = 10.sp)
+                    Text(stringResource(R.string.s726), color = Coral, fontSize = 12.sp)
                 } else {
-                    Text(stringResource(R.string.s727), color = Indigo, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.s727), color = Indigo, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.height(6.dp))
 
-                    Text(stringResource(R.string.s730), color = Muted, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.s730), color = Muted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
                         listOf(R.string.s281 to 0, R.string.s282 to 1, R.string.s283 to 2, R.string.s284 to 3).forEach { (labelRes, mode) ->
-                            TextButton(onClick = { onSetGameMode(playerName, mode) }) {
-                                Text(stringResource(labelRes), fontSize = 10.sp, color = Indigo, fontWeight = FontWeight.Bold)
+                            TextButton(onClick = { onSetGameMode(playerName, mode) }, modifier = Modifier.heightIn(min = 44.dp)) {
+                                Text(stringResource(labelRes), fontSize = 12.sp, color = Indigo, fontWeight = FontWeight.Bold)
                             }
                         }
                     }
 
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
-                        TextButton(onClick = { onKick(playerName) }, modifier = Modifier.weight(1f)) {
-                            Text(stringResource(R.string.s688), color = Coral, fontSize = 11.sp)
+                        TextButton(onClick = { onKick(playerName) }, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
+                            Text(stringResource(R.string.s688), color = Coral, fontSize = 12.sp)
                         }
-                        TextButton(onClick = { onBan(playerName) }, modifier = Modifier.weight(1f)) {
-                            Text(stringResource(R.string.s728), color = Coral, fontSize = 11.sp)
+                        TextButton(onClick = { onBan(playerName) }, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
+                            Text(stringResource(R.string.s728), color = Coral, fontSize = 12.sp)
                         }
                     }
 
@@ -1936,22 +1953,22 @@ private fun PlayerDetailDialog(
                         is DetailInfo.Activity -> Unit
                         is DetailInfo.Op -> {
                             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
-                                TextButton(onClick = { onDeop(playerName) }, modifier = Modifier.weight(1f)) {
-                                    Text(stringResource(R.string.s729), color = Coral, fontSize = 11.sp)
+                                TextButton(onClick = { onDeop(playerName) }, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
+                                    Text(stringResource(R.string.s729), color = Coral, fontSize = 12.sp)
                                 }
                             }
                         }
                         is DetailInfo.Whitelist -> {
                             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
-                                TextButton(onClick = { onWhitelistRemove(playerName) }, modifier = Modifier.weight(1f)) {
-                                    Text(stringResource(R.string.s732), color = Coral, fontSize = 11.sp)
+                                TextButton(onClick = { onWhitelistRemove(playerName) }, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
+                                    Text(stringResource(R.string.s732), color = Coral, fontSize = 12.sp)
                                 }
                             }
                         }
                         is DetailInfo.Banned -> {
                             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
-                                TextButton(onClick = { onPardon(playerName) }, modifier = Modifier.weight(1f)) {
-                                    Text(stringResource(R.string.s733), color = Mint, fontSize = 11.sp)
+                                TextButton(onClick = { onPardon(playerName) }, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
+                                    Text(stringResource(R.string.s733), color = Mint, fontSize = 12.sp)
                                 }
                             }
                         }
@@ -1967,6 +1984,7 @@ private fun PlayerDetailDialog(
     if (confirmDeleteThisPlayer) {
         val targetName = info.playerName()
         AlertDialog(
+            shape = McShape.Dialog,
             onDismissRequest = { confirmDeleteThisPlayer = false },
             title = { Text("Xóa lịch sử của「$targetName」?", fontWeight = FontWeight.Bold) },
             text = {
@@ -2014,7 +2032,7 @@ fun MinecraftPlayerAvatar(
             modifier = Modifier
                 .fillMaxSize()
                 .clip(RoundedCornerShape(8.dp))
-                .background(Color(0xFF1E293B)),
+                .background(MaterialTheme.colorScheme.surfaceContainerHighest),
             contentAlignment = Alignment.Center
         ) {
             val bmp = headBitmap
@@ -2112,28 +2130,28 @@ private fun PlayerListRow(
         MinecraftPlayerAvatar(name = name, isOnline = null, size = 36.dp)
         Spacer(Modifier.size(10.dp))
         Column(modifier = Modifier.weight(1f)) {
-            Text(name, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(subtitle, color = Muted, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(name, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(subtitle, color = Muted, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         if (badgeText != null) {
             Box(
                 modifier = Modifier
-                    .clip(RoundedCornerShape(4.dp))
+                    .clip(McShape.Chip)
                     .background(badgeColor.copy(alpha = 0.15f))
                     .padding(horizontal = 6.dp, vertical = 2.dp)
             ) {
-                Text(badgeText, color = badgeColor, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                Text(badgeText, color = badgeColor, fontSize = 12.sp, fontWeight = FontWeight.Bold)
             }
             Spacer(Modifier.size(6.dp))
         }
-        Icon(Icons.Outlined.Info, contentDescription = stringResource(R.string.s734), tint = Muted, modifier = Modifier.size(14.dp))
+        Icon(Icons.Rounded.Info, contentDescription = stringResource(R.string.s734), tint = Muted, modifier = Modifier.size(16.dp))
     }
 }
 
 @Composable
 private fun DetailRow(label: String, value: String) {
     Column(modifier = Modifier.padding(vertical = 4.dp)) {
-        Text(label, color = Muted, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
-        Text(value, fontSize = 11.sp, maxLines = 3, overflow = TextOverflow.Ellipsis)
+        Text(label, color = Muted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+        Text(value, fontSize = 13.sp, maxLines = 3, overflow = TextOverflow.Ellipsis)
     }
 }

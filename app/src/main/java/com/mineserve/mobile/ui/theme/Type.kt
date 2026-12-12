@@ -55,7 +55,7 @@ val McTypography = Typography(
     titleSmall = heading.copy(fontSize = 14.sp, lineHeight = 20.sp),
 
     bodyLarge = body.copy(fontSize = 15.sp, lineHeight = 22.sp),
-    bodyMedium = body.copy(fontSize = 13.5.sp, lineHeight = 20.sp),
+    bodyMedium = body.copy(fontSize = 14.sp, lineHeight = 20.sp),
     bodySmall = body.copy(fontSize = 12.5.sp, lineHeight = 18.sp),
 
     labelLarge = heading.copy(fontSize = 14.sp, lineHeight = 20.sp),

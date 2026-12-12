@@ -16,13 +16,18 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -76,12 +81,12 @@ fun SettingsScreen(vm: McViewModel, onNavigate: (SubPage) -> Unit = {}) {
             Text(
                 stringResource(R.string.s1004),
                 color = Muted,
-                fontSize = 11.sp
+                fontSize = 12.sp
             )
             Text(
                 stringResource(R.string.s1005),
                 color = Coral,
-                fontSize = 10.sp
+                fontSize = 12.sp
             )
             Spacer(Modifier.height(8.dp))
             DebouncedTextField(
@@ -113,7 +118,7 @@ fun SettingsScreen(vm: McViewModel, onNavigate: (SubPage) -> Unit = {}) {
             Text(
                 stringResource(R.string.st_mirror_hint),
                 color = Muted,
-                fontSize = 11.sp
+                fontSize = 12.sp
             )
             Spacer(Modifier.height(8.dp))
             Text(stringResource(R.string.s1009), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
@@ -134,9 +139,9 @@ fun SettingsScreen(vm: McViewModel, onNavigate: (SubPage) -> Unit = {}) {
             Button(
                 onClick = { vm.testDownloadSources() },
                 enabled = !testing,
-                colors = ButtonDefaults.buttonColors(containerColor = Indigo),
+                colors = ButtonDefaults.buttonColors(containerColor = Indigo, contentColor = MaterialTheme.colorScheme.onPrimary),
                 shape = McShape.Control,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
             ) {
                 Text(
                     stringResource(if (testing) R.string.st_mirror_test_running else R.string.st_mirror_test),
@@ -145,7 +150,7 @@ fun SettingsScreen(vm: McViewModel, onNavigate: (SubPage) -> Unit = {}) {
             }
             if (testResult != null) {
                 Spacer(Modifier.height(6.dp))
-                Text(testResult, color = Muted, fontSize = 11.sp)
+                Text(testResult, color = Muted, fontSize = 12.sp)
             }
         }
 
@@ -154,7 +159,7 @@ fun SettingsScreen(vm: McViewModel, onNavigate: (SubPage) -> Unit = {}) {
             Text(
                 stringResource(R.string.s1011),
                 color = Muted,
-                fontSize = 11.sp
+                fontSize = 12.sp
             )
             Spacer(Modifier.height(8.dp))
             Text(stringResource(R.string.s1012), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
@@ -229,7 +234,7 @@ fun SettingsScreen(vm: McViewModel, onNavigate: (SubPage) -> Unit = {}) {
             Text(
                 stringResource(R.string.set_notify_hint),
                 color = Muted,
-                fontSize = 11.sp
+                fontSize = 12.sp
             )
             Spacer(Modifier.height(8.dp))
             val notifyLevel by vm.eventNotifyLevel.collectAsState()
@@ -257,7 +262,7 @@ fun SettingsScreen(vm: McViewModel, onNavigate: (SubPage) -> Unit = {}) {
             Text(
                 stringResource(R.string.s1018),
                 color = Muted,
-                fontSize = 11.sp
+                fontSize = 12.sp
             )
             Spacer(Modifier.height(10.dp))
             Button(
@@ -301,7 +306,7 @@ fun SettingsScreen(vm: McViewModel, onNavigate: (SubPage) -> Unit = {}) {
             Text(
                 stringResource(R.string.s1027),
                 color = Muted,
-                fontSize = 11.sp
+                fontSize = 12.sp
             )
             Spacer(Modifier.height(8.dp))
             val feedbackSubject = stringResource(R.string.st_feedback_subject)
@@ -314,14 +319,13 @@ fun SettingsScreen(vm: McViewModel, onNavigate: (SubPage) -> Unit = {}) {
                         // Thiết bị không có trình duyệt
                     }
                 },
-                colors = ButtonDefaults.buttonColors(containerColor = Indigo),
-                shape = McShape.ControlCompact,
-                modifier = Modifier.fillMaxWidth()
+                colors = ButtonDefaults.buttonColors(containerColor = Indigo, contentColor = MaterialTheme.colorScheme.onPrimary),
+                shape = McShape.Control,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
             ) {
                 Text(
                     stringResource(R.string.s1029),
-                    color = Color.White,
-                    fontSize = 12.sp,
+                    fontSize = 12.5.sp,
                     fontWeight = FontWeight.SemiBold
                 )
             }
@@ -340,12 +344,12 @@ private fun SettingToggle(
     onChange: (Boolean) -> Unit
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(title, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-            Text(subtitle, color = Muted, fontSize = 11.sp)
+            Text(subtitle, color = Muted, fontSize = 12.sp)
         }
         Switch(checked = checked, onCheckedChange = onChange)
     }
@@ -360,14 +364,20 @@ private fun SettingEntry(
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .heightIn(min = 48.dp)
             .clickable { onClick() }
-            .padding(vertical = 4.dp),
+            .padding(vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(title, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Indigo)
-            Text(subtitle, color = Muted, fontSize = 11.sp)
+            Text(subtitle, color = Muted, fontSize = 12.sp)
         }
-        Text("→", color = Indigo, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+        Icon(
+            imageVector = Icons.Rounded.ChevronRight,
+            contentDescription = null,
+            tint = Indigo,
+            modifier = Modifier.size(20.dp)
+        )
     }
 }

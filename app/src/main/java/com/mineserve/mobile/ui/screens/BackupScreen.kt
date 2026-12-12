@@ -21,23 +21,25 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.FileDownload
-import androidx.compose.material.icons.outlined.Refresh
-import androidx.compose.material.icons.outlined.Archive
-import androidx.compose.material.icons.outlined.FileUpload
-import androidx.compose.material.icons.outlined.Restore
+import androidx.compose.material.icons.rounded.Archive
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.FileDownload
+import androidx.compose.material.icons.rounded.FileUpload
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Restore
+import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import com.mineserve.mobile.ui.theme.McIcon
 import com.mineserve.mobile.ui.theme.McShape
 import androidx.compose.material3.OutlinedButton
@@ -57,7 +59,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.material3.AlertDialog
@@ -72,7 +73,9 @@ import com.mineserve.mobile.ui.SegPill
 import com.mineserve.mobile.ui.DebouncedTextField
 import com.mineserve.mobile.ui.theme.Coral
 import com.mineserve.mobile.ui.theme.Indigo
+import com.mineserve.mobile.ui.theme.Mint
 import com.mineserve.mobile.ui.theme.Muted
+import com.mineserve.mobile.ui.theme.mineHostColors
 import com.mineserve.mobile.data.AutoBackupType
 import com.mineserve.mobile.server.BackupManager
 import kotlinx.coroutines.delay
@@ -175,7 +178,8 @@ fun BackupScreen(vm: McViewModel, onBack: () -> Unit = {}) {
         ) {
             HeaderBlock(eyebrow = stringResource(R.string.eyebrow_backup), title = stringResource(R.string.s324))
 
-            McCard(title = "☁️ Tự động sao lưu Map + Mod khi Đóng Server & Google Drive") {
+            val semantic = MaterialTheme.mineHostColors
+            McCard(title = "Tự động sao lưu Map + Mod khi Đóng Server & Google Drive") {
                 Text(
                     "Mỗi khi bạn tắt/đóng Server, ứng dụng sẽ tự động nén Map hiện tại kèm thư mục mods/ & config/ và hỗ trợ lưu thẳng lên Google Drive.",
                     color = Muted,
@@ -188,8 +192,8 @@ fun BackupScreen(vm: McViewModel, onBack: () -> Unit = {}) {
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("💾 Tự động sao lưu Map + Mod khi đóng Server", fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                        Text("Bật mặc định để không bao giờ mất tiến trình chơi", fontSize = 11.5.sp, color = Muted)
+                        Text("Tự động sao lưu Map + Mod khi đóng Server", fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                        Text("Bật mặc định để không bao giờ mất tiến trình chơi", fontSize = 12.sp, color = Muted)
                     }
                     androidx.compose.material3.Switch(
                         checked = autoBackupOnStop,
@@ -203,8 +207,8 @@ fun BackupScreen(vm: McViewModel, onBack: () -> Unit = {}) {
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("☁️ Tự mở Google Drive để lưu ngay khi đóng Server", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Indigo)
-                        Text("Tự động bật hộp thoại Lưu vào Google Drive sau khi đóng SV", fontSize = 11.5.sp, color = Muted)
+                        Text("Tự mở Google Drive để lưu ngay khi đóng Server", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Indigo)
+                        Text("Tự động bật hộp thoại Lưu vào Google Drive sau khi đóng SV", fontSize = 12.sp, color = Muted)
                     }
                     androidx.compose.material3.Switch(
                         checked = autoUploadDriveOnStop,
@@ -219,19 +223,19 @@ fun BackupScreen(vm: McViewModel, onBack: () -> Unit = {}) {
                             scope.launch { delay(800); refreshExtBackups() }
                         },
                         enabled = isBootstrapped,
-                        colors = ButtonDefaults.buttonColors(containerColor = com.mineserve.mobile.ui.theme.Mint),
-                        shape = McShape.ControlCompact,
-                        modifier = Modifier.weight(1f)
+                        colors = ButtonDefaults.buttonColors(containerColor = semantic.success, contentColor = semantic.onSuccess),
+                        shape = McShape.Control,
+                        modifier = Modifier.weight(1f).heightIn(min = 48.dp)
                     ) {
-                        Text("☁️ Sao lưu Map + Mod lên Drive", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        Text("Sao lưu Map + Mod lên Drive", fontSize = 12.sp, fontWeight = FontWeight.Bold)
                     }
                     OutlinedButton(
                         onClick = { cloudFolderLauncher.launch(null) },
-                        shape = McShape.ControlCompact,
-                        modifier = Modifier.weight(1f)
+                        shape = McShape.Control,
+                        modifier = Modifier.weight(1f).heightIn(min = 48.dp)
                     ) {
                         Text(
-                            if (cloudSyncFolderUri != null) "📂 Đổi Thư mục Đồng bộ" else "📂 Chọn Thư mục Đồng bộ",
+                            if (cloudSyncFolderUri != null) "Đổi Thư mục Đồng bộ" else "Chọn Thư mục Đồng bộ",
                             color = Indigo,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.SemiBold
@@ -241,7 +245,7 @@ fun BackupScreen(vm: McViewModel, onBack: () -> Unit = {}) {
             }
 
             McCard(title = "Tự động sao lưu định kỳ") {
-                Text("Chỉ tạo bản sao lưu khi máy chủ đang chạy và tự động dọn các bản sao lưu tự động cũ cùng loại.", color = Muted, fontSize = 11.sp)
+                Text("Chỉ tạo bản sao lưu khi máy chủ đang chạy và tự động dọn các bản sao lưu tự động cũ cùng loại.", color = Muted, fontSize = 12.sp)
                 Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf(0 to "Tắt", 30 to "30 phút", 60 to "1 giờ", 180 to "3 giờ").forEach { (minutes, label) ->
@@ -283,20 +287,20 @@ fun BackupScreen(vm: McViewModel, onBack: () -> Unit = {}) {
                     modifier = Modifier.width(150.dp)
                 )
             }
-            Text("Chu kỳ từ 5–10080 phút; số bản giữ lại từ 1–100. Để tắt sao lưu tự động hãy chọn 'Tắt' ở trên.", color = Muted, fontSize = 11.sp)
+            Text("Chu kỳ từ 5–10080 phút; số bản giữ lại từ 1–100. Để tắt sao lưu tự động hãy chọn 'Tắt' ở trên.", color = Muted, fontSize = 12.sp)
 
             if (!hasStoragePerm) {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 12.dp, vertical = 6.dp)
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(McShape.Card)
                         .background(Coral.copy(alpha = 0.12f))
-                        .border(1.dp, Coral, RoundedCornerShape(12.dp))
+                        .border(1.dp, Coral, McShape.Card)
                         .padding(12.dp)
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("⚠️", fontSize = 20.sp)
+                        Icon(Icons.Rounded.Warning, contentDescription = null, tint = Coral, modifier = Modifier.size(22.dp))
                         Spacer(Modifier.width(10.dp))
                         Column(Modifier.weight(1f)) {
                             Text(
@@ -306,20 +310,20 @@ fun BackupScreen(vm: McViewModel, onBack: () -> Unit = {}) {
                             Spacer(Modifier.height(2.dp))
                             Text(
                                 stringResource(R.string.backup_ext_perm_content),
-                                color = Muted, fontSize = 11.sp, lineHeight = 15.sp
+                                color = Muted, fontSize = 12.sp, lineHeight = 16.sp
                             )
                         }
                     }
                     Spacer(Modifier.height(10.dp))
                     Button(
                         onClick = { openPermissionSettings() },
-                        colors = ButtonDefaults.buttonColors(containerColor = Coral),
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error, contentColor = MaterialTheme.colorScheme.onError),
                         shape = McShape.Control,
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                     ) {
                         Text(
-                            stringResource(R.string.backup_ext_perm_action) + " →",
-                            color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold
+                            stringResource(R.string.backup_ext_perm_action),
+                            fontSize = 13.sp, fontWeight = FontWeight.Bold
                         )
                     }
                 }
@@ -329,6 +333,7 @@ fun BackupScreen(vm: McViewModel, onBack: () -> Unit = {}) {
             if (showPermDialog) {
                 AlertDialog(
                     onDismissRequest = { showPermDialog = false },
+                    shape = McShape.Dialog,
                     title = { Text(stringResource(R.string.backup_ext_perm_title), fontWeight = FontWeight.Bold) },
                     text = {
                         Text(
@@ -337,12 +342,12 @@ fun BackupScreen(vm: McViewModel, onBack: () -> Unit = {}) {
                         )
                     },
                     confirmButton = {
-                        TextButton(onClick = { showPermDialog = false; openPermissionSettings() }) {
+                        TextButton(onClick = { showPermDialog = false; openPermissionSettings() }, modifier = Modifier.heightIn(min = 44.dp)) {
                             Text(stringResource(R.string.backup_ext_perm_action), color = Coral, fontWeight = FontWeight.Bold)
                         }
                     },
                     dismissButton = {
-                        TextButton(onClick = { showPermDialog = false }) {
+                        TextButton(onClick = { showPermDialog = false }, modifier = Modifier.heightIn(min = 44.dp)) {
                             Text(stringResource(R.string.s402), color = Muted)
                         }
                     }
@@ -350,7 +355,7 @@ fun BackupScreen(vm: McViewModel, onBack: () -> Unit = {}) {
             }
 
             McCard(title = "Sao lưu thế giới thủ công") {
-                Text("Lưu tại bộ nhớ máy: /storage/emulated/0/MineHost_SaoLuu/ (không bị mất khi gỡ ứng dụng)", color = Muted, fontSize = 11.sp)
+                Text("Lưu tại bộ nhớ máy: /storage/emulated/0/MineHost_SaoLuu/ (không bị mất khi gỡ ứng dụng)", color = Muted, fontSize = 12.sp)
                 Spacer(Modifier.height(10.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button(
@@ -361,9 +366,9 @@ fun BackupScreen(vm: McViewModel, onBack: () -> Unit = {}) {
                             scope.launch { snackbarHostState.showSnackbar(context.getString(R.string.s327)) }
                         },
                         enabled = isBootstrapped,
-                        colors = ButtonDefaults.buttonColors(containerColor = Indigo),
-                        shape = McShape.ControlCompact, modifier = Modifier.weight(1f)
-                    ) { Text(stringResource(R.string.s328), color = Color.White, fontSize = 12.sp) }
+                        colors = ButtonDefaults.buttonColors(containerColor = Indigo, contentColor = MaterialTheme.colorScheme.onPrimary),
+                        shape = McShape.Control, modifier = Modifier.weight(1f).heightIn(min = 48.dp)
+                    ) { Text(stringResource(R.string.s328), fontSize = 12.sp) }
                     Button(
                         onClick = {
                             isSnapshotting = true
@@ -376,18 +381,18 @@ fun BackupScreen(vm: McViewModel, onBack: () -> Unit = {}) {
                             }
                         },
                         enabled = isBootstrapped && !isSnapshotting,
-                        colors = ButtonDefaults.buttonColors(containerColor = Indigo),
-                        shape = McShape.ControlCompact, modifier = Modifier.weight(1f)
+                        colors = ButtonDefaults.buttonColors(containerColor = Indigo, contentColor = MaterialTheme.colorScheme.onPrimary),
+                        shape = McShape.Control, modifier = Modifier.weight(1f).heightIn(min = 48.dp)
                     ) {
-                        if (isSnapshotting) CircularProgressIndicator(Modifier.size(16.dp), Color.White, strokeWidth = 2.dp)
-                        else Text(stringResource(R.string.s331), color = Color.White, fontSize = 12.sp)
+                        if (isSnapshotting) CircularProgressIndicator(Modifier.size(16.dp), MaterialTheme.colorScheme.onPrimary, strokeWidth = 2.dp)
+                        else Text(stringResource(R.string.s331), fontSize = 12.sp)
                     }
                 }
             }
 
             // 外部备份（保存到 /storage/emulated/0/世界与服务器的备份/，卸载保留）
             McCard(title = stringResource(R.string.backup_ext_title)) {
-                Text(stringResource(R.string.backup_ext_hint), color = Muted, fontSize = 11.sp)
+                Text(stringResource(R.string.backup_ext_hint), color = Muted, fontSize = 12.sp)
                 Spacer(Modifier.height(10.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button(
@@ -396,18 +401,18 @@ fun BackupScreen(vm: McViewModel, onBack: () -> Unit = {}) {
                             scope.launch { delay(700); refreshExtBackups() }
                         },
                         enabled = isBootstrapped && hasStoragePerm,
-                        colors = ButtonDefaults.buttonColors(containerColor = Indigo),
-                        shape = McShape.ControlCompact, modifier = Modifier.weight(1f)
-                    ) { Text(stringResource(R.string.backup_ext_world), color = Color.White, fontSize = 12.sp) }
+                        colors = ButtonDefaults.buttonColors(containerColor = Indigo, contentColor = MaterialTheme.colorScheme.onPrimary),
+                        shape = McShape.Control, modifier = Modifier.weight(1f).heightIn(min = 48.dp)
+                    ) { Text(stringResource(R.string.backup_ext_world), fontSize = 12.sp) }
                     Button(
                         onClick = {
                             vm.backupServerToExternal()
                             scope.launch { delay(700); refreshExtBackups() }
                         },
                         enabled = isBootstrapped && hasStoragePerm,
-                        colors = ButtonDefaults.buttonColors(containerColor = Coral),
-                        shape = McShape.ControlCompact, modifier = Modifier.weight(1f)
-                    ) { Text(stringResource(R.string.backup_ext_server), color = Color.White, fontSize = 12.sp) }
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error, contentColor = MaterialTheme.colorScheme.onError),
+                        shape = McShape.Control, modifier = Modifier.weight(1f).heightIn(min = 48.dp)
+                    ) { Text(stringResource(R.string.backup_ext_server), fontSize = 12.sp) }
                 }
                 Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -417,25 +422,25 @@ fun BackupScreen(vm: McViewModel, onBack: () -> Unit = {}) {
                             scope.launch { delay(700); refreshExtBackups() }
                         },
                         enabled = isBootstrapped,
-                        colors = ButtonDefaults.buttonColors(containerColor = Indigo),
-                        shape = McShape.ControlCompact, modifier = Modifier.weight(1f)
-                    ) { Text("📦 Sao lưu riêng Bộ Mod của Map/SV", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold) }
+                        colors = ButtonDefaults.buttonColors(containerColor = Indigo, contentColor = MaterialTheme.colorScheme.onPrimary),
+                        shape = McShape.Control, modifier = Modifier.weight(1f).heightIn(min = 48.dp)
+                    ) { Text("Sao lưu riêng Bộ Mod của Map/SV", fontSize = 12.sp, fontWeight = FontWeight.Bold) }
                     Button(
                         onClick = {
                             vm.backupModsForCurrentServer(shareToDrive = true)
                             scope.launch { delay(700); refreshExtBackups() }
                         },
                         enabled = isBootstrapped,
-                        colors = ButtonDefaults.buttonColors(containerColor = com.mineserve.mobile.ui.theme.Mint),
-                        shape = McShape.ControlCompact, modifier = Modifier.weight(1f)
-                    ) { Text("☁️ Sao lưu Mod lên Drive", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold) }
+                        colors = ButtonDefaults.buttonColors(containerColor = semantic.success, contentColor = semantic.onSuccess),
+                        shape = McShape.Control, modifier = Modifier.weight(1f).heightIn(min = 48.dp)
+                    ) { Text("Sao lưu Mod lên Drive", fontSize = 12.sp, fontWeight = FontWeight.Bold) }
                 }
                 Spacer(Modifier.height(6.dp))
-                Text(stringResource(R.string.backup_ext_refresh_hint), color = Muted, fontSize = 10.sp)
+                Text(stringResource(R.string.backup_ext_refresh_hint), color = Muted, fontSize = 12.sp)
                 Spacer(Modifier.height(4.dp))
                 Text(
                     stringResource(R.string.backup_ext_rename_rule),
-                    color = Coral, fontSize = 10.sp, lineHeight = 14.sp
+                    color = Coral, fontSize = 12.sp, lineHeight = 16.sp
                 )
             }
 
@@ -448,23 +453,23 @@ fun BackupScreen(vm: McViewModel, onBack: () -> Unit = {}) {
                             onClick = { importLauncher.launch(arrayOf("application/zip")) },
                             modifier = Modifier.size(McIcon.Touch)
                         ) {
-                            Icon(Icons.Outlined.FileUpload, stringResource(R.string.backup_ext_import), tint = Indigo, modifier = Modifier.size(McIcon.Action))
+                            Icon(Icons.Rounded.FileUpload, stringResource(R.string.backup_ext_import), tint = Indigo, modifier = Modifier.size(McIcon.Action))
                         }
                         IconButton(
                             onClick = { refreshExtBackups() },
                             modifier = Modifier.size(McIcon.Touch)
                         ) {
-                            Icon(Icons.Outlined.Refresh, stringResource(R.string.s333), tint = Indigo, modifier = Modifier.size(McIcon.Action))
+                            Icon(Icons.Rounded.Refresh, stringResource(R.string.s333), tint = Indigo, modifier = Modifier.size(McIcon.Action))
                         }
                     }
                 }
             ) {
                 if (extBackups.isEmpty()) {
-                    EmptyHint(icon = Icons.Outlined.Archive, text = stringResource(R.string.backup_ext_list_empty))
+                    EmptyHint(icon = Icons.Rounded.Archive, text = stringResource(R.string.backup_ext_list_empty))
                 } else {
                     val totalExtBytes = extBackups.sumOf { it.length() }
                     Text(
-                        "💾 Tổng dung lượng ${extBackups.size} bản sao lưu: ${formatBytesCompat(totalExtBytes)}",
+                        "Tổng dung lượng ${extBackups.size} bản sao lưu: ${formatBytesCompat(totalExtBytes)}",
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
                         color = Indigo
@@ -481,10 +486,10 @@ fun BackupScreen(vm: McViewModel, onBack: () -> Unit = {}) {
                                     refreshExtBackups()
                                 }
                             },
-                            shape = McShape.ControlCompact,
-                            modifier = Modifier.weight(1f)
+                            shape = McShape.Control,
+                            modifier = Modifier.weight(1f).heightIn(min = 48.dp)
                         ) {
-                            Text("🧹 Giữ 1 bản tự động mới nhất/SV", color = Indigo, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            Text("Giữ 1 bản tự động mới nhất/SV", color = Indigo, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         }
                         OutlinedButton(
                             onClick = {
@@ -496,10 +501,10 @@ fun BackupScreen(vm: McViewModel, onBack: () -> Unit = {}) {
                                     refreshExtBackups()
                                 }
                             },
-                            shape = McShape.ControlCompact,
-                            modifier = Modifier.weight(1f)
+                            shape = McShape.Control,
+                            modifier = Modifier.weight(1f).heightIn(min = 48.dp)
                         ) {
-                            Text("🗑️ Xóa hết sao lưu tự động", color = Coral, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            Text("Xóa hết sao lưu tự động", color = Coral, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                     Spacer(Modifier.height(8.dp))
@@ -507,9 +512,9 @@ fun BackupScreen(vm: McViewModel, onBack: () -> Unit = {}) {
                         if (i > 0) Spacer(Modifier.height(6.dp))
                         val info = vm.externalBackupInfo(f)
                         val kindLabel = when (info.kind) {
-                            BackupManager.BackupKind.World -> "🗺️ Sao lưu Map + Mod"
-                            BackupManager.BackupKind.Mods -> "📦 Sao lưu Bộ Mod + Config"
-                            BackupManager.BackupKind.Server -> "🖥️ Toàn bộ máy chủ"
+                            BackupManager.BackupKind.World -> "Sao lưu Map + Mod"
+                            BackupManager.BackupKind.Mods -> "Sao lưu Bộ Mod + Config"
+                            BackupManager.BackupKind.Server -> "Toàn bộ máy chủ"
                         }
                         val coreLabel = when (info.kind) {
                             BackupManager.BackupKind.Server -> " · Core: ${info.coreTag ?: "—"}"
@@ -525,13 +530,14 @@ fun BackupScreen(vm: McViewModel, onBack: () -> Unit = {}) {
                             "$coreLabel · ${formatBackupTime(info.createdTime, f.lastModified())} · ${formatBytesCompat(f.length())}"
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
-                                Text(f.name, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
-                                Text(detail, color = Muted, fontSize = 11.sp)
+                                Text(f.name, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                                Text(detail, color = Muted, fontSize = 12.sp)
                             }
                             TextButton(
-                                onClick = { vm.requestShareBackupToGoogleDrive(f.absolutePath) }
+                                onClick = { vm.requestShareBackupToGoogleDrive(f.absolutePath) },
+                                modifier = Modifier.heightIn(min = 44.dp)
                             ) {
-                                Text("☁️ Drive", color = com.mineserve.mobile.ui.theme.Mint, fontSize = 11.5.sp, fontWeight = FontWeight.Bold)
+                                Text("Drive", color = Mint, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                             }
                             // 世界备份 → 还原世界；Mod 备份 → 还原 Mod；服务器备份 → 还原服务器（含重名检测）
                             TextButton(
@@ -542,16 +548,17 @@ fun BackupScreen(vm: McViewModel, onBack: () -> Unit = {}) {
                                         BackupManager.BackupKind.Server -> vm.requestRestoreServer(f.name)
                                     }
                                 },
-                                enabled = isBootstrapped
+                                enabled = isBootstrapped,
+                                modifier = Modifier.heightIn(min = 44.dp)
                             ) {
-                                Text(stringResource(R.string.backup_ext_restore), color = Indigo, fontSize = 11.5.sp, fontWeight = FontWeight.Bold)
+                                Text(stringResource(R.string.backup_ext_restore), color = Indigo, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                             }
                             // 删除备份（二次确认）
                             IconButton(
                                 onClick = { pendingDeleteBackup = f.name },
-                                modifier = Modifier.size(McIcon.TouchCompact)
+                                modifier = Modifier.size(McIcon.Touch)
                             ) {
-                                Icon(Icons.Outlined.Delete, stringResource(R.string.backup_ext_delete), tint = Coral, modifier = Modifier.size(McIcon.Action))
+                                Icon(Icons.Rounded.Delete, stringResource(R.string.backup_ext_delete), tint = Coral, modifier = Modifier.size(McIcon.Action))
                             }
                         }
                     }
@@ -562,6 +569,7 @@ fun BackupScreen(vm: McViewModel, onBack: () -> Unit = {}) {
             if (pendingDeleteBackup != null) {
                 AlertDialog(
                     onDismissRequest = { pendingDeleteBackup = null },
+                    shape = McShape.Dialog,
                     title = { Text(stringResource(R.string.backup_ext_delete_title), fontWeight = FontWeight.Bold) },
                     text = {
                         Text(
@@ -574,12 +582,12 @@ fun BackupScreen(vm: McViewModel, onBack: () -> Unit = {}) {
                             vm.deleteExternalBackup(pendingDeleteBackup!!)
                             pendingDeleteBackup = null
                             scope.launch { delay(500); refreshExtBackups() }
-                        }) {
+                        }, modifier = Modifier.heightIn(min = 44.dp)) {
                             Text(stringResource(R.string.s401), color = Coral, fontWeight = FontWeight.SemiBold)
                         }
                     },
                     dismissButton = {
-                        TextButton(onClick = { pendingDeleteBackup = null }) {
+                        TextButton(onClick = { pendingDeleteBackup = null }, modifier = Modifier.heightIn(min = 44.dp)) {
                             Text(stringResource(R.string.s402), color = Muted)
                         }
                     }
@@ -590,6 +598,7 @@ fun BackupScreen(vm: McViewModel, onBack: () -> Unit = {}) {
             pendingRestoreSnapshot?.let { name ->
                 AlertDialog(
                     onDismissRequest = { pendingRestoreSnapshot = null },
+                    shape = McShape.Dialog,
                     title = { Text(stringResource(R.string.backup_snapshot_restore_title), fontWeight = FontWeight.Bold) },
                     text = {
                         Text(
@@ -604,12 +613,12 @@ fun BackupScreen(vm: McViewModel, onBack: () -> Unit = {}) {
                                 vm.restoreSnapshot(name)
                                 snackbarHostState.showSnackbar(context.getString(R.string.s336))
                             }
-                        }) {
+                        }, modifier = Modifier.heightIn(min = 44.dp)) {
                             Text(stringResource(R.string.s337), color = Indigo, fontWeight = FontWeight.SemiBold)
                         }
                     },
                     dismissButton = {
-                        TextButton(onClick = { pendingRestoreSnapshot = null }) {
+                        TextButton(onClick = { pendingRestoreSnapshot = null }, modifier = Modifier.heightIn(min = 44.dp)) {
                             Text(stringResource(R.string.s402), color = Muted)
                         }
                     }
@@ -620,6 +629,7 @@ fun BackupScreen(vm: McViewModel, onBack: () -> Unit = {}) {
             pendingDeleteSnapshot?.let { name ->
                 AlertDialog(
                     onDismissRequest = { pendingDeleteSnapshot = null },
+                    shape = McShape.Dialog,
                     title = { Text(stringResource(R.string.backup_snapshot_delete_title), fontWeight = FontWeight.Bold) },
                     text = {
                         Text(
@@ -635,12 +645,12 @@ fun BackupScreen(vm: McViewModel, onBack: () -> Unit = {}) {
                                 vm.loadSnapshots()
                                 snackbarHostState.showSnackbar(context.getString(R.string.s338, name))
                             }
-                        }) {
+                        }, modifier = Modifier.heightIn(min = 44.dp)) {
                             Text(stringResource(R.string.s339), color = Coral, fontWeight = FontWeight.SemiBold)
                         }
                     },
                     dismissButton = {
-                        TextButton(onClick = { pendingDeleteSnapshot = null }) {
+                        TextButton(onClick = { pendingDeleteSnapshot = null }, modifier = Modifier.heightIn(min = 44.dp)) {
                             Text(stringResource(R.string.s402), color = Muted)
                         }
                     }
@@ -652,6 +662,7 @@ fun BackupScreen(vm: McViewModel, onBack: () -> Unit = {}) {
             if (conflict != null) {
                 AlertDialog(
                     onDismissRequest = { vm.dismissRestoreConflict() },
+                    shape = McShape.Dialog,
                     title = { Text(stringResource(R.string.backup_conflict_title), fontWeight = FontWeight.Bold) },
                     text = {
                         Text(
@@ -660,12 +671,12 @@ fun BackupScreen(vm: McViewModel, onBack: () -> Unit = {}) {
                         )
                     },
                     confirmButton = {
-                        TextButton(onClick = { vm.confirmRestoreServer(true) }) {
+                        TextButton(onClick = { vm.confirmRestoreServer(true) }, modifier = Modifier.heightIn(min = 44.dp)) {
                             Text(stringResource(R.string.backup_conflict_overwrite), color = Coral, fontWeight = FontWeight.SemiBold)
                         }
                     },
                     dismissButton = {
-                        TextButton(onClick = { vm.confirmRestoreServer(false) }) {
+                        TextButton(onClick = { vm.confirmRestoreServer(false) }, modifier = Modifier.heightIn(min = 44.dp)) {
                             Text(stringResource(R.string.s402), color = Muted)
                         }
                     }
@@ -673,15 +684,17 @@ fun BackupScreen(vm: McViewModel, onBack: () -> Unit = {}) {
             }
 
             // 世界管理（删除世界文件夹）
-            McCard(title = stringResource(R.string.ui_world_delete)) {                Text(stringResource(R.string.ui_world_delete_hint), color = Muted, fontSize = 11.sp)
+            McCard(title = stringResource(R.string.ui_world_delete)) {
+                Text(stringResource(R.string.ui_world_delete_hint), color = Muted, fontSize = 12.sp)
                 Spacer(Modifier.height(10.dp))
                 Button(
                     onClick = { showDeleteWorldConfirm = true },
                     enabled = isBootstrapped,
-                    colors = ButtonDefaults.buttonColors(containerColor = Coral),
-                    shape = McShape.Control
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error, contentColor = MaterialTheme.colorScheme.onError),
+                    shape = McShape.Control,
+                    modifier = Modifier.heightIn(min = 48.dp)
                 ) {
-                    Text(stringResource(R.string.ui_world_delete), color = Color.White, fontSize = 12.sp)
+                    Text(stringResource(R.string.ui_world_delete), fontSize = 12.sp)
                 }
             }
 
@@ -690,34 +703,34 @@ fun BackupScreen(vm: McViewModel, onBack: () -> Unit = {}) {
                 title = "Bản sao lưu nội bộ cũ (${snapshots.size})",
                 trailing = {
                     IconButton(onClick = { vm.loadSnapshots() }, modifier = Modifier.size(McIcon.Touch)) {
-                        Icon(Icons.Outlined.Refresh, stringResource(R.string.s333), tint = Indigo, modifier = Modifier.size(McIcon.Action))
+                        Icon(Icons.Rounded.Refresh, stringResource(R.string.s333), tint = Indigo, modifier = Modifier.size(McIcon.Action))
                     }
                 }
             ) {
                 if (snapshots.isEmpty()) {
-                    EmptyHint(icon = Icons.Outlined.Archive, text = stringResource(R.string.s334))
+                    EmptyHint(icon = Icons.Rounded.Archive, text = stringResource(R.string.s334))
                 } else {
                     snapshots.forEachIndexed { i, snap ->
                         if (i > 0) Spacer(Modifier.height(6.dp))
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
-                                Text(snap.name, fontSize = 11.sp, fontWeight = FontWeight.Medium)
-                                Text("${snap.sizeText} · ${snap.createdText}", color = Muted, fontSize = 10.sp)
+                                Text(snap.name, fontSize = 12.sp, fontWeight = FontWeight.Medium)
+                                Text("${snap.sizeText} · ${snap.createdText}", color = Muted, fontSize = 12.sp)
                             }
                             IconButton(
                                 onClick = {
                                     exportTarget = snap.name
                                     exportLauncher.launch(snap.name)
                                 },
-                                modifier = Modifier.size(McIcon.TouchCompact)
+                                modifier = Modifier.size(McIcon.Touch)
                             ) {
-                                Icon(Icons.Outlined.FileDownload, stringResource(R.string.s335), tint = Indigo, modifier = Modifier.size(McIcon.Action))
+                                Icon(Icons.Rounded.FileDownload, stringResource(R.string.s335), tint = Indigo, modifier = Modifier.size(McIcon.Action))
                             }
-                            IconButton(onClick = { pendingRestoreSnapshot = snap.name }, modifier = Modifier.size(McIcon.TouchCompact)) {
-                                Icon(Icons.Outlined.Restore, stringResource(R.string.s337), tint = Indigo, modifier = Modifier.size(McIcon.Action))
+                            IconButton(onClick = { pendingRestoreSnapshot = snap.name }, modifier = Modifier.size(McIcon.Touch)) {
+                                Icon(Icons.Rounded.Restore, stringResource(R.string.s337), tint = Indigo, modifier = Modifier.size(McIcon.Action))
                             }
-                            IconButton(onClick = { pendingDeleteSnapshot = snap.name }, modifier = Modifier.size(McIcon.TouchCompact)) {
-                                Icon(Icons.Outlined.Delete, stringResource(R.string.s339), tint = Coral, modifier = Modifier.size(McIcon.Action))
+                            IconButton(onClick = { pendingDeleteSnapshot = snap.name }, modifier = Modifier.size(McIcon.Touch)) {
+                                Icon(Icons.Rounded.Delete, stringResource(R.string.s339), tint = Coral, modifier = Modifier.size(McIcon.Action))
                             }
                         }
                     }
@@ -731,16 +744,17 @@ fun BackupScreen(vm: McViewModel, onBack: () -> Unit = {}) {
     if (showDeleteWorldConfirm) {
         AlertDialog(
             onDismissRequest = { showDeleteWorldConfirm = false },
+            shape = McShape.Dialog,
             title = { Text(stringResource(R.string.ui_world_delete), fontSize = 15.sp, fontWeight = FontWeight.Bold) },
             text = { Text(stringResource(R.string.ui_world_delete_hint), fontSize = 13.sp) },
             confirmButton = {
                 TextButton(onClick = {
                     showDeleteWorldConfirm = false
                     vm.deleteWorldDirs()
-                }) { Text(stringResource(R.string.s339), color = Coral) }
+                }, modifier = Modifier.heightIn(min = 44.dp)) { Text(stringResource(R.string.s339), color = Coral) }
             },
             dismissButton = {
-                TextButton(onClick = { showDeleteWorldConfirm = false }) {
+                TextButton(onClick = { showDeleteWorldConfirm = false }, modifier = Modifier.heightIn(min = 44.dp)) {
                     Text(stringResource(R.string.s620))
                 }
             }

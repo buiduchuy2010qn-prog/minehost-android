@@ -8,12 +8,13 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -21,6 +22,7 @@ import androidx.compose.ui.unit.sp
 import com.mineserve.mobile.server.ExternalBackupStore
 import com.mineserve.mobile.server.Worlds
 import com.mineserve.mobile.ui.McViewModel
+import com.mineserve.mobile.ui.components.stripLeadingDecorEmoji
 import com.mineserve.mobile.ui.theme.Coral
 import com.mineserve.mobile.ui.theme.Indigo
 import com.mineserve.mobile.ui.theme.McShape
@@ -139,20 +141,32 @@ fun WorldImportScreen(vm: McViewModel, onBack: () -> Unit, onWorlds: () -> Unit)
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                TextButton(onClick = onBack) { Text("← Quay lại") }
+                TextButton(
+                    onClick = onBack,
+                    modifier = Modifier.heightIn(min = 48.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Text("Quay lại")
+                }
                 OutlinedButton(
                     onClick = onWorlds,
-                    shape = McShape.ControlCompact
+                    shape = McShape.Control,
+                    modifier = Modifier.heightIn(min = 48.dp)
                 ) {
-                    Text("🌍 Mở Quản lý Thế giới & Sao lưu", fontSize = 11.5.sp, fontWeight = FontWeight.Bold)
+                    Text("Quản lý Thế giới & Sao lưu", fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 }
             }
         }
 
         item {
-            HostCard("📖 Hướng dẫn chạy Map có sẵn Mod & Tránh lỗi Cello error 8") {
+            HostCard("Hướng dẫn chạy Map có sẵn Mod & Tránh lỗi Cello error 8") {
                 Text("• Bước 1 (Chọn đúng Core): Map có Mod bắt buộc phải chạy trên Core Forge, Fabric hoặc NeoForge có cùng phiên bản Minecraft với Map.", style = MaterialTheme.typography.bodySmall)
-                Text("• Bước 2 (Chọn tệp ZIP trực tiếp từ danh sách bên dưới): Đọc trực tiếp từ bộ nhớ điện thoại — KHÔNG chọn tệp trên Google Drive đám mây (tránh lỗi tbd: Cello error 8).", style = MaterialTheme.typography.bodySmall)
+                Text("• Bước 2 (Chọn tệp ZIP trực tiếp từ danh sách bên dưới): Đọc trực tiếp từ bộ nhớ điện thoại — KHÔNG chọn tệp trên Google Drive đám mây (tránh lỗi: Cello error 8).", style = MaterialTheme.typography.bodySmall)
                 Text("• Bước 3 (Tự động cài Mod đi kèm): Nếu trong file .zip của Map đã có sẵn thư mục mods/ và config/, MineHost sẽ TỰ ĐỘNG cài toàn bộ Mod vào máy chủ!", style = MaterialTheme.typography.bodySmall)
             }
         }
@@ -161,21 +175,22 @@ fun WorldImportScreen(vm: McViewModel, onBack: () -> Unit, onWorlds: () -> Unit)
             HostCard("1 · Máy chủ đích & Kiểm tra tương thích Mod") {
                 Text(
                     selected?.let { "Máy chủ đang chọn: " + it.name + " • " + it.core.displayName + " " + it.version }
-                        ?: "❌ Chưa chọn máy chủ (Hãy vào mục Tải xuống để tải Core trước)",
-                    fontWeight = FontWeight.SemiBold
+                        ?: "Chưa chọn máy chủ (Hãy vào mục Tải xuống để tải Core trước)",
+                    fontWeight = FontWeight.SemiBold,
+                    color = if (selected == null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
                 )
                 if (!ready) {
-                    Text("⚠️ Chưa cài môi trường chạy! Cách sửa: Vào trang Tổng quan hoặc Môi trường -> Cài đặt gói cơ sở & Java trước.", color = MaterialTheme.colorScheme.error)
+                    Text("Chưa cài môi trường chạy! Cách sửa: Vào trang Tổng quan hoặc Môi trường -> Cài đặt gói cơ sở & Java trước.", color = MaterialTheme.colorScheme.error)
                 }
                 if (running) {
-                    Text("⚠️ Máy chủ đang chạy! Cách sửa: Hãy dừng máy chủ trước khi nhập Map hoặc cài thêm Mod.", color = MaterialTheme.colorScheme.error)
+                    Text("Máy chủ đang chạy! Cách sửa: Hãy dừng máy chủ trước khi nhập Map hoặc cài thêm Mod.", color = MaterialTheme.colorScheme.error)
                 }
                 if (selected != null) {
                     if (selected.core.supportsMods) {
-                        Text("✅ Core ${selected.core.displayName} hỗ trợ chạy Mod (.jar). Hiện có $modCount tệp Mod trong thư mục mods/ của máy chủ.")
+                        Text("Core ${selected.core.displayName} hỗ trợ chạy Mod (.jar). Hiện có $modCount tệp Mod trong thư mục mods/ của máy chủ.")
                     } else {
                         Text(
-                            "⚠️ Lưu ý: Core ${selected.core.displayName} hiện tại KHÔNG hỗ trợ đọc Mod (.jar). Nếu bạn nhập Map có Mod, các khối/vật phẩm Mod sẽ biến mất! -> Cách sửa: Vào mục Tải xuống -> Tải Forge, Fabric hoặc NeoForge đúng phiên bản Minecraft của Map.",
+                            "Lưu ý: Core ${selected.core.displayName} hiện tại KHÔNG hỗ trợ đọc Mod (.jar). Nếu bạn nhập Map có Mod, các khối/vật phẩm Mod sẽ biến mất! -> Cách sửa: Vào mục Tải xuống -> Tải Forge, Fabric hoặc NeoForge đúng phiên bản Minecraft của Map.",
                             color = MaterialTheme.colorScheme.error,
                             style = MaterialTheme.typography.bodySmall
                         )
@@ -194,7 +209,7 @@ fun WorldImportScreen(vm: McViewModel, onBack: () -> Unit, onWorlds: () -> Unit)
                     ) {
                         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Text(
-                                "🔓 Cấp quyền đọc Bộ nhớ máy (Khuyên dùng)",
+                                "Cấp quyền đọc Bộ nhớ máy (Khuyên dùng)",
                                 fontWeight = FontWeight.SemiBold
                             )
                             Text(
@@ -202,13 +217,21 @@ fun WorldImportScreen(vm: McViewModel, onBack: () -> Unit, onWorlds: () -> Unit)
                                 style = MaterialTheme.typography.bodySmall
                             )
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Button(onClick = openPermissionSettings) {
+                                Button(
+                                    onClick = openPermissionSettings,
+                                    shape = McShape.Control,
+                                    modifier = Modifier.heightIn(min = 48.dp)
+                                ) {
                                     Text("Cấp quyền bộ nhớ")
                                 }
-                                OutlinedButton(onClick = {
-                                    hasStoragePerm = ExternalBackupStore.hasPermission(context)
-                                    vm.refreshLocalWorldArchives()
-                                }) {
+                                OutlinedButton(
+                                    onClick = {
+                                        hasStoragePerm = ExternalBackupStore.hasPermission(context)
+                                        vm.refreshLocalWorldArchives()
+                                    },
+                                    shape = McShape.Control,
+                                    modifier = Modifier.heightIn(min = 48.dp)
+                                ) {
                                     Text("Đã cấp / Làm mới")
                                 }
                             }
@@ -232,30 +255,33 @@ fun WorldImportScreen(vm: McViewModel, onBack: () -> Unit, onWorlds: () -> Unit)
                             ) {
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
-                                        "📊 Tìm thấy ${localArchives.size} tệp Map & Sao lưu (${Worlds.formatSize(totalArchiveBytes)})",
+                                        "Tìm thấy ${localArchives.size} tệp Map & Sao lưu (${Worlds.formatSize(totalArchiveBytes)})",
                                         fontWeight = FontWeight.ExtraBold,
                                         fontSize = 13.sp,
                                         color = Indigo
                                     )
                                     Text(
-                                        "📥 Map tải về: ${downloadItems.size} tệp • 🗺️ Bản sao lưu: ${backupItems.size} tệp",
-                                        fontSize = 11.5.sp,
+                                        "Map tải về: ${downloadItems.size} tệp • Bản sao lưu: ${backupItems.size} tệp",
+                                        fontSize = 12.sp,
                                         color = Muted
                                     )
                                 }
-                                TextButton(onClick = {
-                                    hasStoragePerm = ExternalBackupStore.hasPermission(context)
-                                    vm.refreshLocalWorldArchives()
-                                }) {
-                                    Text("🔄 Làm mới", fontWeight = FontWeight.Bold)
+                                TextButton(
+                                    onClick = {
+                                        hasStoragePerm = ExternalBackupStore.hasPermission(context)
+                                        vm.refreshLocalWorldArchives()
+                                    },
+                                    modifier = Modifier.heightIn(min = 48.dp)
+                                ) {
+                                    Text("Làm mới", fontWeight = FontWeight.Bold)
                                 }
                             }
 
                             if (autoBackupItems.isNotEmpty()) {
                                 HorizontalDivider()
                                 Text(
-                                    "🧹 Có ${autoBackupItems.size} bản sao lưu tự động đang chiếm ${Worlds.formatSize(autoBackupBytes)} bộ nhớ máy:",
-                                    fontSize = 11.5.sp,
+                                    "Có ${autoBackupItems.size} bản sao lưu tự động đang chiếm ${Worlds.formatSize(autoBackupBytes)} bộ nhớ máy:",
+                                    fontSize = 12.sp,
                                     fontWeight = FontWeight.SemiBold,
                                     color = Coral
                                 )
@@ -265,19 +291,22 @@ fun WorldImportScreen(vm: McViewModel, onBack: () -> Unit, onWorlds: () -> Unit)
                                 ) {
                                     Button(
                                         onClick = { vm.smartCleanupAutoBackups(keepPerServer = 1) },
-                                        colors = ButtonDefaults.buttonColors(containerColor = Indigo),
-                                        shape = McShape.ControlCompact,
-                                        modifier = Modifier.weight(1f)
+                                        colors = ButtonDefaults.buttonColors(
+                                            containerColor = MaterialTheme.colorScheme.primary,
+                                            contentColor = MaterialTheme.colorScheme.onPrimary
+                                        ),
+                                        shape = McShape.Control,
+                                        modifier = Modifier.weight(1f).heightIn(min = 48.dp)
                                     ) {
-                                        Text("🧹 Chỉ giữ 1 bản mới nhất/SV", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                        Text("Giữ 1 bản mới nhất/SV", fontSize = 12.sp, fontWeight = FontWeight.Bold)
                                     }
                                     OutlinedButton(
                                         onClick = { confirmCleanupAllAuto = true },
-                                        shape = McShape.ControlCompact,
+                                        shape = McShape.Control,
                                         border = BorderStroke(1.dp, Coral),
-                                        modifier = Modifier.weight(1f)
+                                        modifier = Modifier.weight(1f).heightIn(min = 48.dp)
                                     ) {
-                                        Text("🗑️ Xóa hết sao lưu tự động", color = Coral, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                        Text("Xóa hết sao lưu tự động", color = Coral, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                                     }
                                 }
                             }
@@ -295,17 +324,17 @@ fun WorldImportScreen(vm: McViewModel, onBack: () -> Unit, onWorlds: () -> Unit)
                         FilterChip(
                             selected = filterTab == 0,
                             onClick = { filterTab = 0 },
-                            label = { Text("📦 Tất cả (${localArchives.size})", fontSize = 11.5.sp) }
+                            label = { Text("Tất cả (${localArchives.size})", fontSize = 12.sp) }
                         )
                         FilterChip(
                             selected = filterTab == 1,
                             onClick = { filterTab = 1 },
-                            label = { Text("📥 File Map trong Download (${downloadItems.size})", fontSize = 11.5.sp) }
+                            label = { Text("File Map Download (${downloadItems.size})", fontSize = 12.sp) }
                         )
                         FilterChip(
                             selected = filterTab == 2,
                             onClick = { filterTab = 2 },
-                            label = { Text("🗺️ Bản sao lưu Map (${backupItems.size})", fontSize = 11.5.sp) }
+                            label = { Text("Bản sao lưu Map (${backupItems.size})", fontSize = 12.sp) }
                         )
                     }
 
@@ -313,7 +342,7 @@ fun WorldImportScreen(vm: McViewModel, onBack: () -> Unit, onWorlds: () -> Unit)
                         OutlinedTextField(
                             value = searchQuery,
                             onValueChange = { searchQuery = it },
-                            label = { Text("🔍 Tìm tên Map hoặc tên Server...") },
+                            label = { Text("Tìm tên Map hoặc tên Server...") },
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth()
                         )
@@ -322,7 +351,7 @@ fun WorldImportScreen(vm: McViewModel, onBack: () -> Unit, onWorlds: () -> Unit)
                     if (filteredArchives.isEmpty()) {
                         Text(
                             if (filterTab == 1) {
-                                "Chưa có tệp Map (.zip / .mcworld) nào trong thư mục Download. Bạn có thể chuyển sang tab '📦 Tất cả' để xem các Bản sao lưu hoặc tải file ZIP của Map về thư mục Download rồi bấm '🔄 Làm mới'."
+                                "Chưa có tệp Map (.zip / .mcworld) nào trong thư mục Download. Bạn có thể chuyển sang tab 'Tất cả' để xem các Bản sao lưu hoặc tải file ZIP của Map về thư mục Download rồi bấm 'Làm mới'."
                             } else {
                                 "Không tìm thấy tệp .zip hoặc .mcworld nào khớp bộ lọc."
                             },
@@ -360,12 +389,12 @@ fun WorldImportScreen(vm: McViewModel, onBack: () -> Unit, onWorlds: () -> Unit)
                                                 )
                                                 Text(
                                                     item.name,
-                                                    fontSize = 11.sp,
+                                                    fontSize = 12.sp,
                                                     color = Muted
                                                 )
                                                 Text(
-                                                    "📁 ${item.folderLabel} • 🕒 ${item.formattedTime} • 💾 ${Worlds.formatSize(item.sizeBytes)}",
-                                                    fontSize = 11.sp,
+                                                    "${item.folderLabel} • ${item.formattedTime} • ${Worlds.formatSize(item.sizeBytes)}",
+                                                    fontSize = 12.sp,
                                                     fontWeight = FontWeight.SemiBold,
                                                     color = MaterialTheme.colorScheme.primary
                                                 )
@@ -384,24 +413,29 @@ fun WorldImportScreen(vm: McViewModel, onBack: () -> Unit, onWorlds: () -> Unit)
                                                     pendingLocalPath = item.path
                                                 },
                                                 enabled = ready && selected != null && !running && !busy && !modBusy,
-                                                colors = ButtonDefaults.buttonColors(containerColor = Indigo),
-                                                shape = McShape.ControlCompact,
-                                                modifier = Modifier.weight(1f)
+                                                colors = ButtonDefaults.buttonColors(
+                                                    containerColor = MaterialTheme.colorScheme.primary,
+                                                    contentColor = MaterialTheme.colorScheme.onPrimary
+                                                ),
+                                                shape = McShape.Control,
+                                                modifier = Modifier.weight(1f).heightIn(min = 48.dp)
                                             ) {
-                                                Text("📥 Nhập vào Server", color = Color.White, fontSize = 11.5.sp, fontWeight = FontWeight.Bold)
+                                                Text("Nhập vào Server", fontSize = 12.sp, fontWeight = FontWeight.Bold)
                                             }
                                             OutlinedButton(
                                                 onClick = { vm.requestShareBackupToGoogleDrive(item.path) },
-                                                shape = McShape.ControlCompact
+                                                shape = McShape.Control,
+                                                modifier = Modifier.heightIn(min = 48.dp)
                                             ) {
-                                                Text("☁️ Drive", color = Mint, fontSize = 11.5.sp, fontWeight = FontWeight.Bold)
+                                                Text("Drive", color = Mint, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                                             }
                                             OutlinedButton(
                                                 onClick = { pendingDeleteArchive = item },
-                                                shape = McShape.ControlCompact,
-                                                border = BorderStroke(1.dp, Coral)
+                                                shape = McShape.Control,
+                                                border = BorderStroke(1.dp, Coral),
+                                                modifier = Modifier.heightIn(min = 48.dp)
                                             ) {
-                                                Text("🗑️ Xóa", color = Coral, fontSize = 11.5.sp, fontWeight = FontWeight.Bold)
+                                                Text("Xóa", color = Coral, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                                             }
                                         }
                                     }
@@ -418,9 +452,10 @@ fun WorldImportScreen(vm: McViewModel, onBack: () -> Unit, onWorlds: () -> Unit)
                         picker.launch(arrayOf("application/zip", "application/x-zip-compressed", "application/octet-stream", "*/*"))
                     },
                     enabled = ready && selected != null && !running && !busy && !modBusy,
-                    modifier = Modifier.fillMaxWidth()
+                    shape = McShape.Control,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                 ) {
-                    Text("📦 Mở trình chọn tệp ZIP khác (Chọn từ Bộ nhớ máy, KHÔNG chọn Google Drive)")
+                    Text("Mở trình chọn tệp ZIP khác (Bộ nhớ máy, KHÔNG chọn Google Drive)")
                 }
                 Spacer(Modifier.height(4.dp))
                 OutlinedButton(
@@ -430,9 +465,10 @@ fun WorldImportScreen(vm: McViewModel, onBack: () -> Unit, onWorlds: () -> Unit)
                         folderPicker.launch(null)
                     },
                     enabled = ready && selected != null && !running && !busy && !modBusy,
-                    modifier = Modifier.fillMaxWidth()
+                    shape = McShape.Control,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                 ) {
-                    Text("📂 Hoặc chọn Thư mục Thế giới đã giải nén sẵn trên máy")
+                    Text("Hoặc chọn Thư mục Thế giới đã giải nén sẵn trên máy")
                 }
             }
         }
@@ -446,8 +482,12 @@ fun WorldImportScreen(vm: McViewModel, onBack: () -> Unit, onWorlds: () -> Unit)
                 }
                 modStatus?.let { statusText ->
                     Text(
-                        statusText,
-                        color = if (statusText.startsWith("❌")) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+                        stripLeadingDecorEmoji(statusText),
+                        color = if (statusText.startsWith("❌") || statusText.contains("Lỗi", ignoreCase = true)) {
+                            MaterialTheme.colorScheme.error
+                        } else {
+                            MaterialTheme.colorScheme.primary
+                        },
                         style = MaterialTheme.typography.bodySmall
                     )
                 }
@@ -478,22 +518,23 @@ fun WorldImportScreen(vm: McViewModel, onBack: () -> Unit, onWorlds: () -> Unit)
                     } else if (result.error != null) {
                         Text(result.error ?: "", color = MaterialTheme.colorScheme.error)
                         Text(
-                            "💡 Hướng dẫn khắc phục: 1) Nếu gặp lỗi 'Cello error 8', hãy tải tệp ZIP về thư mục Download trên máy và bấm chọn trực tiếp trong danh sách 'Tệp ZIP tìm thấy trong máy (Download)' ở mục số 2 phía trên. 2) Đảm bảo tệp .zip có chứa level.dat. 3) Nếu tệp là gói Modpack CurseForge không kèm world, hãy nhập ở mục Tải xuống -> Nhập Modpack.",
+                            "Hướng dẫn khắc phục: 1) Nếu gặp lỗi 'Cello error 8', hãy tải tệp ZIP về thư mục Download trên máy và bấm chọn trực tiếp trong danh sách 'Tệp ZIP tìm thấy trong máy (Download)' ở mục số 2 phía trên. 2) Đảm bảo tệp .zip có chứa level.dat. 3) Nếu tệp là gói Modpack CurseForge không kèm world, hãy nhập ở mục Tải xuống -> Nhập Modpack.",
                             style = MaterialTheme.typography.bodySmall
                         )
                     } else if (result.world != null) {
                         Text(result.phase, fontWeight = FontWeight.SemiBold)
                         Text("Tên thư mục thế giới: " + result.world)
                         if (result.modsInstalled > 0 || result.configsInstalled > 0) {
-                            Text("🧩 Đã tự động cài kèm: ${result.modsInstalled} Mod (.jar) và ${result.configsInstalled} tệp cấu hình.")
+                            Text("Đã tự động cài kèm: ${result.modsInstalled} Mod (.jar) và ${result.configsInstalled} tệp cấu hình.")
                         }
                         Spacer(Modifier.height(4.dp))
                         Button(
                             onClick = { confirmWorld = result.world },
                             enabled = !running,
-                            modifier = Modifier.fillMaxWidth()
+                            shape = McShape.Control,
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                         ) {
-                            Text("✅ Kích hoạt & Dùng thế giới này ngay")
+                            Text("Kích hoạt & Dùng thế giới này ngay")
                         }
                     } else {
                         Text("Chưa nhập tệp Map nào trong phiên này.")
@@ -503,13 +544,17 @@ fun WorldImportScreen(vm: McViewModel, onBack: () -> Unit, onWorlds: () -> Unit)
         }
 
         item {
-            OutlinedButton(onClick = onWorlds, modifier = Modifier.fillMaxWidth()) {
-                Text("🌍 Quản lý danh sách các thế giới (Map) & Bản sao lưu")
+            OutlinedButton(
+                onClick = onWorlds,
+                shape = McShape.Control,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+            ) {
+                Text("Quản lý danh sách các thế giới (Map) & Bản sao lưu")
             }
         }
         item {
             Text(
-                "💡 Mẹo xử lý lỗi sau khi bật máy chủ với Map Mod: Nếu máy chủ báo lỗi thiếu Mod hoặc xung đột Mod (Client-only mod như OptiFine, Sodium, Iris, Oculus...), hãy vào mục Quản lý -> Mod & Plugin để tắt các Mod chỉ dành cho Client.",
+                "Mẹo xử lý lỗi sau khi bật máy chủ với Map Mod: Nếu máy chủ báo lỗi thiếu Mod hoặc xung đột Mod (Client-only mod như OptiFine, Sodium, Iris, Oculus...), hãy vào mục Quản lý -> Mod & Plugin để tắt các Mod chỉ dành cho Client.",
                 style = MaterialTheme.typography.bodySmall
             )
         }
@@ -518,14 +563,15 @@ fun WorldImportScreen(vm: McViewModel, onBack: () -> Unit, onWorlds: () -> Unit)
     pendingDeleteArchive?.let { item ->
         AlertDialog(
             onDismissRequest = { pendingDeleteArchive = null },
-            title = { Text("🗑️ Xóa tệp này khỏi điện thoại?", fontWeight = FontWeight.Bold) },
+            shape = McShape.Dialog,
+            title = { Text("Xóa tệp này khỏi điện thoại?", fontWeight = FontWeight.Bold) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(item.displayTitle, fontWeight = FontWeight.Bold, color = Indigo)
                     Text("Tên tệp: ${item.name}", fontSize = 12.sp)
                     Text("Vị trí: ${item.folderLabel}", fontSize = 12.sp, color = Muted)
                     Text(
-                        "💾 Sẽ giải phóng ngay: ${Worlds.formatSize(item.sizeBytes)} bộ nhớ máy.",
+                        "Sẽ giải phóng ngay: ${Worlds.formatSize(item.sizeBytes)} bộ nhớ máy.",
                         fontSize = 13.sp,
                         fontWeight = FontWeight.ExtraBold,
                         color = Coral
@@ -540,7 +586,7 @@ fun WorldImportScreen(vm: McViewModel, onBack: () -> Unit, onWorlds: () -> Unit)
                         vm.deleteLocalArchiveFile(path)
                     }
                 ) {
-                    Text("🗑️ Xóa vĩnh viễn", color = Coral, fontWeight = FontWeight.Bold)
+                    Text("Xóa vĩnh viễn", color = Coral, fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
@@ -552,7 +598,8 @@ fun WorldImportScreen(vm: McViewModel, onBack: () -> Unit, onWorlds: () -> Unit)
     if (confirmCleanupAllAuto) {
         AlertDialog(
             onDismissRequest = { confirmCleanupAllAuto = false },
-            title = { Text("🗑️ Xóa tất cả bản sao lưu tự động?", fontWeight = FontWeight.Bold) },
+            shape = McShape.Dialog,
+            title = { Text("Xóa tất cả bản sao lưu tự động?", fontWeight = FontWeight.Bold) },
             text = {
                 Text(
                     "Sẽ xóa toàn bộ ${autoBackupItems.size} bản sao lưu tự động (_自动 / _TuDong) trên điện thoại và giải phóng ${Worlds.formatSize(autoBackupBytes)}.\n\n" +
@@ -566,7 +613,7 @@ fun WorldImportScreen(vm: McViewModel, onBack: () -> Unit, onWorlds: () -> Unit)
                         vm.smartCleanupAutoBackups(keepPerServer = 0)
                     }
                 ) {
-                    Text("🗑️ Xóa tất cả (${Worlds.formatSize(autoBackupBytes)})", color = Coral, fontWeight = FontWeight.Bold)
+                    Text("Xóa tất cả (${Worlds.formatSize(autoBackupBytes)})", color = Coral, fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
@@ -578,6 +625,7 @@ fun WorldImportScreen(vm: McViewModel, onBack: () -> Unit, onWorlds: () -> Unit)
     pendingLocalPath?.let { localPath ->
         AlertDialog(
             onDismissRequest = { pendingLocalPath = null },
+            shape = McShape.Dialog,
             title = { Text("Nhập Map '" + (pendingLocalName ?: "") + "' vào máy chủ " + (pickerServer ?: "") + "?") },
             text = {
                 Column {
@@ -607,6 +655,7 @@ fun WorldImportScreen(vm: McViewModel, onBack: () -> Unit, onWorlds: () -> Unit)
     pendingUri?.let { value ->
         AlertDialog(
             onDismissRequest = { pendingUri = null },
+            shape = McShape.Dialog,
             title = { Text("Nhập Map vào máy chủ " + (pickerServer ?: "") + "?") },
             text = {
                 Column {
@@ -636,7 +685,8 @@ fun WorldImportScreen(vm: McViewModel, onBack: () -> Unit, onWorlds: () -> Unit)
     pendingFolderTreeUri?.let { value ->
         AlertDialog(
             onDismissRequest = { pendingFolderTreeUri = null },
-            title = { Text("📂 Nhập Thư mục Thế giới vào " + (pickerServer ?: "") + "?") },
+            shape = McShape.Dialog,
+            title = { Text("Nhập Thư mục Thế giới vào " + (pickerServer ?: "") + "?") },
             text = {
                 Column {
                     Text("Hỗ trợ cả thư mục chứa trực tiếp level.dat lẫn thư mục cha chứa world con bên trong. Thế giới cũ sẽ được giữ nguyên an toàn; nếu có thư mục mods/ đi kèm sẽ tự động cài đặt.")
@@ -665,6 +715,7 @@ fun WorldImportScreen(vm: McViewModel, onBack: () -> Unit, onWorlds: () -> Unit)
     confirmWorld?.let { world ->
         AlertDialog(
             onDismissRequest = { confirmWorld = null },
+            shape = McShape.Dialog,
             title = { Text("Kích hoạt thế giới '$world'?") },
             text = { Text("Máy chủ sẽ mở thế giới '$world' ở lần khởi động tiếp theo. Thế giới cũ vẫn được giữ nguyên trong danh sách để bạn chuyển lại bất cứ lúc nào.") },
             confirmButton = {

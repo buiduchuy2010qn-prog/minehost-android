@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -23,6 +24,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -192,7 +194,7 @@ fun FtpScreen(vm: McViewModel, onBack: () -> Unit) {
                         )
                     }
                     Spacer(Modifier.height(6.dp))
-                    Text(stringResource(R.string.ftp_root_hint), color = Muted, fontSize = 10.sp)
+                    Text(stringResource(R.string.ftp_root_hint), color = Muted, fontSize = 12.sp)
                     if (running) {
                         Spacer(Modifier.height(6.dp))
                         Text(
@@ -207,35 +209,38 @@ fun FtpScreen(vm: McViewModel, onBack: () -> Unit) {
                                     cm.setPrimaryClip(ClipData.newPlainText("FTP", "ftp://$lanIp:${port ?: DEFAULT_PORT}/"))
                                     Toast.makeText(context, R.string.mcp_copied, Toast.LENGTH_SHORT).show()
                                 },
-                                shape = McShape.ControlCompact,
-                                modifier = Modifier.weight(1f)
-                            ) { Text(stringResource(R.string.ftp_copy_address), fontSize = 11.sp) }
+                                shape = McShape.Control,
+                                modifier = Modifier.weight(1f).heightIn(min = 44.dp)
+                            ) { Text(stringResource(R.string.ftp_copy_address), fontSize = 12.sp) }
                             OutlinedButton(
                                 onClick = {
                                     val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                                     cm.setPrimaryClip(ClipData.newPlainText("FTP host", lanIp))
                                     Toast.makeText(context, R.string.mcp_copied, Toast.LENGTH_SHORT).show()
                                 },
-                                shape = McShape.ControlCompact,
-                                modifier = Modifier.weight(1f)
-                            ) { Text(stringResource(R.string.ftp_copy_host), fontSize = 11.sp) }
+                                shape = McShape.Control,
+                                modifier = Modifier.weight(1f).heightIn(min = 44.dp)
+                            ) { Text(stringResource(R.string.ftp_copy_host), fontSize = 12.sp) }
                         }
                         Spacer(Modifier.height(6.dp))
                         Text(
                             stringResource(R.string.ftp_host_hint, lanIp, port ?: DEFAULT_PORT),
-                            color = Coral, fontSize = 10.sp
+                            color = Coral, fontSize = 12.sp
                         )
                     }
                     Spacer(Modifier.height(10.dp))
                     Button(
                         onClick = { if (running) stop() else start() },
-                        colors = ButtonDefaults.buttonColors(containerColor = if (running) Coral else Indigo),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = if (running) MaterialTheme.colorScheme.error else Indigo,
+                            contentColor = if (running) MaterialTheme.colorScheme.onError else MaterialTheme.colorScheme.onPrimary
+                        ),
                         shape = McShape.Control,
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                     ) {
                         Text(
                             if (running) stringResource(R.string.ftp_stop) else stringResource(R.string.ftp_start),
-                            color = Color.White, fontWeight = FontWeight.SemiBold
+                            fontWeight = FontWeight.SemiBold
                         )
                     }
                 }
@@ -256,7 +261,7 @@ fun FtpScreen(vm: McViewModel, onBack: () -> Unit) {
                         Spacer(Modifier.height(6.dp))
                         Text(
                             stringResource(R.string.ftp_anonymous_risk),
-                            color = Coral, fontSize = 10.sp, lineHeight = 14.sp
+                            color = Coral, fontSize = 12.sp, lineHeight = 16.sp
                         )
                     }
                     if (!anonymous) {
@@ -288,7 +293,7 @@ fun FtpScreen(vm: McViewModel, onBack: () -> Unit) {
                                 }
                         )
                         if (running) {
-                            Text(stringResource(R.string.ftp_running_lock), color = Muted, fontSize = 10.sp)
+                            Text(stringResource(R.string.ftp_running_lock), color = Muted, fontSize = 12.sp)
                         }
                     }
                     SettingSwitchRow(
@@ -313,14 +318,14 @@ fun FtpScreen(vm: McViewModel, onBack: () -> Unit) {
                     )
                     if (running) {
                         Spacer(Modifier.height(4.dp))
-                        Text(stringResource(R.string.ftp_port_lock), color = Muted, fontSize = 10.sp)
+                        Text(stringResource(R.string.ftp_port_lock), color = Muted, fontSize = 12.sp)
                     }
                 }
 
                 Text(
                     stringResource(R.string.ftp_security_note),
                     color = Muted,
-                    fontSize = 11.sp,
+                    fontSize = 12.sp,
                     modifier = Modifier.padding(horizontal = McSpacing.Page, vertical = 4.dp)
                 )
             }
@@ -336,10 +341,10 @@ private fun SettingSwitchRow(
     enabled: Boolean,
     onCheckedChange: (Boolean) -> Unit
 ) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(title, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-            Text(hint, fontSize = 11.sp, color = Muted)
+            Text(hint, fontSize = 12.sp, color = Muted)
         }
         Switch(checked = checked, onCheckedChange = onCheckedChange, enabled = enabled)
     }

@@ -24,7 +24,6 @@ import androidx.compose.material.icons.automirrored.rounded.Send
 import androidx.compose.material.icons.automirrored.rounded.Undo
 import androidx.compose.material.icons.automirrored.rounded.VolumeOff
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
-import androidx.compose.material.icons.outlined.*
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -57,16 +56,20 @@ import com.mineserve.mobile.ui.MinecraftArtKind
 import com.mineserve.mobile.ui.PlayConnectionMode
 import com.mineserve.mobile.ui.SubPage
 import com.mineserve.mobile.ui.components.MhBentoMetricCard
+import com.mineserve.mobile.ui.components.MhBentoPairRow
 import com.mineserve.mobile.ui.components.MhCard
 import com.mineserve.mobile.ui.components.MhCopyAddressRow
 import com.mineserve.mobile.ui.components.MhEngineOptionCard
 import com.mineserve.mobile.ui.components.MhSectionHeader
 import com.mineserve.mobile.ui.components.MhStatusBadge
+import com.mineserve.mobile.ui.theme.EyeCareColorPreset
 import com.mineserve.mobile.ui.theme.LiveStatusDot
 import com.mineserve.mobile.ui.theme.McCodeStyle
 import com.mineserve.mobile.ui.theme.McIcon
 import com.mineserve.mobile.ui.theme.McShape
 import com.mineserve.mobile.ui.theme.McSpacing
+import com.mineserve.mobile.ui.theme.ObsidianSemanticColors
+import com.mineserve.mobile.ui.theme.mineHostColorScheme
 import com.mineserve.mobile.ui.theme.mineHostColors
 import com.mineserve.mobile.ui.theme.pressScale
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -888,7 +891,7 @@ fun MineHostOverview(
                                     onClick = { vm.requestIgnoreBatteryOptimization() },
                                     shape = McShape.Control,
                                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
-                                    modifier = Modifier.weight(1f).heightIn(min = 44.dp)
+                                    modifier = Modifier.weight(1f).heightIn(min = McIcon.Touch)
                                 ) {
                                     Icon(
                                         Icons.Rounded.BatteryChargingFull,
@@ -904,7 +907,7 @@ fun MineHostOverview(
                                 enabled = !isCleaningRam,
                                 shape = McShape.Control,
                                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
-                                modifier = Modifier.weight(1f).heightIn(min = 44.dp)
+                                modifier = Modifier.weight(1f).heightIn(min = McIcon.Touch)
                             ) {
                                 Icon(
                                     Icons.Rounded.CleaningServices,
@@ -919,7 +922,7 @@ fun MineHostOverview(
                                     onClick = { navigate(SubPage.ServerList) },
                                     shape = McShape.Control,
                                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
-                                    modifier = Modifier.heightIn(min = 44.dp)
+                                    modifier = Modifier.heightIn(min = McIcon.Touch)
                                 ) {
                                     Text("Danh sách (${config.installedCores.size})", maxLines = 1)
                                 }
@@ -950,18 +953,23 @@ fun MineHostOverview(
                                     haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                     vm.setSoundOnServerReady(!soundOnReady)
                                 },
-                                modifier = Modifier
-                                    .size(36.dp)
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .background(MaterialTheme.colorScheme.surfaceContainer)
-                                    .border(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f), RoundedCornerShape(10.dp))
+                                modifier = Modifier.size(McIcon.Touch)
                             ) {
-                                Icon(
-                                    imageVector = if (soundOnReady) Icons.AutoMirrored.Rounded.VolumeUp else Icons.AutoMirrored.Rounded.VolumeOff,
-                                    contentDescription = if (soundOnReady) "Đang bật chuông báo" else "Đang tắt chuông báo",
-                                    tint = if (soundOnReady) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.size(18.dp)
-                                )
+                                Box(
+                                    modifier = Modifier
+                                        .size(38.dp)
+                                        .clip(RoundedCornerShape(10.dp))
+                                        .background(MaterialTheme.colorScheme.surfaceContainer)
+                                        .border(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f), RoundedCornerShape(10.dp)),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(
+                                        imageVector = if (soundOnReady) Icons.AutoMirrored.Rounded.VolumeUp else Icons.AutoMirrored.Rounded.VolumeOff,
+                                        contentDescription = if (soundOnReady) "Đang bật chuông báo" else "Đang tắt chuông báo",
+                                        tint = if (soundOnReady) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                }
                             }
                         }
 
@@ -1204,7 +1212,7 @@ fun MineHostOverview(
                                                 contentColor = semanticColors.onSuccess
                                             ),
                                             shape = McShape.Control,
-                                            modifier = Modifier.fillMaxWidth().heightIn(min = 42.dp)
+                                            modifier = Modifier.fillMaxWidth().heightIn(min = McIcon.Touch)
                                         ) {
                                             Icon(Icons.Rounded.Build, contentDescription = null, modifier = Modifier.size(16.dp))
                                             Spacer(Modifier.width(6.dp))
@@ -1227,7 +1235,7 @@ fun MineHostOverview(
                                             ),
                                             shape = McShape.Control,
                                             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
-                                            modifier = Modifier.weight(1.2f).heightIn(min = 42.dp)
+                                            modifier = Modifier.weight(1.2f).heightIn(min = McIcon.Touch)
                                         ) {
                                             Icon(Icons.Rounded.BugReport, contentDescription = null, modifier = Modifier.size(16.dp))
                                             Spacer(Modifier.width(5.dp))
@@ -1237,7 +1245,7 @@ fun MineHostOverview(
                                             onClick = onConsole,
                                             shape = McShape.Control,
                                             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
-                                            modifier = Modifier.weight(0.95f).heightIn(min = 42.dp)
+                                            modifier = Modifier.weight(0.95f).heightIn(min = McIcon.Touch)
                                         ) {
                                             Icon(Icons.Rounded.Terminal, contentDescription = null, modifier = Modifier.size(16.dp))
                                             Spacer(Modifier.width(5.dp))
@@ -1306,8 +1314,8 @@ fun MineHostOverview(
                                         enabled = !state.isRunning && !liveTask.active,
                                         border = BorderStroke(1.dp, semanticColors.onRustContainer.copy(alpha = 0.45f)),
                                         shape = McShape.Control,
-                                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                                        modifier = Modifier.heightIn(min = 38.dp)
+                                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                                        modifier = Modifier.heightIn(min = McIcon.Touch)
                                     ) {
                                         Text(
                                             text = "Đổi bản",
@@ -1485,62 +1493,70 @@ fun MineHostOverview(
                         verticalArrangement = Arrangement.spacedBy(10.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            MhBentoMetricCard(
-                                label = "TPS nhịp game",
-                                value = if (state.isRunning && state.tps > 0) "%.1f".format(state.tps) else "—",
-                                icon = Icons.Rounded.Speed,
-                                accentColor = semanticColors.success,
-                                sparklineSamples = tpsHistory,
-                                sparklineMax = 20f,
-                                modifier = Modifier.weight(1f),
-                                onClick = onConsole
-                            )
-                            MhBentoMetricCard(
-                                label = if (active.core == ServerCore.Pumpkin) "RAM (Rust)" else "RAM / ${config.maxHeapMb}MB",
-                                value = when {
-                                    state.isRunning && state.usedMemoryMb > 0 -> "${state.usedMemoryMb} MB"
-                                    active.core == ServerCore.Pumpkin -> "~50 MB"
-                                    else -> "—"
-                                },
-                                icon = Icons.Rounded.Memory,
-                                accentColor = if (active.core == ServerCore.Pumpkin) semanticColors.rust else semanticColors.info,
-                                sparklineSamples = ramHistory,
-                                sparklineMax = if (active.core == ServerCore.Pumpkin) 512f else config.maxHeapMb.toFloat().coerceAtLeast(512f),
-                                modifier = Modifier.weight(1f),
-                                onClick = {
-                                    if (active.core == ServerCore.Pumpkin) {
-                                        vm.notifyActionDone("Rust tự quản lý RAM (~50–90 MB), không dùng Java Heap.")
-                                    } else {
-                                        showRamSlider = !showRamSlider
+                        MhBentoPairRow(
+                            first = { cardMod ->
+                                MhBentoMetricCard(
+                                    label = "TPS nhịp game",
+                                    value = if (state.isRunning && state.tps > 0) "%.1f".format(state.tps) else "—",
+                                    icon = Icons.Rounded.Speed,
+                                    accentColor = semanticColors.success,
+                                    sparklineSamples = tpsHistory,
+                                    sparklineMax = 20f,
+                                    modifier = cardMod,
+                                    onClick = onConsole
+                                )
+                            },
+                            second = { cardMod ->
+                                MhBentoMetricCard(
+                                    label = if (active.core == ServerCore.Pumpkin) "RAM (Rust)" else "RAM / ${config.maxHeapMb}MB",
+                                    value = when {
+                                        state.isRunning && state.usedMemoryMb > 0 -> "${state.usedMemoryMb} MB"
+                                        active.core == ServerCore.Pumpkin -> "~50 MB"
+                                        else -> "—"
+                                    },
+                                    icon = Icons.Rounded.Memory,
+                                    accentColor = if (active.core == ServerCore.Pumpkin) semanticColors.rust else semanticColors.info,
+                                    sparklineSamples = ramHistory,
+                                    sparklineMax = if (active.core == ServerCore.Pumpkin) 512f else config.maxHeapMb.toFloat().coerceAtLeast(512f),
+                                    modifier = cardMod,
+                                    onClick = {
+                                        if (active.core == ServerCore.Pumpkin) {
+                                            vm.notifyActionDone("Rust tự quản lý RAM (~50–90 MB), không dùng Java Heap.")
+                                        } else {
+                                            showRamSlider = !showRamSlider
+                                        }
                                     }
-                                }
-                            )
-                        }
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            MhBentoMetricCard(
-                                label = "Người chơi",
-                                value = if (state.isRunning && state.startupPhase == StartupPhase.Ready) "${state.onlinePlayers}" else "0",
-                                icon = Icons.Rounded.Group,
-                                accentColor = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.weight(1f),
-                                onClick = { navigate(SubPage.PlayerList) }
-                            )
-                            MhBentoMetricCard(
-                                label = "Nhiệt độ & Pin",
-                                value = "${heroThermal.tempCelsius.toInt()}°C · ${heroThermal.batteryPercent}%",
-                                icon = if (heroThermal.isCharging) Icons.Rounded.BatteryChargingFull else Icons.Rounded.Thermostat,
-                                accentColor = if (heroThermal.tempCelsius >= 43f) semanticColors.warning else semanticColors.success,
-                                modifier = Modifier.weight(1f),
-                                onClick = { navigate(SubPage.Performance) }
-                            )
-                        }
+                                )
+                            }
+                        )
+                        MhBentoPairRow(
+                            first = { cardMod ->
+                                MhBentoMetricCard(
+                                    label = "Người chơi",
+                                    value = if (state.isRunning && state.startupPhase == StartupPhase.Ready) "${state.onlinePlayers}" else "0",
+                                    icon = Icons.Rounded.Group,
+                                    accentColor = MaterialTheme.colorScheme.primary,
+                                    supportingText = if (state.isRunning && state.onlinePlayers > 0) "Đang trực tuyến" else "Chạm để quản lý",
+                                    modifier = cardMod,
+                                    onClick = { navigate(SubPage.PlayerList) }
+                                )
+                            },
+                            second = { cardMod ->
+                                MhBentoMetricCard(
+                                    label = "Nhiệt độ & Pin",
+                                    value = "${heroThermal.tempCelsius.toInt()}°C · ${heroThermal.batteryPercent}%",
+                                    icon = if (heroThermal.isCharging) Icons.Rounded.BatteryChargingFull else Icons.Rounded.Thermostat,
+                                    accentColor = if (heroThermal.tempCelsius >= 43f) semanticColors.warning else semanticColors.success,
+                                    supportingText = when {
+                                        heroThermal.isCharging -> "Đang sạc"
+                                        heroThermal.tempCelsius >= 43f -> "Máy đang ấm"
+                                        else -> "Nhiệt ổn định"
+                                    },
+                                    modifier = cardMod,
+                                    onClick = { navigate(SubPage.Performance) }
+                                )
+                            }
+                        )
                         AnimatedVisibility(visible = showRamSlider && active.core != ServerCore.Pumpkin) {
                             MhCard(
                                 containerColor = MaterialTheme.colorScheme.surfaceContainer,
@@ -1898,7 +1914,7 @@ fun MineHostOverview(
                             enabled = if (active.core.isBedrock) peAddress != null else (javaAddress != null || lanAddress != null || localhostAddress.isNotBlank()),
                             shape = McShape.Control,
                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
-                            modifier = Modifier.weight(1f).heightIn(min = 46.dp)
+                            modifier = Modifier.weight(1f).heightIn(min = McIcon.Touch)
                         ) {
                             Icon(Icons.Rounded.Share, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(6.dp))
@@ -1908,7 +1924,7 @@ fun MineHostOverview(
                             onClick = { showNetworkSheet = true },
                             shape = McShape.Control,
                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
-                            modifier = Modifier.weight(1f).heightIn(min = 46.dp)
+                            modifier = Modifier.weight(1f).heightIn(min = McIcon.Touch)
                         ) {
                             Icon(Icons.Rounded.Tune, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(6.dp))
@@ -1934,16 +1950,16 @@ fun MineHostOverview(
                         val isPureRust = rustEngineStatus.isNativeRustEnabled
                         Surface(
                             color = when {
-                                isPureRust -> Color(0xFF9A3412).copy(alpha = 0.16f)
-                                isJavaRustTurbo -> Color(0xFF065F46).copy(alpha = 0.16f)
+                                isPureRust -> semanticColors.rustContainer.copy(alpha = 0.72f)
+                                isJavaRustTurbo -> semanticColors.successContainer.copy(alpha = 0.72f)
                                 else -> MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.55f)
                             },
                             shape = RoundedCornerShape(12.dp),
                             border = BorderStroke(
                                 1.2.dp,
                                 when {
-                                    isPureRust -> Color(0xFFF97316)
-                                    isJavaRustTurbo -> Color(0xFF10B981)
+                                    isPureRust -> semanticColors.rust
+                                    isJavaRustTurbo -> semanticColors.success
                                     else -> MaterialTheme.colorScheme.primary
                                 }
                             ),
@@ -1954,7 +1970,7 @@ fun MineHostOverview(
                                 verticalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 Text(
-                                    "⚙️ Chọn Chế Độ Nhân Chạy Server (Java Chơi Mod / Rust Siêu Nhẹ)",
+                                    "Chọn chế độ nhân chạy Server (Java Chơi Mod / Rust Siêu Nhẹ)",
                                     style = MaterialTheme.typography.labelLarge,
                                     fontWeight = FontWeight.SemiBold,
                                     color = MaterialTheme.colorScheme.primary
@@ -1962,11 +1978,11 @@ fun MineHostOverview(
                                 Text(
                                     when {
                                         isOriginalJava ->
-                                            "🟢 Đang chọn: ☕ Java Nguyên Bản (${active.core.displayName}) — Chơi được 100% Mod (.jar / .mrpack), Plugin & GeyserMC!"
+                                            "Đang chọn: Java Nguyên Bản (${active.core.displayName}) — Chơi được 100% Mod (.jar / .mrpack), Plugin & GeyserMC."
                                         isJavaRustTurbo ->
-                                            "🟢 Đang chọn: ⚡ Java + Rust Turbo (${active.core.displayName}) — Vẫn chơi được 100% Mod & Plugin hiện tại nhưng nhẹ RAM hơn ~35-40% và chống khựng TPS!"
+                                            "Đang chọn: Java + Rust Turbo (${active.core.displayName}) — Chơi được 100% Mod & Plugin hiện tại nhưng nhẹ RAM hơn ~35-40% và chống khựng TPS."
                                         else ->
-                                            "🟢 Đang chọn: 🦀 Nhân Rust Thuần (Pumpkin ARM64 • ${rustEngineStatus.binarySizeMb}) — Không bật Java, RAM ~50MB, mở 0.2s (Chỉ dành cho Sinh tồn cơ bản không cài Mod)."
+                                            "Đang chọn: Nhân Rust Thuần (Pumpkin ARM64 · ${rustEngineStatus.binarySizeMb}) — Không bật Java, RAM ~50MB, mở 0.2s (Dành cho Sinh tồn cơ bản không cài Mod)."
                                     },
                                     style = MaterialTheme.typography.bodySmall,
                                     fontSize = 14.sp
@@ -1982,8 +1998,7 @@ fun MineHostOverview(
                                         enabled = !stopping && (!isPureRust || !state.isRunning),
                                         label = {
                                             Text(
-                                                if (isOriginalJava) "✅ ☕ 1. Java Nguyên Bản (Chơi Full Mod)"
-                                                else "☕ 1. Java Nguyên Bản (Chơi Full Mod)",
+                                                "1. Java Nguyên Bản (Full Mod)",
                                                 fontSize = 13.sp,
                                                 fontWeight = FontWeight.SemiBold
                                             )
@@ -1995,8 +2010,7 @@ fun MineHostOverview(
                                         enabled = !stopping && (!isPureRust || !state.isRunning),
                                         label = {
                                             Text(
-                                                if (isJavaRustTurbo) "✅ ⚡ 2. Java + Rust Turbo (Chơi Mod Nhẹ Mượt)"
-                                                else "⚡ 2. Java + Rust Turbo (Chơi Mod Nhẹ Mượt)",
+                                                "2. Java + Rust Turbo (Nhẹ RAM)",
                                                 fontSize = 13.sp,
                                                 fontWeight = FontWeight.SemiBold
                                             )
@@ -2011,9 +2025,9 @@ fun MineHostOverview(
                                         label = {
                                             Text(
                                                 when {
-                                                    isPureRust -> "✅ 🦀 3. Nhân Rust Thuần (~50MB • Không Mod)"
-                                                    rustEngineStatus.isNativeBinaryInstalled -> "🦀 3. Nhân Rust Thuần (~50MB • Không Mod)"
-                                                    else -> "🦀 3. Tải Nhân Rust Thuần (~50MB • Không Mod)"
+                                                    isPureRust -> "3. Nhân Rust Thuần (~50MB · 0% Java)"
+                                                    rustEngineStatus.isNativeBinaryInstalled -> "3. Nhân Rust Thuần (~50MB · Không Mod)"
+                                                    else -> "3. Tải Nhân Rust Thuần (~50MB · Không Mod)"
                                                 },
                                                 fontSize = 13.sp,
                                                 fontWeight = FontWeight.SemiBold
@@ -2032,7 +2046,7 @@ fun MineHostOverview(
                             shape = RoundedCornerShape(12.dp),
                             border = BorderStroke(
                                 1.dp,
-                                if (optPackStatus.isPackActive) Color(0xFF10B981) else MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)
+                                if (optPackStatus.isPackActive) semanticColors.success else MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)
                             ),
                             modifier = Modifier.fillMaxWidth()
                         ) {
@@ -2047,16 +2061,16 @@ fun MineHostOverview(
                                 ) {
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
-                                            "🚀 Gói Mod Tối Ưu Server Lưu Sẵn (MC ${active.version})",
+                                            "Gói Mod Tối Ưu Server Lưu Sẵn (MC ${active.version})",
                                             style = MaterialTheme.typography.labelLarge,
                                             fontWeight = FontWeight.SemiBold,
                                             color = MaterialTheme.colorScheme.primary
                                         )
                                         Text(
                                             if (optPackStatus.isPackActive) {
-                                                "🟢 Đang bật ${optPackStatus.enabledCount}/${optPackStatus.totalModsInPack} Mod (Lithium, FerriteCore, C2ME, Krypton, ModernFix, ServerCore...)"
+                                                "Đang bật ${optPackStatus.enabledCount}/${optPackStatus.totalModsInPack} Mod (Lithium, FerriteCore, C2ME, Krypton, ModernFix, ServerCore...)"
                                             } else {
-                                                "⚡ Bật 1 chạm tự chọn đúng bản MC ${active.version} • Chỉ cài cho Server, người chơi không cần cài mod!"
+                                                "Bật 1 chạm tự chọn đúng bản MC ${active.version} · Chỉ cài cho Server, người chơi không cần cài mod."
                                             },
                                             style = MaterialTheme.typography.bodySmall,
                                             fontSize = 14.sp
@@ -2086,9 +2100,9 @@ fun MineHostOverview(
                     // Công tắc 2: Tự động dọn bộ nhớ đệm & chỉnh dung lượng RAM
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                         Column(Modifier.weight(1f)) {
-                            Text("🧹 Tự động dọn bộ nhớ đệm & Tối ưu G1GC đa nhân", fontWeight = FontWeight.Medium, fontSize = 14.sp)
+                            Text("Tự động dọn bộ nhớ đệm & Tối ưu G1GC đa nhân", fontWeight = FontWeight.Medium, fontSize = 14.sp)
                             Text(
-                                device?.let { "RAM máy: %.1f GB • Đang cấp cho Server: ${config.maxHeapMb} MB (Gợi ý: ${it.recommendedHeapMb} MB)".format(it.totalMb / 1024.0) }
+                                device?.let { "RAM máy: %.1f GB · Đang cấp cho Server: ${config.maxHeapMb} MB (Gợi ý: ${it.recommendedHeapMb} MB)".format(it.totalMb / 1024.0) }
                                     ?: "Đang cấp cho Server: ${config.maxHeapMb} MB",
                                 style = MaterialTheme.typography.bodySmall,
                                 fontSize = 14.sp,
@@ -2103,7 +2117,7 @@ fun MineHostOverview(
 
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                         Text(
-                            "🎚️ Tự động chọn mức RAM tối ưu theo máy",
+                            "Tự động chọn mức RAM tối ưu theo máy",
                             modifier = Modifier.weight(1f),
                             fontSize = 14.sp,
                             fontWeight = FontWeight.SemiBold
@@ -2134,21 +2148,21 @@ fun MineHostOverview(
                         Button(
                             onClick = { vm.runSmartAutoOptimization() },
                             enabled = ready && !isCleaningRam,
-                            shape = RoundedCornerShape(10.dp),
-                            modifier = Modifier.weight(1f)
+                            shape = McShape.Control,
+                            modifier = Modifier.weight(1f).heightIn(min = McIcon.Touch)
                         ) {
-                            Text("✨ Tối Ưu Thông Minh", fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                            Text("Tối Ưu Thông Minh", fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
                         }
                         OutlinedButton(
                             onClick = { navigate(SubPage.Plugins) },
-                            shape = RoundedCornerShape(10.dp),
-                            modifier = Modifier.weight(1f)
+                            shape = McShape.Control,
+                            modifier = Modifier.weight(1f).heightIn(min = McIcon.Touch)
                         ) {
                             Text(
                                 if (installedMods.isNotEmpty() || installedPlugins.isNotEmpty()) {
-                                    "🧩 Mod & Plugin ($enabledModCount/${installedMods.size + installedPlugins.size})"
+                                    "Mod & Plugin ($enabledModCount/${installedMods.size + installedPlugins.size})"
                                 } else {
-                                    "🧩 Mở Kho Modrinth"
+                                    "Mở Kho Modrinth"
                                 },
                                 fontWeight = FontWeight.Medium,
                                 fontSize = 14.sp
@@ -2156,11 +2170,11 @@ fun MineHostOverview(
                         }
                     }
 
-                    // ── [v3.1.0] RADAR QUÉT TỌA ĐỘ VÙNG GÂY LAG & DỌN LAG BẢO VỆ DÂN LÀNG / THÚ CƯNG ──
+                    // ── Radar quét tọa độ gây lag & dọn lag bảo vệ dân làng ──
                     Surface(
-                        color = Color(0xFF0EA5E9).copy(alpha = 0.12f),
+                        color = semanticColors.info.copy(alpha = 0.12f),
                         shape = RoundedCornerShape(12.dp),
-                        border = BorderStroke(1.dp, Color(0xFF0EA5E9).copy(alpha = 0.45f)),
+                        border = BorderStroke(1.dp, semanticColors.info.copy(alpha = 0.45f)),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(
@@ -2168,7 +2182,7 @@ fun MineHostOverview(
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Text(
-                                "🔍 Radar Quét Thủ Phạm Gây Lag & Dọn Lag Bảo Vệ Dân Làng",
+                                "Radar quét điểm nóng & dọn lag bảo vệ dân làng",
                                 style = MaterialTheme.typography.labelLarge,
                                 fontWeight = FontWeight.SemiBold,
                                 color = MaterialTheme.colorScheme.primary
@@ -2182,22 +2196,22 @@ fun MineHostOverview(
                             AdaptiveActionRow {
                                 OutlinedButton(
                                     onClick = { vm.scanWorldLagHotspotsOneTap() },
-                                    shape = RoundedCornerShape(10.dp),
-                                    modifier = Modifier.weight(1f)
+                                    shape = McShape.Control,
+                                    modifier = Modifier.weight(1f).heightIn(min = 44.dp)
                                 ) {
-                                    Text("🔍 Quét Tọa Độ Điểm Nóng", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                                    Text("Quét tọa độ điểm nóng", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                                 }
                                 if (lagHotspotReport.hotspotFound) {
                                     OutlinedButton(
                                         onClick = {
                                             val tpCmd = "/tp @s ${lagHotspotReport.hotspotCenterX} 100 ${lagHotspotReport.hotspotCenterZ}"
                                             clipboard.setText(AnnotatedString(tpCmd))
-                                            vm.notifyActionDone("📍 Đã chép lệnh dịch chuyển tới vùng nặng nhất: $tpCmd")
+                                            vm.notifyActionDone("Đã chép lệnh dịch chuyển tới vùng nặng nhất: $tpCmd")
                                         },
-                                        shape = RoundedCornerShape(10.dp),
-                                        modifier = Modifier.weight(1f)
+                                        shape = McShape.Control,
+                                        modifier = Modifier.weight(1f).heightIn(min = 44.dp)
                                     ) {
-                                        Text("📍 Chép Lệnh TP Tới Đó", fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                                        Text("Chép lệnh TP tới đó", fontSize = 13.sp, fontWeight = FontWeight.Medium)
                                     }
                                 }
                             }
@@ -2205,25 +2219,28 @@ fun MineHostOverview(
                                 Button(
                                     onClick = { vm.smartPurgeLagEntitiesOneTap(includeHostileMobs = false) },
                                     enabled = state.isRunning,
-                                    shape = RoundedCornerShape(10.dp),
-                                    modifier = Modifier.weight(1f)
+                                    shape = McShape.Control,
+                                    modifier = Modifier.weight(1f).heightIn(min = 44.dp)
                                 ) {
-                                    Text("🧹 Chỉ Dọn Vật Phẩm & XP", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                                    Text("Chỉ dọn vật phẩm & XP", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                                 }
                                 Button(
                                     onClick = { vm.smartPurgeLagEntitiesOneTap(includeHostileMobs = true) },
                                     enabled = state.isRunning,
-                                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF059669), contentColor = Color.White),
-                                    shape = RoundedCornerShape(10.dp),
-                                    modifier = Modifier.weight(1f)
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = semanticColors.success,
+                                        contentColor = semanticColors.onSuccess
+                                    ),
+                                    shape = McShape.Control,
+                                    modifier = Modifier.weight(1f).heightIn(min = 44.dp)
                                 ) {
-                                    Text("🛡️ Dọn Quái Lag (Giữ Dân Làng)", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                                    Text("Dọn quái lag (Giữ dân làng)", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                                 }
                             }
                         }
                     }
 
-                    // ── NÂNG CẤP 2: TRÌNH DỌN LAG 1 CHẠM & TỐI ƯU SÂU CHO ĐIỆN THOẠI (SMART ANTI-LAG DOCTOR) ──
+                    // ── Trình dọn lag 1 chạm & tối ưu sâu cho điện thoại ──
                     Surface(
                         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
                         shape = RoundedCornerShape(12.dp),
@@ -2235,7 +2252,7 @@ fun MineHostOverview(
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Text(
-                                "🩺 Trình Dọn Lag 1 Chạm & Tối Ưu Sâu Cho Điện Thoại (Anti-Lag Doctor)",
+                                "Trình dọn lag 1 chạm & tối ưu sâu cho điện thoại",
                                 style = MaterialTheme.typography.labelLarge,
                                 fontWeight = FontWeight.SemiBold,
                                 color = MaterialTheme.colorScheme.primary
@@ -2243,41 +2260,44 @@ fun MineHostOverview(
                             AdaptiveActionRow {
                                 Button(
                                     onClick = { vm.runCountdownClearGroundItems(countdownSec = 10) },
-                                    shape = RoundedCornerShape(10.dp),
-                                    modifier = Modifier.weight(1.25f)
+                                    shape = McShape.Control,
+                                    modifier = Modifier.weight(1.25f).heightIn(min = 44.dp)
                                 ) {
-                                    Text("🧹 Dọn Đồ Rơi (Báo trước 10s)", fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                                    Text("Dọn đồ rơi (Báo trước 10s)", fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                                 }
                                 OutlinedButton(
                                     onClick = { vm.runCountdownClearGroundItems(countdownSec = 0) },
-                                    shape = RoundedCornerShape(10.dp),
-                                    modifier = Modifier.weight(0.75f)
+                                    shape = McShape.Control,
+                                    modifier = Modifier.weight(0.75f).heightIn(min = 44.dp)
                                 ) {
-                                    Text("⚡ Dọn Ngay", fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                                    Text("Dọn ngay", fontSize = 14.sp, fontWeight = FontWeight.Medium)
                                 }
                             }
                             AdaptiveActionRow {
                                 OutlinedButton(
                                     onClick = { vm.clearHostileLagMobsAndGc() },
-                                    shape = RoundedCornerShape(10.dp),
-                                    modifier = Modifier.weight(1f)
+                                    shape = McShape.Control,
+                                    modifier = Modifier.weight(1f).heightIn(min = 44.dp)
                                 ) {
-                                    Text("🧟 Dọn Quái Lag & Lưu Map", fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                                    Text("Dọn quái lag & lưu map", fontSize = 14.sp, fontWeight = FontWeight.Medium)
                                 }
                                 Button(
                                     onClick = { vm.applyDeepMobileLagOptimization() },
-                                    shape = RoundedCornerShape(10.dp),
-                                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0D9488), contentColor = Color.White),
-                                    modifier = Modifier.weight(1f)
+                                    shape = McShape.Control,
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = semanticColors.success,
+                                        contentColor = semanticColors.onSuccess
+                                    ),
+                                    modifier = Modifier.weight(1f).heightIn(min = 44.dp)
                                 ) {
-                                    Text("🚀 Tối Ưu Cấu Hình Sâu", fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                                    Text("Tối ưu cấu hình sâu", fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                                 }
                             }
                             val autoClearLag15m by vm.autoClearLag15m.collectAsStateWithLifecycle()
                             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                                 Column(Modifier.weight(1f)) {
-                                    Text("🔄 Tự động dọn vật phẩm rơi mỗi 15 phút (Auto-ClearLag Pro)", fontWeight = FontWeight.Medium, fontSize = 14.sp)
-                                    Text("Tự báo đếm ngược 10s trong game trước khi dọn • Bảo vệ 100% Dân làng, Thú cưng đã đặt tên & Boss", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text("Tự động dọn vật phẩm rơi mỗi 15 phút (Auto-ClearLag)", fontWeight = FontWeight.Medium, fontSize = 14.sp)
+                                    Text("Tự báo đếm ngược 10s trong game trước khi dọn · Bảo vệ Dân làng, Thú cưng & Boss", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                                 Switch(
                                     checked = autoClearLag15m,
@@ -2286,19 +2306,22 @@ fun MineHostOverview(
                             }
                             HorizontalDivider()
                             Text(
-                                "🪶 Dành riêng cho Điện Thoại RAM Ít (1GB – 2GB RAM — Chống tràn RAM OutOfMemory):",
+                                "Dành riêng cho điện thoại RAM ít (1GB - 2GB RAM — Chống tràn OutOfMemory):",
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.SemiBold,
                                 color = MaterialTheme.colorScheme.secondary
                             )
                             Button(
                                 onClick = { vm.applyUltraLiteLowRamMode() },
-                                shape = RoundedCornerShape(10.dp),
-                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF059669), contentColor = Color.White),
-                                modifier = Modifier.fillMaxWidth()
+                                shape = McShape.Control,
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = semanticColors.success,
+                                    contentColor = semanticColors.onSuccess
+                                ),
+                                modifier = Modifier.fillMaxWidth().heightIn(min = McIcon.Touch)
                             ) {
                                 Text(
-                                    "🪶 Bật Cấu Hình Siêu Nhẹ Cho Máy RAM Ít (View=4, Sim=3, Chỉ ăn ~600–900MB RAM)",
+                                    "Bật cấu hình siêu nhẹ cho máy RAM ít (View=4, Sim=3, ~600-900MB RAM)",
                                     fontSize = 14.sp,
                                     fontWeight = FontWeight.SemiBold
                                 )
@@ -2307,11 +2330,11 @@ fun MineHostOverview(
                                 OutlinedButton(
                                     onClick = { vm.installUltraLite5ModsPack(active.version) },
                                     enabled = !isTogglingOptPack && !stopping,
-                                    shape = RoundedCornerShape(10.dp),
-                                    modifier = Modifier.fillMaxWidth()
+                                    shape = McShape.Control,
+                                    modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp)
                                 ) {
                                     Text(
-                                        "🪶 Cài Gói 5 Mod Sinh Tồn Siêu Nhẹ (FerriteCore giảm 45% RAM + Chặt cây + Đào quặng + Bia mộ)",
+                                        "Cài gói 5 mod sinh tồn siêu nhẹ (FerriteCore giảm 45% RAM + chặt cây + đào quặng + bia mộ)",
                                         fontSize = 14.sp,
                                         fontWeight = FontWeight.Medium
                                     )
@@ -2319,11 +2342,11 @@ fun MineHostOverview(
                                 OutlinedButton(
                                     onClick = { vm.scanMissingModDependenciesNow() },
                                     enabled = !installingMissingDeps,
-                                    shape = RoundedCornerShape(10.dp),
-                                    modifier = Modifier.fillMaxWidth()
+                                    shape = McShape.Control,
+                                    modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp)
                                 ) {
                                     Text(
-                                        "🧩 Quét Lỗi Thiếu Thư Viện Mod Phụ Trợ & Tải Bù 1 Chạm (Fabric API / GeckoLib / Cloth Config...)",
+                                        "Quét lỗi thiếu thư viện mod phụ trợ & tải bù 1 chạm (Fabric API / GeckoLib / Cloth Config...)",
                                         fontSize = 14.sp,
                                         fontWeight = FontWeight.Medium
                                     )
@@ -2331,13 +2354,16 @@ fun MineHostOverview(
                                 Button(
                                     onClick = { mrpackPickerLauncher.launch("*/*") },
                                     enabled = !mrpackInstallBusy && !stopping,
-                                    shape = RoundedCornerShape(10.dp),
-                                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF7C3AED), contentColor = Color.White),
-                                    modifier = Modifier.fillMaxWidth()
+                                    shape = McShape.Control,
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = MaterialTheme.colorScheme.primary,
+                                        contentColor = MaterialTheme.colorScheme.onPrimary
+                                    ),
+                                    modifier = Modifier.fillMaxWidth().heightIn(min = McIcon.Touch)
                                 ) {
                                     Text(
-                                        if (mrpackInstallBusy) "⏳ ${mrpackInstallProgress ?: "Đang cài gói Modpack .mrpack..."}"
-                                        else "📦 Cài Gói Modpack .mrpack (Modrinth) 1 Chạm (Tự lọc bỏ Mod đồ họa Client tránh văng SV)",
+                                        if (mrpackInstallBusy) (mrpackInstallProgress ?: "Đang cài gói Modpack .mrpack...")
+                                        else "Cài gói Modpack .mrpack (Modrinth) 1 chạm (Tự lọc Mod client)",
                                         fontSize = 14.sp,
                                         fontWeight = FontWeight.SemiBold
                                     )
@@ -2346,15 +2372,15 @@ fun MineHostOverview(
                                     OutlinedButton(
                                         onClick = { vm.rollbackRecentModsNow() },
                                         enabled = !state.isRunning && !stopping,
-                                        shape = RoundedCornerShape(10.dp),
-                                        border = BorderStroke(1.2.dp, Color(0xFFF59E0B)),
-                                        modifier = Modifier.fillMaxWidth()
+                                        shape = McShape.Control,
+                                        border = BorderStroke(1.2.dp, semanticColors.warning),
+                                        modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp)
                                     ) {
                                         Text(
-                                            "⏪ Hoàn Tác / Tạm Tắt Mod Vừa Cài Gây Lỗi (${recentInstalledModNames.take(2).joinToString()}${if (recentInstalledModNames.size > 2) "..." else ""})",
+                                            "Hoàn tác / Tạm tắt Mod vừa cài gây lỗi (${recentInstalledModNames.take(2).joinToString()}${if (recentInstalledModNames.size > 2) "..." else ""})",
                                             fontSize = 14.sp,
                                             fontWeight = FontWeight.SemiBold,
-                                            color = Color(0xFFF59E0B)
+                                            color = semanticColors.warning
                                         )
                                     }
                                 }
@@ -2363,15 +2389,15 @@ fun MineHostOverview(
                             HorizontalDivider()
                             val liveThermal by vm.thermalInfo.collectAsStateWithLifecycle()
                             Text(
-                                "🛡️ Bảo Vệ Map, Chống Văng & Menu Nổi Admin Trong Game (${liveThermal.statusLabelVi}):",
+                                "Bảo vệ Map, chống văng & menu nổi admin (${liveThermal.statusLabelVi}):",
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.SemiBold,
                                 color = MaterialTheme.colorScheme.secondary
                             )
                             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                                 Column(Modifier.weight(1f)) {
-                                    Text("🎯 Bong Bóng Menu Admin Nổi Khi Đang Chơi Game", fontWeight = FontWeight.Medium, fontSize = 14.sp)
-                                    Text("Hiện nút nổi ☀️ Trời Sáng • 🧹 Dọn Lag • ❤️ Hồi Máu @a • 📋 Copy IP • 🛑 Lưu & Tắt ngay trên màn hình Minecraft", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text("Bong bóng menu admin nổi khi đang chơi game", fontWeight = FontWeight.Medium, fontSize = 14.sp)
+                                    Text("Hiện nút nổi Trời sáng · Dọn lag · Hồi máu @a · Copy IP · Lưu & Tắt ngay trên màn hình Minecraft", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                                 Switch(
                                     checked = config.keepStatusOverlay,
@@ -2380,7 +2406,7 @@ fun MineHostOverview(
                             }
                             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                                 Column(Modifier.weight(1f)) {
-                                    Text("🔄 Tự động bật lại Server khi bị văng đột ngột (Auto-Restart)", fontWeight = FontWeight.Medium, fontSize = 14.sp)
+                                    Text("Tự động bật lại Server khi bị văng đột ngột (Auto-Restart)", fontWeight = FontWeight.Medium, fontSize = 14.sp)
                                     Text("Tự động khởi động lại Server nếu bị crash giữa chừng (tối đa 3 lần liên tiếp để tránh lặp lỗi)", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                                 Switch(
@@ -2391,12 +2417,12 @@ fun MineHostOverview(
                             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                                 Column(Modifier.weight(1f)) {
                                     Text(
-                                        "🛡️ Lá chắn Chống Bot & Spam Kết Nối" +
+                                        "Lá chắn chống Bot & Spam kết nối" +
                                             if (blockedBotIpsCount > 0) " (Đã chặn $blockedBotIpsCount IP)" else "",
                                         fontWeight = FontWeight.Medium,
                                         fontSize = 14.sp
                                     )
-                                    Text("Tự động ban-ip khi phát hiện 1 IP lạ spam ≥ 6 kết nối hoặc ≥ 3 tài khoản ảo trong 15 giây", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text("Tự động ban-ip khi phát hiện 1 IP lạ spam >= 6 kết nối hoặc >= 3 tài khoản ảo trong 15 giây", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                                 Switch(
                                     checked = antiBotFloodGuard,
@@ -2405,7 +2431,7 @@ fun MineHostOverview(
                             }
                             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                                 Column(Modifier.weight(1f)) {
-                                    Text("🔋 Tự động Lưu Map & Tắt Server khi Pin ≤ 10% (chưa cắm sạc)", fontWeight = FontWeight.Medium, fontSize = 14.sp)
+                                    Text("Tự động Lưu Map & Tắt Server khi Pin <= 10% (chưa cắm sạc)", fontWeight = FontWeight.Medium, fontSize = 14.sp)
                                     Text("Báo trước trong game 10s, chạy save-all 2 lần rồi tắt an toàn chống hỏng Map khi sập nguồn", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                                 Switch(
@@ -2415,7 +2441,7 @@ fun MineHostOverview(
                             }
                             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                                 Column(Modifier.weight(1f)) {
-                                    Text("🌡️ Tự động Lưu Map & Tắt Server khi máy quá nóng ≥ 45.0°C", fontWeight = FontWeight.Medium, fontSize = 14.sp)
+                                    Text("Tự động Lưu Map & Tắt Server khi máy quá nóng >= 45.0°C", fontWeight = FontWeight.Medium, fontSize = 14.sp)
                                     Text("Bảo vệ tuổi thọ pin & phần cứng điện thoại khi treo Server lâu", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                                 Switch(
@@ -2546,17 +2572,17 @@ fun MineHostOverview(
                             AdaptiveActionRow {
                                 Button(
                                     onClick = { vm.enableQuickAutomationPreset("backup_60m") },
-                                    shape = RoundedCornerShape(10.dp),
-                                    modifier = Modifier.weight(1f)
+                                    shape = McShape.Control,
+                                    modifier = Modifier.weight(1f).heightIn(min = 44.dp)
                                 ) {
-                                    Text("💾 Tự Sao Lưu 60p (Giữ 3 bản)", fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                                    Text("Tự sao lưu 60p (3 bản)", fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                                 }
                                 OutlinedButton(
                                     onClick = { vm.runCountdownServerRestart(countdownSec = 30) },
-                                    shape = RoundedCornerShape(10.dp),
-                                    modifier = Modifier.weight(1f)
+                                    shape = McShape.Control,
+                                    modifier = Modifier.weight(1f).heightIn(min = 44.dp)
                                 ) {
-                                    Text("🔄 Restart Đếm Ngược 30s", fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                                    Text("Restart đếm ngược 30s", fontSize = 14.sp, fontWeight = FontWeight.Medium)
                                 }
                             }
 
@@ -2565,7 +2591,7 @@ fun MineHostOverview(
                     if (section == 2) HostAction(
                         title = "Tạo và chuyển map",
                         detail = "Mở tab Map để chọn OneBlock, SkyBlock hoặc nhập thế giới.",
-                        icon = Icons.Outlined.Public
+                        icon = Icons.Rounded.Public
                     ) { navigate(SubPage.WorldManage) }
 
                     // [v3.1.0] Bảng Điểm Scoreboard & Thanh Thông Báo BossBar Trong Game (0 MB RAM)
@@ -2575,7 +2601,7 @@ fun MineHostOverview(
                         val savedBossColor by vm.bossBarColor.collectAsStateWithLifecycle()
                         val savedBossOn by vm.bossBarEnabled.collectAsStateWithLifecycle()
                         var bossInput by rememberSaveable(active.dirName, savedBossText) {
-                            mutableStateOf(savedBossText.ifBlank { "🔥 Chào mừng đến ${active.name} • Chúc chơi vui vẻ!" })
+                            mutableStateOf(savedBossText.ifBlank { "Chào mừng đến ${active.name} · Chúc chơi vui vẻ!" })
                         }
                         var selectedColor by rememberSaveable(active.dirName, savedBossColor) {
                             mutableStateOf(savedBossColor.ifBlank { "yellow" })
@@ -2590,7 +2616,7 @@ fun MineHostOverview(
                                 verticalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 Text(
-                                    "🏆 1. Bảng Xếp Hạng Cạnh Phải Màn Hình Game (Scoreboard):",
+                                    "1. Bảng xếp hạng cạnh phải màn hình game (Scoreboard):",
                                     style = MaterialTheme.typography.labelLarge,
                                     fontWeight = FontWeight.SemiBold,
                                     color = MaterialTheme.colorScheme.primary
@@ -2622,16 +2648,16 @@ fun MineHostOverview(
                                 if (activeSb.isNotBlank()) {
                                     OutlinedButton(
                                         onClick = { vm.applyInGameScoreboardPresetOneTap("off") },
-                                        shape = RoundedCornerShape(9.dp),
-                                        modifier = Modifier.fillMaxWidth()
+                                        shape = McShape.Control,
+                                        modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp)
                                     ) {
-                                        Text("🧹 Ẩn Bảng Điểm Scoreboard", fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                                        Text("Ẩn bảng điểm Scoreboard", fontSize = 13.sp, fontWeight = FontWeight.Medium)
                                     }
                                 }
 
                                 HorizontalDivider()
                                 Text(
-                                    "📣 2. Thanh Chữ Màu Đầu Màn Hình Game (BossBar Banner):",
+                                    "2. Thanh chữ màu đầu màn hình game (BossBar Banner):",
                                     style = MaterialTheme.typography.labelLarge,
                                     fontWeight = FontWeight.SemiBold,
                                     color = MaterialTheme.colorScheme.primary
@@ -2648,12 +2674,12 @@ fun MineHostOverview(
                                     verticalArrangement = Arrangement.spacedBy(6.dp)
                                 ) {
                                     listOf(
-                                        "yellow" to "🟡 Vàng",
-                                        "green" to "🟢 Xanh lá",
-                                        "blue" to "🔵 Xanh dương",
-                                        "red" to "🔴 Đỏ",
-                                        "purple" to "🟣 Tím",
-                                        "pink" to "🩷 Hồng"
+                                        "yellow" to "Vàng",
+                                        "green" to "Xanh lá",
+                                        "blue" to "Xanh dương",
+                                        "red" to "Đỏ",
+                                        "purple" to "Tím",
+                                        "pink" to "Hồng"
                                     ).forEach { (cId, cLabel) ->
                                         FilterChip(
                                             selected = selectedColor == cId,
@@ -2665,11 +2691,11 @@ fun MineHostOverview(
                                 AdaptiveActionRow {
                                     Button(
                                         onClick = { vm.applyInGameBossBarOneTap(bossInput, selectedColor, true) },
-                                        shape = RoundedCornerShape(10.dp),
-                                        modifier = Modifier.weight(1f)
+                                        shape = McShape.Control,
+                                        modifier = Modifier.weight(1f).heightIn(min = 44.dp)
                                     ) {
                                         Text(
-                                            if (savedBossOn) "🔄 Cập Nhật BossBar" else "📣 Bật Thanh BossBar",
+                                            if (savedBossOn) "Cập nhật BossBar" else "Bật thanh BossBar",
                                             fontSize = 13.sp,
                                             fontWeight = FontWeight.SemiBold
                                         )
@@ -2677,10 +2703,10 @@ fun MineHostOverview(
                                     if (savedBossOn) {
                                         OutlinedButton(
                                             onClick = { vm.applyInGameBossBarOneTap(bossInput, selectedColor, false) },
-                                            shape = RoundedCornerShape(10.dp),
-                                            modifier = Modifier.weight(0.8f)
+                                            shape = McShape.Control,
+                                            modifier = Modifier.weight(0.8f).heightIn(min = 44.dp)
                                         ) {
-                                            Text("🧹 Ẩn BossBar", fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                                            Text("Ẩn BossBar", fontSize = 13.sp, fontWeight = FontWeight.Medium)
                                         }
                                     }
                                 }
@@ -2700,7 +2726,7 @@ fun MineHostOverview(
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Text(
-                                    "🛡️ 1. Lá Chắn Chống Phá Hoại 2.0 (Tự nhớ & áp dụng cả khi tắt/mở SV):",
+                                    "1. Lá chắn chống phá hoại 2.0 (Tự nhớ & áp dụng cả khi tắt/mở SV):",
                                     style = MaterialTheme.typography.labelLarge,
                                     fontWeight = FontWeight.SemiBold,
                                     color = MaterialTheme.colorScheme.primary,
@@ -2715,14 +2741,17 @@ fun MineHostOverview(
                                     noFireSpreadSwitch = true
                                     vm.enableFullAntiGriefShieldOneTap()
                                 },
-                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0D9488), contentColor = Color.White),
-                                shape = RoundedCornerShape(9.dp),
-                                modifier = Modifier.fillMaxWidth()
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = semanticColors.success,
+                                    contentColor = semanticColors.onSuccess
+                                ),
+                                shape = McShape.Control,
+                                modifier = Modifier.fillMaxWidth().heightIn(min = McIcon.Touch)
                             ) {
-                                Text("🛡️ Bật Toàn Bộ Lá Chắn Bảo Vệ Map Ngay (1 Chạm)", fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                                Text("Bật toàn bộ lá chắn bảo vệ Map (1 chạm)", fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                             }
                             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                                Text("🎒 Giữ đồ khi chết (keepInventory)", modifier = Modifier.weight(1f), fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                                Text("Giữ đồ khi chết (keepInventory)", modifier = Modifier.weight(1f), fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                                 Switch(
                                     checked = keepInvSwitch,
                                     onCheckedChange = { enabled ->
@@ -2732,7 +2761,7 @@ fun MineHostOverview(
                                 )
                             }
                             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                                Text("💥 Chống Creeper nổ banh nhà (mobGriefing = false)", modifier = Modifier.weight(1f), fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                                Text("Chống Creeper nổ nhà (mobGriefing = false)", modifier = Modifier.weight(1f), fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                                 Switch(
                                     checked = antiCreeperSwitch,
                                     onCheckedChange = { antiExplosion ->
@@ -2742,7 +2771,7 @@ fun MineHostOverview(
                                 )
                             }
                             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                                Text("💤 Chỉ cần 1 người ngủ là qua đêm (playersSleepingPercentage)", modifier = Modifier.weight(1f), fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                                Text("Chỉ cần 1 người ngủ là qua đêm (playersSleepingPercentage)", modifier = Modifier.weight(1f), fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                                 Switch(
                                     checked = onePlayerSleepSwitch,
                                     onCheckedChange = { oneSleep ->
@@ -2752,7 +2781,7 @@ fun MineHostOverview(
                                 )
                             }
                             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                                Text("🔥 Chống lửa cháy lan rừng/nhà gỗ (doFireTick = false)", modifier = Modifier.weight(1f), fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                                Text("Chống lửa cháy lan (doFireTick = false)", modifier = Modifier.weight(1f), fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                                 Switch(
                                     checked = noFireSpreadSwitch,
                                     onCheckedChange = { blockFire ->
@@ -2763,52 +2792,52 @@ fun MineHostOverview(
                             }
 
                             HorizontalDivider()
-                            Text("☀️ Chỉnh nhanh Thời gian & Thời tiết 1 chạm:", fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                            Text("Chỉnh nhanh Thời gian & Thời tiết 1 chạm:", fontSize = 14.sp, fontWeight = FontWeight.Medium)
                             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
                                 OutlinedButton(
                                     onClick = { vm.applyQuickWorldEnvironment("time set day", "Trời Sáng") },
                                     shape = RoundedCornerShape(8.dp),
                                     contentPadding = PaddingValues(horizontal = 6.dp, vertical = 4.dp),
-                                    modifier = Modifier.weight(1f)
-                                ) { Text("☀️ Sáng", fontSize = 14.sp, fontWeight = FontWeight.Medium) }
+                                    modifier = Modifier.weight(1f).heightIn(min = 44.dp)
+                                ) { Text("Sáng", fontSize = 14.sp, fontWeight = FontWeight.Medium) }
                                 OutlinedButton(
                                     onClick = { vm.applyQuickWorldEnvironment("time set noon", "Buổi Trưa") },
                                     shape = RoundedCornerShape(8.dp),
                                     contentPadding = PaddingValues(horizontal = 6.dp, vertical = 4.dp),
-                                    modifier = Modifier.weight(1f)
-                                ) { Text("🕛 Trưa", fontSize = 14.sp, fontWeight = FontWeight.Medium) }
+                                    modifier = Modifier.weight(1f).heightIn(min = 44.dp)
+                                ) { Text("Trưa", fontSize = 14.sp, fontWeight = FontWeight.Medium) }
                                 OutlinedButton(
                                     onClick = { vm.applyQuickWorldEnvironment("time set sunset", "Hoàng Hôn") },
                                     shape = RoundedCornerShape(8.dp),
                                     contentPadding = PaddingValues(horizontal = 6.dp, vertical = 4.dp),
-                                    modifier = Modifier.weight(1f)
-                                ) { Text("🌇 Chiều", fontSize = 14.sp, fontWeight = FontWeight.Medium) }
+                                    modifier = Modifier.weight(1f).heightIn(min = 44.dp)
+                                ) { Text("Chiều", fontSize = 14.sp, fontWeight = FontWeight.Medium) }
                                 OutlinedButton(
                                     onClick = { vm.applyQuickWorldEnvironment("time set midnight", "Ban Đêm") },
                                     shape = RoundedCornerShape(8.dp),
                                     contentPadding = PaddingValues(horizontal = 6.dp, vertical = 4.dp),
-                                    modifier = Modifier.weight(1f)
-                                ) { Text("🌙 Đêm", fontSize = 14.sp, fontWeight = FontWeight.Medium) }
+                                    modifier = Modifier.weight(1f).heightIn(min = 44.dp)
+                                ) { Text("Đêm", fontSize = 14.sp, fontWeight = FontWeight.Medium) }
                             }
                             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
                                 Button(
                                     onClick = { vm.applyQuickWorldEnvironment("weather clear", "Trời Quang Tạnh Mưa") },
                                     shape = RoundedCornerShape(8.dp),
                                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
-                                    modifier = Modifier.weight(1f)
-                                ) { Text("🌤️ Tạnh Mưa", fontSize = 14.sp, fontWeight = FontWeight.SemiBold) }
+                                    modifier = Modifier.weight(1f).heightIn(min = 44.dp)
+                                ) { Text("Tạnh mưa", fontSize = 14.sp, fontWeight = FontWeight.SemiBold) }
                                 OutlinedButton(
                                     onClick = { vm.applyQuickWorldEnvironment("weather rain", "Trời Mưa") },
                                     shape = RoundedCornerShape(8.dp),
                                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
-                                    modifier = Modifier.weight(1f)
-                                ) { Text("🌧️ Gọi Mưa", fontSize = 14.sp, fontWeight = FontWeight.Medium) }
+                                    modifier = Modifier.weight(1f).heightIn(min = 44.dp)
+                                ) { Text("Gọi mưa", fontSize = 14.sp, fontWeight = FontWeight.Medium) }
                                 OutlinedButton(
                                     onClick = { vm.applyQuickWorldEnvironment("weather thunder", "Sấm Sét") },
                                     shape = RoundedCornerShape(8.dp),
                                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
-                                    modifier = Modifier.weight(1f)
-                                ) { Text("⛈️ Sấm Sét", fontSize = 14.sp, fontWeight = FontWeight.Medium) }
+                                    modifier = Modifier.weight(1f).heightIn(min = 44.dp)
+                                ) { Text("Sấm sét", fontSize = 14.sp, fontWeight = FontWeight.Medium) }
                             }
                         }
                     }
@@ -2828,35 +2857,41 @@ fun MineHostOverview(
                             AdaptiveActionRow {
                                 Button(
                                     onClick = { homeAddonLauncher.launch("*/*") },
-                                    shape = RoundedCornerShape(10.dp),
-                                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0D9488), contentColor = Color.White),
-                                    modifier = Modifier.weight(1f)
+                                    shape = McShape.Control,
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = semanticColors.success,
+                                        contentColor = semanticColors.onSuccess
+                                    ),
+                                    modifier = Modifier.weight(1f).heightIn(min = 44.dp)
                                 ) {
-                                    Text("📦 Cài Addon .mcpack/.mcaddon", fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                                    Text("Cài Addon .mcpack/.mcaddon", fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                                 }
                                 OutlinedButton(
                                     onClick = { navigate(SubPage.WorldManage) },
-                                    shape = RoundedCornerShape(10.dp),
-                                    modifier = Modifier.weight(1f)
+                                    shape = McShape.Control,
+                                    modifier = Modifier.weight(1f).heightIn(min = 44.dp)
                                 ) {
-                                    Text("🌍 Kho Seed Đẹp & Kiểu Map", fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                                    Text("Kho Seed & Kiểu Map", fontSize = 14.sp, fontWeight = FontWeight.Medium)
                                 }
                             }
                             AdaptiveActionRow {
                                 Button(
                                     onClick = { vm.installSimpleVoiceChatOneTap() },
-                                    shape = RoundedCornerShape(10.dp),
-                                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF4F46E5), contentColor = Color.White),
-                                    modifier = Modifier.weight(1f)
+                                    shape = McShape.Control,
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = MaterialTheme.colorScheme.primary,
+                                        contentColor = MaterialTheme.colorScheme.onPrimary
+                                    ),
+                                    modifier = Modifier.weight(1f).heightIn(min = 44.dp)
                                 ) {
-                                    Text("🎙️ Cài Voice Chat (24454)", fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                                    Text("Cài Voice Chat (24454)", fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                                 }
                                 OutlinedButton(
                                     onClick = { navigate(SubPage.Plugins) },
-                                    shape = RoundedCornerShape(10.dp),
-                                    modifier = Modifier.weight(1f)
+                                    shape = McShape.Control,
+                                    modifier = Modifier.weight(1f).heightIn(min = 44.dp)
                                 ) {
-                                    Text("🎨 Gắn Gói Việt Hóa / Quặng", fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                                    Text("Gói Việt hóa / Quặng", fontSize = 14.sp, fontWeight = FontWeight.Medium)
                                 }
                             }
                         }
@@ -2865,10 +2900,7 @@ fun MineHostOverview(
             }
         }
 
-        // ══════════════════════════════════════════════════════════════════════
-        // NÂNG CẤP v2.7.3 (TỐN 0 MB RAM CHO MÁY YẾU): KHÓA BIÊN GIỚI WORLDBORDER,
-        // THAO TÁC NGƯỜI CHƠI 1 CHẠM, TÊN SERVER MÀU SẮC MOTD & MÀN HÌNH ĐEN TIẾT KIỆM PIN
-        // ══════════════════════════════════════════════════════════════════════
+        // Khóa biên giới, thao tác người chơi, visual MOTD & màn hình đen OLED
         if (active != null && section != 0) {
             item(key = "low_ram_zero_mb_upgrades_card") {
                 val onlinePlayers by vm.onlinePlayerNames.collectAsStateWithLifecycle()
@@ -2882,69 +2914,69 @@ fun MineHostOverview(
                     }
                 }
                 var customMotdText by rememberSaveable(active.dirName) {
-                    mutableStateOf("§a§l⛏️ ${active.name} §7• §bChơi Chung PC + PE §eSiêu Mượt!")
+                    mutableStateOf("§a§l${active.name} §7• §bChơi Chung PC + PE §eSiêu Mượt!")
                 }
                 var showOledBlackScreen by remember { mutableStateOf(false) }
 
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    // 1. Khóa Biên Giới Thế Giới 1 chạm (WorldBorder — chống đi xa làm tràn RAM)
+                    // 1. Khóa Biên Giới Thế Giới 1 chạm
                     HostDisclosure("Biên giới thế giới", "Giới hạn khu vực khám phá bằng WorldBorder.", visible = section == 2) {
                         Column(
                             modifier = Modifier.padding(12.dp),
                             verticalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
                             Text(
-                                "🧱 1. Khóa Biên Giới Thế Giới 1 Chạm (Tốn 0 MB RAM — Chặn đi xa làm tràn RAM):",
+                                "1. Khóa biên giới thế giới 1 chạm (WorldBorder — Tốn 0 MB RAM):",
                                 style = MaterialTheme.typography.labelLarge,
                                 fontWeight = FontWeight.SemiBold,
                                 color = MaterialTheme.colorScheme.primary
                             )
                             Text(
-                                "Giới hạn phạm vi khám phá bằng lệnh gốc giúp điện thoại RAM ít không phải nạp hàng nghìn vùng đất mới:",
+                                "Giới hạn phạm vi khám phá giúp điện thoại RAM ít không phải nạp hàng nghìn vùng đất mới:",
                                 fontSize = 14.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             AdaptiveActionRow {
                                 Button(
                                     onClick = { vm.applyQuickWorldBorder(500, "Siêu Nhẹ RAM (500 ô)") },
-                                    shape = RoundedCornerShape(10.dp),
-                                    modifier = Modifier.weight(1f)
-                                ) { Text("🧱 500 ô (Máy yếu)", fontSize = 14.sp, fontWeight = FontWeight.SemiBold) }
+                                    shape = McShape.Control,
+                                    modifier = Modifier.weight(1f).heightIn(min = 44.dp)
+                                ) { Text("500 ô (Máy yếu)", fontSize = 14.sp, fontWeight = FontWeight.SemiBold) }
                                 OutlinedButton(
                                     onClick = { vm.applyQuickWorldBorder(1000, "Chuẩn Nhẹ (1.000 ô)") },
-                                    shape = RoundedCornerShape(10.dp),
-                                    modifier = Modifier.weight(1f)
-                                ) { Text("🧱 1.000 ô (Chuẩn)", fontSize = 14.sp, fontWeight = FontWeight.Medium) }
+                                    shape = McShape.Control,
+                                    modifier = Modifier.weight(1f).heightIn(min = 44.dp)
+                                ) { Text("1.000 ô (Chuẩn)", fontSize = 14.sp, fontWeight = FontWeight.Medium) }
                             }
                             AdaptiveActionRow {
                                 OutlinedButton(
                                     onClick = { vm.applyQuickWorldBorder(2500, "Rộng Vừa (2.500 ô)") },
-                                    shape = RoundedCornerShape(10.dp),
-                                    modifier = Modifier.weight(1f)
-                                ) { Text("🧱 2.500 ô (Rộng)", fontSize = 14.sp, fontWeight = FontWeight.Medium) }
+                                    shape = McShape.Control,
+                                    modifier = Modifier.weight(1f).heightIn(min = 44.dp)
+                                ) { Text("2.500 ô (Rộng)", fontSize = 14.sp, fontWeight = FontWeight.Medium) }
                                 OutlinedButton(
                                     onClick = { vm.applyQuickWorldBorder(29999984, "Mở Khóa Biên Giới") },
-                                    shape = RoundedCornerShape(10.dp),
-                                    modifier = Modifier.weight(1f)
-                                ) { Text("🔓 Mở Biên Giới", fontSize = 14.sp, fontWeight = FontWeight.Medium) }
+                                    shape = McShape.Control,
+                                    modifier = Modifier.weight(1f).heightIn(min = 44.dp)
+                                ) { Text("Mở biên giới", fontSize = 14.sp, fontWeight = FontWeight.Medium) }
                             }
                         }
                     }
 
-                    // 2. Bảng Cấp Quyền & Thao Tác Người Chơi 1 chạm (Hiện sẵn người chơi trong Server — Không bắt nhập tay)
+                    // 2. Bảng Cấp Quyền & Thao Tác Người Chơi 1 chạm
                     HostDisclosure("Quyền & thao tác người chơi", "Chọn đúng người trước khi cấp quyền hoặc gửi lệnh.", visible = section == 4) {
                         Column(
                             modifier = Modifier.padding(12.dp),
                             verticalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
                             Text(
-                                "⚡ 2. Cấp Quyền OP, Whitelist, Chữa Trị & Đổi Chế Độ Người Chơi 1 Chạm:",
+                                "2. Cấp quyền OP, Whitelist, chữa trị & đổi chế độ 1 chạm:",
                                 style = MaterialTheme.typography.labelLarge,
                                 fontWeight = FontWeight.SemiBold,
                                 color = MaterialTheme.colorScheme.primary
                             )
                             Text(
-                                "Chạm chọn tên người chơi trong Server bên dưới hoặc tự gõ tên vào ô (Đã gỡ nút @a sẵn để tránh bấm nhầm cấp OP cho tất cả):",
+                                "Chạm chọn tên người chơi trong Server bên dưới hoặc tự gõ tên vào ô (Đã gỡ nút @a sẵn để tránh cấp OP nhầm):",
                                 fontSize = 14.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -2954,17 +2986,25 @@ fun MineHostOverview(
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 knownPlayers.forEach { kp ->
-                                    val statusDot = if (kp.isOnline) "🟢" else "🕒"
-                                    val opCrown = if (kp.isOp) " 👑" else ""
-                                    val wlShield = if (kp.isWhitelisted) " 🛡️" else ""
+                                    val roleTags = buildString {
+                                        if (kp.isOp) append(" · OP")
+                                        if (kp.isWhitelisted) append(" · WL")
+                                    }
                                     FilterChip(
                                         selected = selectedTargetPlayer.equals(kp.name, ignoreCase = true),
                                         onClick = { selectedTargetPlayer = kp.name },
+                                        leadingIcon = {
+                                            LiveStatusDot(
+                                                color = if (kp.isOnline) semanticColors.success else MaterialTheme.colorScheme.onSurfaceVariant,
+                                                active = kp.isOnline,
+                                                size = 6.dp
+                                            )
+                                        },
                                         label = {
                                             Text(
-                                                "$statusDot ${kp.name}$opCrown$wlShield",
+                                                "${kp.name}$roleTags",
                                                 fontSize = 14.sp,
-                                                fontWeight = if (kp.isOnline) FontWeight.SemiBold else FontWeight.SemiBold
+                                                fontWeight = FontWeight.SemiBold
                                             )
                                         }
                                     )
@@ -2974,102 +3014,111 @@ fun MineHostOverview(
                                         vm.refreshOnlinePlayers()
                                         vm.refreshPlayers()
                                     },
-                                    label = { Text("🔄 Làm mới", fontSize = 14.sp) }
+                                    leadingIcon = { Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(16.dp)) },
+                                    label = { Text("Làm mới", fontSize = 14.sp) }
                                 )
                             }
                             OutlinedTextField(
                                 value = selectedTargetPlayer,
                                 onValueChange = { selectedTargetPlayer = it },
-                                label = { Text("Tên người chơi cần thao tác (chạm chọn ở trên hoặc tự nhập)", fontSize = 14.sp) },
-                                placeholder = { Text("Nhập tên người chơi (hoặc tự gõ @a nếu muốn)", fontSize = 14.sp) },
+                                label = { Text("Tên người chơi cần thao tác (chạm chọn hoặc tự nhập)", fontSize = 14.sp) },
+                                placeholder = { Text("Nhập tên người chơi (hoặc gõ @a)", fontSize = 14.sp) },
                                 singleLine = true,
                                 modifier = Modifier.fillMaxWidth()
                             )
-                            // Hàng nút Cấp Quyền 1 chạm (Bố cục lưới 2 cột rộng rãi, không bao giờ rớt chữ)
                             AdaptiveActionRow {
                                 Button(
                                     onClick = { vm.quickPlayerAction(selectedTargetPlayer, "op") },
-                                    shape = RoundedCornerShape(10.dp),
-                                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD97706), contentColor = Color.White),
-                                    modifier = Modifier.weight(1f)
-                                ) { Text("👑 Cấp OP (Admin)", fontSize = 14.sp, fontWeight = FontWeight.SemiBold) }
+                                    shape = McShape.Control,
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = semanticColors.warning,
+                                        contentColor = semanticColors.onWarning
+                                    ),
+                                    modifier = Modifier.weight(1f).heightIn(min = 44.dp)
+                                ) { Text("Cấp OP (Admin)", fontSize = 14.sp, fontWeight = FontWeight.SemiBold) }
                                 OutlinedButton(
                                     onClick = { vm.quickPlayerAction(selectedTargetPlayer, "deop") },
-                                    shape = RoundedCornerShape(10.dp),
-                                    modifier = Modifier.weight(1f)
-                                ) { Text("🚫 Gỡ Quyền OP", fontSize = 14.sp, fontWeight = FontWeight.Medium) }
+                                    shape = McShape.Control,
+                                    modifier = Modifier.weight(1f).heightIn(min = 44.dp)
+                                ) { Text("Gỡ quyền OP", fontSize = 14.sp, fontWeight = FontWeight.Medium) }
                             }
                             AdaptiveActionRow {
                                 OutlinedButton(
                                     onClick = { vm.quickPlayerAction(selectedTargetPlayer, "whitelist_add") },
-                                    shape = RoundedCornerShape(10.dp),
-                                    modifier = Modifier.weight(1f)
-                                ) { Text("🛡️ Thêm Whitelist", fontSize = 14.sp, fontWeight = FontWeight.Medium) }
+                                    shape = McShape.Control,
+                                    modifier = Modifier.weight(1f).heightIn(min = 44.dp)
+                                ) { Text("Thêm Whitelist", fontSize = 14.sp, fontWeight = FontWeight.Medium) }
                                 OutlinedButton(
                                     onClick = { vm.quickPlayerAction(selectedTargetPlayer, "kick") },
-                                    shape = RoundedCornerShape(10.dp),
-                                    modifier = Modifier.weight(1f)
-                                ) { Text("👢 Đuổi Ra (Kick)", fontSize = 14.sp, fontWeight = FontWeight.Medium) }
+                                    shape = McShape.Control,
+                                    modifier = Modifier.weight(1f).heightIn(min = 44.dp)
+                                ) { Text("Đuổi ra (Kick)", fontSize = 14.sp, fontWeight = FontWeight.Medium) }
                             }
                             AdaptiveActionRow {
                                 Button(
                                     onClick = { vm.quickPlayerAction(selectedTargetPlayer, "heal") },
-                                    shape = RoundedCornerShape(10.dp),
-                                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFE11D48), contentColor = Color.White),
-                                    modifier = Modifier.weight(1f)
-                                ) { Text("❤️ Hồi Đầy Máu & Ăn", fontSize = 14.sp, fontWeight = FontWeight.SemiBold) }
+                                    shape = McShape.Control,
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = MaterialTheme.colorScheme.error,
+                                        contentColor = MaterialTheme.colorScheme.onError
+                                    ),
+                                    modifier = Modifier.weight(1f).heightIn(min = 44.dp)
+                                ) { Text("Hồi đầy máu & ăn", fontSize = 14.sp, fontWeight = FontWeight.SemiBold) }
                                 Button(
                                     onClick = { vm.quickPlayerAction(selectedTargetPlayer, "starter_kit") },
-                                    shape = RoundedCornerShape(10.dp),
-                                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0D9488), contentColor = Color.White),
-                                    modifier = Modifier.weight(1f)
-                                ) { Text("🎁 Tặng Starter Kit", fontSize = 14.sp, fontWeight = FontWeight.SemiBold) }
+                                    shape = McShape.Control,
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = semanticColors.success,
+                                        contentColor = semanticColors.onSuccess
+                                    ),
+                                    modifier = Modifier.weight(1f).heightIn(min = 44.dp)
+                                ) { Text("Tặng Starter Kit", fontSize = 14.sp, fontWeight = FontWeight.SemiBold) }
                             }
                             AdaptiveActionRow {
                                 OutlinedButton(
                                     onClick = { vm.quickPlayerAction(selectedTargetPlayer, "gm_survival") },
-                                    shape = RoundedCornerShape(10.dp),
-                                    modifier = Modifier.weight(1f)
-                                ) { Text("🗡️ Chế Độ Sinh Tồn", fontSize = 14.sp, fontWeight = FontWeight.Medium) }
+                                    shape = McShape.Control,
+                                    modifier = Modifier.weight(1f).heightIn(min = 44.dp)
+                                ) { Text("Chế độ Sinh tồn", fontSize = 14.sp, fontWeight = FontWeight.Medium) }
                                 OutlinedButton(
                                     onClick = { vm.quickPlayerAction(selectedTargetPlayer, "gm_creative") },
-                                    shape = RoundedCornerShape(10.dp),
-                                    modifier = Modifier.weight(1f)
-                                ) { Text("🧱 Chế Độ Sáng Tạo", fontSize = 14.sp, fontWeight = FontWeight.Medium) }
+                                    shape = McShape.Control,
+                                    modifier = Modifier.weight(1f).heightIn(min = 44.dp)
+                                ) { Text("Chế độ Sáng tạo", fontSize = 14.sp, fontWeight = FontWeight.Medium) }
                             }
                             AdaptiveActionRow {
                                 OutlinedButton(
                                     onClick = { vm.quickPlayerAction(selectedTargetPlayer, "gm_spectator") },
-                                    shape = RoundedCornerShape(10.dp),
-                                    modifier = Modifier.weight(1f)
-                                ) { Text("👻 Chế Độ Khán Giả", fontSize = 14.sp, fontWeight = FontWeight.Medium) }
+                                    shape = McShape.Control,
+                                    modifier = Modifier.weight(1f).heightIn(min = 44.dp)
+                                ) { Text("Chế độ Khán giả", fontSize = 14.sp, fontWeight = FontWeight.Medium) }
                                 OutlinedButton(
                                     onClick = { vm.quickPlayerAction(selectedTargetPlayer, "tp_spawn") },
-                                    shape = RoundedCornerShape(10.dp),
-                                    modifier = Modifier.weight(1f)
-                                ) { Text("📍 Dịch Chuyển Về Spawn", fontSize = 14.sp, fontWeight = FontWeight.Medium) }
+                                    shape = McShape.Control,
+                                    modifier = Modifier.weight(1f).heightIn(min = 44.dp)
+                                ) { Text("Dịch chuyển về Spawn", fontSize = 14.sp, fontWeight = FontWeight.Medium) }
                             }
                         }
                     }
 
-                    // 3. Bộ Tạo Tên Server Màu Sắc (Visual MOTD Studio) — Tốn 0 MB RAM
+                    // 3. Bộ Tạo Tên Server Màu Sắc (Visual MOTD Studio)
                     HostDisclosure("Tên & lời chào server", "Chỉnh MOTD hiển thị trong danh sách Minecraft.", visible = section == 1) {
                         Column(
                             modifier = Modifier.padding(12.dp),
                             verticalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
                             Text(
-                                "🎨 3. Tạo Tên Server Màu Sắc 1 Chạm (Visual MOTD — Tốn 0 MB RAM):",
+                                "3. Tạo tên Server màu sắc 1 chạm (Visual MOTD — 0 MB RAM):",
                                 style = MaterialTheme.typography.labelLarge,
                                 fontWeight = FontWeight.SemiBold,
                                 color = MaterialTheme.colorScheme.primary
                             )
                             val motdPresets = remember(active.name) {
                                 listOf(
-                                    "🌈 SMP Việt Nam" to "§a§l⛏️ ${active.name} §7• §e§lSMP Sinh Tồn Việt Nam §b[PC + PE]",
-                                    "🔥 Chơi Chung PC+PE" to "§b§l🌍 ${active.name} §7| §aChơi Chung Máy Tính & Điện Thoại §624/7",
-                                    "🪶 Siêu Mượt" to "§2§l⚡ ${active.name} §7• §fServer Siêu Nhẹ Mượt §a20 TPS",
-                                    "⚔️ Thế Giới Bạn Bè" to "§6§l⚔️ ${active.name} §7- §dThế Giới Sinh Tồn Cùng Bạn Bè!"
+                                    "SMP Việt Nam" to "§a§l${active.name} §7• §e§lSMP Sinh Tồn Việt Nam §b[PC + PE]",
+                                    "Chơi Chung PC+PE" to "§b§l${active.name} §7| §aChơi Chung Máy Tính & Điện Thoại §624/7",
+                                    "Siêu Mượt" to "§2§l${active.name} §7• §fServer Siêu Nhẹ Mượt §a20 TPS",
+                                    "Thế Giới Bạn Bè" to "§6§l${active.name} §7- §dThế Giới Sinh Tồn Cùng Bạn Bè!"
                                 )
                             }
                             FlowRow(
@@ -3102,9 +3151,10 @@ fun MineHostOverview(
                                 )
                                 Button(
                                     onClick = { vm.applyVisualMotdPreset(customMotdText, customMotdText) },
-                                    shape = RoundedCornerShape(10.dp)
+                                    shape = McShape.Control,
+                                    modifier = Modifier.heightIn(min = McIcon.Touch)
                                 ) {
-                                    Text("💾 Lưu", fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                                    Text("Lưu", fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                                 }
                             }
                         }
@@ -3114,9 +3164,12 @@ fun MineHostOverview(
                     // 4. Chế độ Màn Hình Đen Treo Máy Siêu Tiết Kiệm Pin (OLED Keep-Alive)
                     Button(
                         onClick = { showOledBlackScreen = true },
-                        shape = RoundedCornerShape(10.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1E293B), contentColor = Color.White),
-                        modifier = Modifier.fillMaxWidth()
+                        shape = McShape.Control,
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                            contentColor = MaterialTheme.colorScheme.onSurface
+                        ),
+                        modifier = Modifier.fillMaxWidth().heightIn(min = McIcon.Touch)
                     ) {
                         Text(
                             "Mở màn hình đen khi treo server",
@@ -3147,19 +3200,19 @@ fun MineHostOverview(
                                     verticalArrangement = Arrangement.spacedBy(10.dp)
                                 ) {
                                     Text(
-                                        "🌙 CHẾ ĐỘ MÀN HÌNH ĐEN TREO SERVER (OLED KEEP-ALIVE)",
-                                        color = Color(0xFF334155),
+                                        "CHẾ ĐỘ MÀN HÌNH ĐEN TREO SERVER (OLED KEEP-ALIVE)",
+                                        color = ObsidianSemanticColors.terminalMuted.copy(alpha = 0.65f),
                                         fontSize = 14.sp,
                                         fontWeight = FontWeight.Medium
                                     )
                                     Text(
-                                        "${if (state.isRunning) "🟢 Server '${active.name}' đang chạy" else "⚪ Server đang dừng"} • Online: ${onlinePlayers.size} người • RAM: ${config.maxHeapMb}MB",
-                                        color = Color(0xFF475569),
+                                        "${if (state.isRunning) "Server '${active.name}' đang chạy" else "Server đang dừng"} · Online: ${onlinePlayers.size} người · RAM: ${config.maxHeapMb}MB",
+                                        color = ObsidianSemanticColors.terminalMuted.copy(alpha = 0.75f),
                                         fontSize = 14.sp
                                     )
                                     Text(
                                         "Chạm bất kỳ đâu vào màn hình để mở sáng trở lại",
-                                        color = Color(0xFF1E293B),
+                                        color = ObsidianSemanticColors.terminalMuted.copy(alpha = 0.50f),
                                         fontSize = 14.sp
                                     )
                                 }
@@ -3201,15 +3254,17 @@ fun MineHostOverview(
                             style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 Button(
                                     onClick = { datapackPickerLauncher.launch("*/*") },
-                                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0D9488), contentColor = Color.White),
-                                    shape = RoundedCornerShape(10.dp),
-                                    modifier = Modifier.fillMaxWidth()
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = semanticColors.success,
+                                        contentColor = semanticColors.onSuccess
+                                    ),
+                                    shape = McShape.Control,
+                                    modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp)
                                 ) {
-                                    Text("📦 Cài Datapack (.zip)", fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                                    Text("Cài Datapack (.zip)", fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
                                 }
                     }
 
-                    // ── THẺ MỚI v2.9.1: ĐỒNG BỘ & ĐỔI SKIN CHO SERVER CRACKED 1 CHẠM (SKINSRESTORER / FABRICTAILOR) ──
                     HostDisclosure("Skin người chơi", "Kiểm tra plugin hỗ trợ rồi chọn skin cho người chơi.", visible = section == 4) {
                         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Row(
@@ -3218,42 +3273,42 @@ fun MineHostOverview(
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Text(
-                                    "👕 Đồng Bộ & Đổi Skin Server Cracked 1 Chạm",
+                                    "Đồng bộ & Đổi Skin Server Cracked 1 chạm",
                                     style = MaterialTheme.typography.titleSmall,
                                     fontWeight = FontWeight.SemiBold,
                                     color = MaterialTheme.colorScheme.secondary,
                                     modifier = Modifier.weight(1f)
                                 )
                                 Surface(
-                                    color = if (skinRestorerStatus.isInstalled) Color(0xFF065F46) else Color(0xFF334155),
+                                    color = if (skinRestorerStatus.isInstalled) semanticColors.successContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
                                     shape = RoundedCornerShape(8.dp)
                                 ) {
                                     Text(
-                                        if (skinRestorerStatus.isInstalled) "✅ ĐÃ CÀI" else "⚡ 1 CHẠM",
-                                        color = Color.White,
-                                        fontSize = 14.sp,
+                                        if (skinRestorerStatus.isInstalled) "ĐÃ CÀI" else "1 CHẠM",
+                                        color = if (skinRestorerStatus.isInstalled) semanticColors.onSuccessContainer else MaterialTheme.colorScheme.onSurface,
+                                        fontSize = 13.sp,
                                         fontWeight = FontWeight.SemiBold,
                                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
                                     )
                                 }
                             }
                             Text(
-                                "Khi bật Chơi Cracked (online-mode=false), Server không lấy được Skin từ Launcher nên nhân vật bị về Skin mặc định (Noor/Zuri). Bấm nút dưới để cài SkinsRestorer / FabricTailor giúp hiện đúng Skin cho mọi người!",
+                                "Khi bật Chơi Cracked (online-mode=false), Server không lấy được Skin từ Launcher nên nhân vật bị về Skin mặc định (Noor/Zuri). Bấm nút dưới để cài SkinsRestorer / FabricTailor giúp hiện đúng Skin cho mọi người.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Button(
                                 onClick = { vm.installSkinRestorerOneTap() },
                                 colors = ButtonDefaults.buttonColors(
-                                    containerColor = Color(0xFF059669),
-                                    contentColor = Color.White
+                                    containerColor = semanticColors.success,
+                                    contentColor = semanticColors.onSuccess
                                 ),
-                                shape = RoundedCornerShape(10.dp),
-                                modifier = Modifier.fillMaxWidth()
+                                shape = McShape.Control,
+                                modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp)
                             ) {
                                 Text(
-                                    if (skinRestorerStatus.isInstalled) "🔄 Cập Nhật Lại Đồng Bộ Skin (${skinRestorerStatus.fileName})"
-                                    else "👕 Cài Đồng Bộ Skin 1 Chạm (SkinsRestorer / FabricTailor)",
+                                    if (skinRestorerStatus.isInstalled) "Cập nhật lại đồng bộ Skin (${skinRestorerStatus.fileName})"
+                                    else "Cài đồng bộ Skin 1 chạm (SkinsRestorer / FabricTailor)",
                                     fontWeight = FontWeight.SemiBold,
                                     fontSize = 14.sp
                                 )
@@ -3288,18 +3343,17 @@ fun MineHostOverview(
                                 onClick = { vm.applyPlayerSkinInGame(skinTargetPlayer, customSkinNameOrUrl) },
                                 enabled = state.isRunning,
                                 colors = ButtonDefaults.buttonColors(
-                                    containerColor = Color(0xFF0284C7),
-                                    contentColor = Color.White
+                                    containerColor = MaterialTheme.colorScheme.primary,
+                                    contentColor = MaterialTheme.colorScheme.onPrimary
                                 ),
-                                shape = RoundedCornerShape(10.dp),
-                                modifier = Modifier.fillMaxWidth()
+                                shape = McShape.Control,
+                                modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp)
                             ) {
-                                Text("✨ Áp Dụng Đổi Skin Trong Game Ngay (/skin set)", fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                                Text("Áp dụng đổi Skin trong game ngay (/skin set)", fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
                             }
                         }
                     }
 
-                    // ── THẺ PRO 1: XƯỞNG DANH HIỆU VIP, SỰ KIỆN VUI NHỘN & CỨU NGUY KHẨN CẤP ──
                     HostDisclosure(if (section == 4) "Danh hiệu người chơi" else "Sự kiện & bảo vệ khẩn cấp",
                         if (section == 4) "Chọn người chơi và danh hiệu muốn áp dụng." else "Sự kiện sinh tồn và các lệnh xử lý phá hoại.", visible = section == 4 || section == 2) {
                         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
@@ -3308,7 +3362,7 @@ fun MineHostOverview(
                                 "Danh hiệu trong game",
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.SemiBold,
-                                color = Color(0xFFF59E0B)
+                                color = semanticColors.warning
                             )
                             Text(
                                 "Gắn danh hiệu màu sắc trên đầu nhân vật (không cần cài LuckPerms/TAB), mở sự kiện sinh tồn & đóng băng kẻ phá map trong 0.5 giây:",
@@ -3325,7 +3379,7 @@ fun MineHostOverview(
                             }
                             var vipGlowing by rememberSaveable { mutableStateOf(true) }
                             Text(
-                                "⚡ Chọn người nhận Danh hiệu VIP trong Server (Chạm chọn tên hoặc tự nhập):",
+                                "Chọn người nhận Danh hiệu VIP trong Server (chạm tên hoặc tự nhập):",
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.Medium,
                                 color = MaterialTheme.colorScheme.primary
@@ -3336,18 +3390,24 @@ fun MineHostOverview(
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 knownPlayers.forEach { kp ->
-                                    val dot = if (kp.isOnline) "🟢" else "🕒"
-                                    val crown = if (kp.isOp) " 👑" else ""
+                                    val roleTag = if (kp.isOp) " (OP)" else ""
                                     FilterChip(
                                         selected = vipTargetPlayer.equals(kp.name, ignoreCase = true),
                                         onClick = { vipTargetPlayer = kp.name },
-                                        label = { Text("$dot ${kp.name}$crown", fontSize = 14.sp, fontWeight = FontWeight.Medium) }
+                                        leadingIcon = {
+                                            LiveStatusDot(
+                                                color = if (kp.isOnline) semanticColors.success else MaterialTheme.colorScheme.onSurfaceVariant,
+                                                active = kp.isOnline,
+                                                size = 6.dp
+                                            )
+                                        },
+                                        label = { Text("${kp.name}$roleTag", fontSize = 14.sp, fontWeight = FontWeight.Medium) }
                                     )
                                 }
                                 FilterChip(
                                     selected = vipGlowing,
                                     onClick = { vipGlowing = !vipGlowing },
-                                    label = { Text("✨ Phát sáng", fontSize = 14.sp, fontWeight = FontWeight.Medium) }
+                                    label = { Text("Phát sáng", fontSize = 14.sp, fontWeight = FontWeight.Medium) }
                                 )
                             }
                             OutlinedTextField(
@@ -3359,11 +3419,11 @@ fun MineHostOverview(
                             )
 
                             val vipRanks = listOf(
-                                "owner" to "👑 [Chủ Server]",
-                                "god" to "⚔️ [Chiến Thần]",
-                                "rich" to "💎 [Đại Gia]",
-                                "angel" to "🌸 [Thiên Thần]",
-                                "guard" to "🛡️ [Hộ Vệ]"
+                                "owner" to "[Chủ Server]",
+                                "god" to "[Chiến Thần]",
+                                "rich" to "[Đại Gia]",
+                                "angel" to "[Thiên Thần]",
+                                "guard" to "[Hộ Vệ]"
                             )
                             vipRanks.chunked(2).forEach { pair ->
                                 AdaptiveActionRow {
@@ -3371,8 +3431,8 @@ fun MineHostOverview(
                                         OutlinedButton(
                                             onClick = { vm.applyPlayerVipRank(vipTargetPlayer, rk, vipGlowing) },
                                             enabled = state.isRunning,
-                                            shape = RoundedCornerShape(10.dp),
-                                            modifier = Modifier.weight(1f)
+                                            shape = McShape.Control,
+                                            modifier = Modifier.weight(1f).heightIn(min = 44.dp)
                                         ) {
                                             Text(rLabel, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                                         }
@@ -3386,92 +3446,100 @@ fun MineHostOverview(
                             }
                             if (section == 2) {
                             HorizontalDivider()
-                            Text("🎉 Bảng Sự Kiện Vui Nhộn 1 Chạm (Khuấy động Server):", fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.labelLarge)
+                            Text("Bảng sự kiện mini 1 chạm:", fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.labelLarge)
                             AdaptiveActionRow {
                                 Button(
                                     onClick = { vm.triggerFunMiniEvent("supply_drop") },
                                     enabled = state.isRunning,
-                                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD97706), contentColor = Color.White),
-                                    shape = RoundedCornerShape(10.dp),
-                                    modifier = Modifier.weight(1f)
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = semanticColors.warning,
+                                        contentColor = semanticColors.onWarning
+                                    ),
+                                    shape = McShape.Control,
+                                    modifier = Modifier.weight(1f).heightIn(min = 44.dp)
                                 ) {
-                                    Text("🎁 Rương Tiếp Tế", fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                                    Text("Rương tiếp tế", fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
                                 }
                                 Button(
                                     onClick = { vm.triggerFunMiniEvent("mining_frenzy") },
                                     enabled = state.isRunning,
-                                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0284C7), contentColor = Color.White),
-                                    shape = RoundedCornerShape(10.dp),
-                                    modifier = Modifier.weight(1f)
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = MaterialTheme.colorScheme.primary,
+                                        contentColor = MaterialTheme.colorScheme.onPrimary
+                                    ),
+                                    shape = McShape.Control,
+                                    modifier = Modifier.weight(1f).heightIn(min = 44.dp)
                                 ) {
-                                    Text("⚡ Đào Nhanh (5p)", fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                                    Text("Đào nhanh (5p)", fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
                                 }
                             }
                             AdaptiveActionRow {
                                 OutlinedButton(
                                     onClick = { vm.triggerFunMiniEvent("exp_rain") },
                                     enabled = state.isRunning,
-                                    shape = RoundedCornerShape(10.dp),
-                                    modifier = Modifier.weight(1f)
+                                    shape = McShape.Control,
+                                    modifier = Modifier.weight(1f).heightIn(min = 44.dp)
                                 ) {
-                                    Text("✨ Mưa +30 Cấp EXP", fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                                    Text("Mưa +30 cấp EXP", fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
                                 }
                                 OutlinedButton(
                                     onClick = { vm.triggerFunMiniEvent("blood_moon") },
                                     enabled = state.isRunning,
-                                    shape = RoundedCornerShape(10.dp),
-                                    modifier = Modifier.weight(1f)
+                                    shape = McShape.Control,
+                                    modifier = Modifier.weight(1f).heightIn(min = 44.dp)
                                 ) {
-                                    Text("🌕 Đêm Thử Thách", fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                                    Text("Đêm thử thách", fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
                                 }
                             }
 
                             HorizontalDivider()
-                            Text("🚨 Cứu Nguy Khẩn Cấp Khi Bị Đốt Nhà / Đặt TNT Phá Map:", fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.labelLarge, color = Color(0xFFEF4444))
+                            Text("Cứu nguy khẩn cấp khi bị đốt nhà / đặt TNT phá Map:", fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.error)
                             AdaptiveActionRow {
                                 Button(
                                     onClick = { vm.triggerAntiGriefPanic() },
                                     enabled = state.isRunning,
-                                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFDC2626), contentColor = Color.White),
-                                    shape = RoundedCornerShape(10.dp),
-                                    modifier = Modifier.weight(1.25f)
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = MaterialTheme.colorScheme.error,
+                                        contentColor = MaterialTheme.colorScheme.onError
+                                    ),
+                                    shape = McShape.Control,
+                                    modifier = Modifier.weight(1.25f).heightIn(min = 44.dp)
                                 ) {
-                                    Text("🚨 XÓA TNT & ĐÓNG BĂNG", fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                                    Text("XÓA TNT & ĐÓNG BĂNG", fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
                                 }
                                 OutlinedButton(
                                     onClick = { vm.restoreSurvivalAfterPanic() },
                                     enabled = state.isRunning,
-                                    shape = RoundedCornerShape(10.dp),
-                                    modifier = Modifier.weight(0.75f)
+                                    shape = McShape.Control,
+                                    modifier = Modifier.weight(0.75f).heightIn(min = 44.dp)
                                 ) {
-                                    Text("🟢 Mở Sinh Tồn", fontWeight = FontWeight.Medium, fontSize = 14.sp)
+                                    Text("Mở Sinh tồn", fontWeight = FontWeight.Medium, fontSize = 14.sp)
                                 }
                             }
                             }
                         }
                     }
 
-                    // ── THẺ PRO 2: RADAR TÌM CÔNG TRÌNH (/LOCATE), SỔ TAY DỊCH CHUYỂN (WARP BOOK) & DATAPACK ──
                     HostDisclosure("Công trình & tọa độ", "Tìm công trình, lưu mốc và dịch chuyển người chơi.", visible = section == 2) {
                         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             Text(
                                 "Tìm công trình và mốc dịch chuyển",
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.SemiBold,
-                                color = Color(0xFF06B6D4)
+                                color = semanticColors.info
                             )
                             Text(
-                                "Quét tọa độ Làng / Pháo đài / Cổng End gần nhất hoặc lưu các mốc tọa độ để dịch chuyển trong 1 chạm (Thay thế mod Waystones tốn 0 MB RAM):",
+                                "Quét tọa độ Làng / Pháo đài / Cổng End gần nhất hoặc lưu các mốc tọa độ để dịch chuyển trong 1 chạm (thay mod Waystones, 0 MB RAM):",
                                 style = MaterialTheme.typography.bodySmall
                             )
 
                             val radarStructures = listOf(
-                                "minecraft:village_plains" to "🏘️ Tìm Làng",
-                                "minecraft:fortress" to "🏯 Pháo Đài Nether",
-                                "minecraft:stronghold" to "👁️ Cổng End",
-                                "minecraft:ancient_city" to "🏛️ Ancient City",
-                                "minecraft:end_city" to "🚢 End City",
-                                "minecraft:mansion" to "🏚️ Biệt Thự Rừng"
+                                "minecraft:village_plains" to "Tìm Làng",
+                                "minecraft:fortress" to "Pháo đài Nether",
+                                "minecraft:stronghold" to "Cổng End",
+                                "minecraft:ancient_city" to "Ancient City",
+                                "minecraft:end_city" to "End City",
+                                "minecraft:mansion" to "Biệt thự Rừng"
                             )
                             radarStructures.chunked(2).forEach { pair ->
                                 AdaptiveActionRow {
@@ -3479,8 +3547,8 @@ fun MineHostOverview(
                                         OutlinedButton(
                                             onClick = { vm.locateStructureQuick(sId, sLabel) },
                                             enabled = state.isRunning,
-                                            shape = RoundedCornerShape(10.dp),
-                                            modifier = Modifier.weight(1f)
+                                            shape = McShape.Control,
+                                            modifier = Modifier.weight(1f).heightIn(min = 44.dp)
                                         ) {
                                             Text(sLabel, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                                         }
@@ -3492,12 +3560,15 @@ fun MineHostOverview(
                                 Button(
                                     onClick = { vm.teleportAllToLastLocated() },
                                     enabled = state.isRunning,
-                                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0891B2), contentColor = Color.White),
-                                    shape = RoundedCornerShape(10.dp),
-                                    modifier = Modifier.fillMaxWidth()
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = MaterialTheme.colorScheme.primary,
+                                        contentColor = MaterialTheme.colorScheme.onPrimary
+                                    ),
+                                    shape = McShape.Control,
+                                    modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp)
                                 ) {
                                     Text(
-                                        "🚀 Dịch Chuyển Cả Nhóm Tới $locName (${coords.first}, ${coords.second}, ${coords.third})",
+                                        "Dịch chuyển cả nhóm tới $locName (${coords.first}, ${coords.second}, ${coords.third})",
                                         fontWeight = FontWeight.SemiBold,
                                         fontSize = 14.sp
                                     )
@@ -3514,7 +3585,7 @@ fun MineHostOverview(
                                 }
                             }
                             Text(
-                                "📍 Sổ Tay Điểm Dịch Chuyển Nhanh (Chọn người chơi hoặc tự nhập rồi bấm mốc tọa độ):",
+                                "Sổ tay điểm dịch chuyển nhanh (chọn người chơi rồi bấm mốc tọa độ):",
                                 fontWeight = FontWeight.SemiBold,
                                 style = MaterialTheme.typography.labelLarge
                             )
@@ -3525,11 +3596,17 @@ fun MineHostOverview(
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
                                     knownPlayers.forEach { kp ->
-                                        val dot = if (kp.isOnline) "🟢" else "🕒"
                                         FilterChip(
                                             selected = warpTargetPlayer.equals(kp.name, ignoreCase = true),
                                             onClick = { warpTargetPlayer = kp.name },
-                                            label = { Text("$dot ${kp.name}", fontSize = 14.sp, fontWeight = FontWeight.Medium) }
+                                            leadingIcon = {
+                                                LiveStatusDot(
+                                                    color = if (kp.isOnline) semanticColors.success else MaterialTheme.colorScheme.onSurfaceVariant,
+                                                    active = kp.isOnline,
+                                                    size = 6.dp
+                                                )
+                                            },
+                                            label = { Text(kp.name, fontSize = 14.sp, fontWeight = FontWeight.Medium) }
                                         )
                                     }
                                 }
@@ -3548,8 +3625,8 @@ fun MineHostOverview(
                                             OutlinedButton(
                                                 onClick = { vm.teleportToWarpPoint(wp, warpTargetPlayer) },
                                                 enabled = state.isRunning,
-                                                shape = RoundedCornerShape(10.dp),
-                                                modifier = Modifier.weight(1f)
+                                                shape = McShape.Control,
+                                                modifier = Modifier.weight(1f).heightIn(min = 44.dp)
                                             ) {
                                                 Text(
                                                     "${wp.name} (${wp.x},${wp.y},${wp.z})",
@@ -3612,17 +3689,16 @@ fun MineHostOverview(
                                         )
                                         newWarpName = ""
                                     },
-                                    shape = RoundedCornerShape(10.dp),
-                                    modifier = Modifier.weight(1f)
+                                    shape = McShape.Control,
+                                    modifier = Modifier.weight(1f).heightIn(min = 44.dp)
                                 ) {
-                                    Text("➕ Lưu Mốc Tọa Độ", fontWeight = FontWeight.Medium, fontSize = 14.sp)
+                                    Text("Lưu mốc tọa độ", fontWeight = FontWeight.Medium, fontSize = 14.sp)
                                 }
 
                             }
                         }
                     }
 
-                    // ── THẺ PRO 3: LÁ CHẮN NHIỆT ĐỘ PIN, TỰ NGỦ ĐÔNG (AUTO-SLEEP) & KHÓA BẢO VỆ OP ──
                     HostDisclosure(if (section == 1) "Nhiệt độ & tự nghỉ" else "Bảo vệ quyền OP",
                         if (section == 1) "Giảm tải khi nóng và tự dừng lúc vắng người." else "Chọn tài khoản quản trị và xác nhận mở khóa OP.", visible = section == 1 || section == 4) {
                         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -3643,13 +3719,13 @@ fun MineHostOverview(
                                     thermalInfo.statusLabelVi,
                                     fontSize = 14.sp,
                                     fontWeight = FontWeight.SemiBold,
-                                    color = if (thermalInfo.isOverheating) Color(0xFFEF4444) else Color(0xFF10B981)
+                                    color = if (thermalInfo.isOverheating) MaterialTheme.colorScheme.error else semanticColors.success
                                 )
                             }
 
                             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                                 Column(Modifier.weight(1f)) {
-                                    Text("🌡️ Tự động dọn lag giảm tải khi máy nóng trên 43°C", fontWeight = FontWeight.Medium, fontSize = 14.sp)
+                                    Text("Tự động dọn lag giảm tải khi máy nóng trên 43°C", fontWeight = FontWeight.Medium, fontSize = 14.sp)
                                     Text("Bảo vệ pin điện thoại khi vừa cắm sạc vừa treo Server lâu", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                                 Switch(
@@ -3660,16 +3736,16 @@ fun MineHostOverview(
 
                             HorizontalDivider()
                             Text(
-                                "💤 Chế Độ Tự Ngủ Đông Khi Vắng Khách (Tự lưu map & tắt Server khi 0 người chơi):",
+                                "Chế độ tự ngủ đông khi vắng khách (tự lưu map & tắt Server khi 0 người chơi):",
                                 fontWeight = FontWeight.SemiBold,
                                 fontSize = 14.sp
                             )
                             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 listOf(
-                                    0 to "Tắt (Chạy 24/7)",
-                                    15 to "💤 Sau 15 Phút",
-                                    30 to "💤 Sau 30 Phút",
-                                    60 to "💤 Sau 60 Phút"
+                                    0 to "Tắt (24/7)",
+                                    15 to "Sau 15 phút",
+                                    30 to "Sau 30 phút",
+                                    60 to "Sau 60 phút"
                                 ).forEach { (mins, label) ->
                                     FilterChip(
                                         selected = autoSleepIdleMinutes == mins,
@@ -3683,14 +3759,14 @@ fun MineHostOverview(
                             if (section == 4) {
                             HorizontalDivider()
                             Text(
-                                "🛡️ Khóa Bảo Vệ Tài Khoản Admin (OP Guard — Chống kẻ lạ đặt trùng tên Admin trong Server Cracked):",
+                                "Khóa bảo vệ tài khoản Admin (OP Guard — chống giả mạo tên trên Server Cracked):",
                                 fontWeight = FontWeight.SemiBold,
                                 fontSize = 14.sp
                             )
                             var adminNameInput by remember(opGuardAdminName) { mutableStateOf(opGuardAdminName) }
                             if (knownPlayers.isNotEmpty()) {
                                 Text(
-                                    "⚡ Chọn nhanh tài khoản Admin của bạn trong Server (1 chạm — Không cần nhập tay):",
+                                    "Chọn nhanh tài khoản Admin của bạn trong Server (1 chạm):",
                                     fontSize = 14.sp,
                                     color = MaterialTheme.colorScheme.primary,
                                     fontWeight = FontWeight.SemiBold
@@ -3701,15 +3777,21 @@ fun MineHostOverview(
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
                                     knownPlayers.forEach { kp ->
-                                        val dot = if (kp.isOnline) "🟢" else "🕒"
-                                        val crown = if (kp.isOp) " 👑" else ""
+                                        val roleTag = if (kp.isOp) " (OP)" else ""
                                         FilterChip(
                                             selected = adminNameInput.equals(kp.name, ignoreCase = true),
                                             onClick = {
                                                 adminNameInput = kp.name
                                                 vm.saveOpGuardConfig(kp.name, opGuardEnabled)
                                             },
-                                            label = { Text("$dot ${kp.name}$crown", fontSize = 14.sp, fontWeight = FontWeight.Medium) }
+                                            leadingIcon = {
+                                                LiveStatusDot(
+                                                    color = if (kp.isOnline) semanticColors.success else MaterialTheme.colorScheme.onSurfaceVariant,
+                                                    active = kp.isOnline,
+                                                    size = 6.dp
+                                                )
+                                            },
+                                            label = { Text("${kp.name}$roleTag", fontSize = 14.sp, fontWeight = FontWeight.Medium) }
                                         )
                                     }
                                 }
@@ -3722,7 +3804,7 @@ fun MineHostOverview(
                                 OutlinedTextField(
                                     value = adminNameInput,
                                     onValueChange = { adminNameInput = it },
-                                    label = { Text("Tên nhân vật Admin (Chạm tên ở trên hoặc nhập)", fontSize = 14.sp) },
+                                    label = { Text("Tên nhân vật Admin (chạm tên hoặc nhập)", fontSize = 14.sp) },
                                     singleLine = true,
                                     modifier = Modifier.weight(1f)
                                 )
@@ -3739,22 +3821,22 @@ fun MineHostOverview(
                                     },
                                     enabled = state.isRunning,
                                     colors = ButtonDefaults.buttonColors(
-                                        containerColor = if (opGuardUnlocked) Color(0xFF16A34A) else Color(0xFF2563EB),
-                                        contentColor = Color.White
+                                        containerColor = if (opGuardUnlocked) semanticColors.success else MaterialTheme.colorScheme.primary,
+                                        contentColor = if (opGuardUnlocked) semanticColors.onSuccess else MaterialTheme.colorScheme.onPrimary
                                     ),
-                                    shape = RoundedCornerShape(8.dp),
-                                    modifier = Modifier.fillMaxWidth()
+                                    shape = McShape.Control,
+                                    modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp)
                                 ) {
                                     Text(
-                                        if (opGuardUnlocked) "✅ Đã Xác Nhận Chính Chủ (Đang Mở Khóa OP Cho '${adminNameInput}')"
-                                        else "🔓 Xác Nhận Tôi Đã Vào Game (Mở Khóa Quyền OP Ngay)",
+                                        if (opGuardUnlocked) "Đã xác nhận chính chủ (Mở khóa OP cho '$adminNameInput')"
+                                        else "Xác nhận đã vào game (Mở khóa quyền OP ngay)",
                                         fontWeight = FontWeight.SemiBold,
                                         fontSize = 14.sp
                                     )
                                 }
                             }
                             Text(
-                                "📱 Mẹo hay: Khi đang chơi trong Minecraft PE, bạn chỉ cần vuốt thanh thông báo Android từ trên xuống để bấm nhanh 🧹 Dọn Lag / ☀️ Trời Sáng / 🛑 Lưu & Dừng mà không cần thoát game!",
+                                "Mẹo: Khi đang chơi trong Minecraft PE, bạn có thể vuốt thanh thông báo Android để bấm nhanh Dọn lag / Trời sáng / Lưu & Dừng.",
                                 style = MaterialTheme.typography.bodySmall,
                                 fontSize = 14.sp,
                                 color = MaterialTheme.colorScheme.primary
@@ -3767,26 +3849,23 @@ fun MineHostOverview(
             }
         }
 
-        // ══════════════════════════════════════════════════════════════════════
-        // PHẦN 4: 4 Ô QUẢN TRỊ THẾ GIỚI & NGƯỜI CHƠI (LƯỚI 2×2 — KHÔNG TRÙNG LẶP)
-        // ══════════════════════════════════════════════════════════════════════
         if (section != 0 && (active == null || overviewTab == 3)) {
             item(key = "four_admin_tiles") {
                 HostCard(
-                    title = "🧭 Quản Trị Thế Giới & Người Chơi",
+                    title = "Quản trị thế giới & người chơi",
                     artKind = MinecraftArtKind.COMMAND_BLOCK,
                     badgeText = "4 Công cụ"
                 ) {
                     AdaptiveActionRow {
                         QuickPixelTile(
-                            title = "Quản Lý Map & Sao Lưu",
-                            subtitle = activeStorage?.let { "💾 ${vm.formatStorageBytes(it.worldBytes)} • Xóa nhẹ máy" } ?: "Tất cả Map & Sao lưu",
+                            title = "Quản lý Map & Sao lưu",
+                            subtitle = activeStorage?.let { "Map: ${vm.formatStorageBytes(it.worldBytes)} · Dọn nhẹ" } ?: "Tất cả Map & Sao lưu",
                             artKind = MinecraftArtKind.GRASS,
                             modifier = Modifier.weight(1f)
                         ) { navigate(SubPage.WorldManage) }
 
                         QuickPixelTile(
-                            title = "Người Chơi & OP",
+                            title = "Người chơi & OP",
                             subtitle = "Skin Avatar, OP & Ban",
                             artKind = MinecraftArtKind.DIAMOND_SWORD,
                             modifier = Modifier.weight(1f)
@@ -3794,14 +3873,14 @@ fun MineHostOverview(
                     }
                     AdaptiveActionRow {
                         QuickPixelTile(
-                            title = "Luật Chơi & Cracked",
+                            title = "Luật chơi & Cracked",
                             subtitle = "Chế độ, Tọa độ, Giữ đồ",
                             artKind = MinecraftArtKind.ENDER_EYE,
                             modifier = Modifier.weight(1f)
                         ) { navigate(SubPage.Properties) }
 
                         QuickPixelTile(
-                            title = "Tên & Icon 64×64",
+                            title = "Tên & Icon 64x64",
                             subtitle = "Ảnh đại diện & MOTD",
                             artKind = MinecraftArtKind.GOLDEN_APPLE,
                             modifier = Modifier.weight(1f)
@@ -4886,6 +4965,7 @@ fun MineHostOverview(
     confirm?.let { action ->
         AlertDialog(
             onDismissRequest = { confirm = null },
+            shape = McShape.Dialog,
             title = { Text(if (action == "restart") "Khởi động lại server?" else "Dừng server?") },
             text = { Text("Người chơi sẽ bị ngắt kết nối. MineHost gửi lệnh dừng và chờ server lưu dữ liệu trước.") },
             confirmButton = {
@@ -5006,10 +5086,10 @@ fun MineHostRemote(vm: McViewModel, onBack: () -> Unit) {
                     if (verifiedBotName.isNotBlank()) {
                         Surface(
                             color = MaterialTheme.colorScheme.secondaryContainer,
-                            shape = RoundedCornerShape(10.dp)
+                            shape = McShape.Control
                         ) {
                             Text(
-                                "🤖 Bot đã xác thực: $verifiedBotName\n🔒 Chỉ phản hồi duy nhất cho Chat ID: ${savedChatId.ifBlank { "Đang chờ lưu" }}",
+                                "Bot đã xác thực: $verifiedBotName\nChỉ phản hồi duy nhất cho Chat ID: ${savedChatId.ifBlank { "Đang chờ lưu" }}",
                                 modifier = Modifier.fillMaxWidth().padding(10.dp),
                                 style = MaterialTheme.typography.bodyMedium,
                                 fontWeight = FontWeight.SemiBold,
@@ -5027,7 +5107,7 @@ fun MineHostRemote(vm: McViewModel, onBack: () -> Unit) {
                         trailingIcon = {
                             IconButton(onClick = { showToken = !showToken }) {
                                 Icon(
-                                    if (showToken) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
+                                    if (showToken) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
                                     contentDescription = if (showToken) "Ẩn token" else "Hiện token"
                                 )
                             }
@@ -5046,7 +5126,7 @@ fun MineHostRemote(vm: McViewModel, onBack: () -> Unit) {
                         onClick = { vm.autoDetectTelegramChatId(tokenInput) { chatInput = it } },
                         enabled = tokenInput.isNotBlank() && !task.active,
                         modifier = Modifier.heightIn(min = 48.dp)
-                    ) { Text("🔍 Tự động dò Chat ID từ tin nhắn gần nhất") }
+                    ) { Text("Tự động dò Chat ID từ tin nhắn gần nhất") }
                     Button(
                         onClick = {
                             vm.saveTelegramConfig(tokenInput, chatInput) { detectedChat ->
@@ -5054,27 +5134,34 @@ fun MineHostRemote(vm: McViewModel, onBack: () -> Unit) {
                             }
                         },
                         enabled = !task.active,
+                        shape = McShape.Control,
                         modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                    ) { Text("💾 Lưu Bot & Bật Khóa Bảo Mật") }
+                    ) { Text("Lưu Bot & Bật Khóa Bảo Mật") }
                     AdaptiveActionRow {
                         OutlinedButton(
                             onClick = { vm.sendTelegramControlPanelMenu(tokenInput, chatInput) },
                             enabled = tokenInput.isNotBlank() && (chatInput.isNotBlank() || savedChatId.isNotBlank()) && !task.active,
+                            shape = McShape.Control,
                             modifier = Modifier.weight(1f).heightIn(min = 48.dp)
-                        ) { Text("🎛️ Gửi Bảng 10 Nút Bấm") }
+                        ) { Text("Gửi Bảng 10 Nút Bấm") }
                         OutlinedButton(
                             onClick = { vm.sendTelegramTestMessage(tokenInput, chatInput) },
                             enabled = tokenInput.isNotBlank() && (chatInput.isNotBlank() || savedChatId.isNotBlank()) && !task.active,
+                            shape = McShape.Control,
                             modifier = Modifier.weight(1f).heightIn(min = 48.dp)
-                        ) { Text("📨 Gửi ảnh trạng thái") }
+                        ) { Text("Gửi ảnh trạng thái") }
                     }
                     Button(
                         onClick = { vm.backupCurrentWorldToTelegramOneTap() },
                         enabled = telegramConfigured && !task.active,
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0284C7), contentColor = Color.White),
+                        shape = McShape.Control,
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            contentColor = MaterialTheme.colorScheme.onPrimary
+                        ),
                         modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                     ) {
-                        Text("☁️ Sao Lưu Map Đang Chạy Lên Đám Mây Telegram (.zip)", fontWeight = FontWeight.SemiBold)
+                        Text("Sao Lưu Map Đang Chạy Lên Đám Mây Telegram (.zip)", fontWeight = FontWeight.SemiBold)
                     }
                 }
             }
@@ -5089,14 +5176,14 @@ fun MineHostRemote(vm: McViewModel, onBack: () -> Unit) {
                     )
                     HorizontalDivider()
                     RemoteSettingRow(
-                        title = "🔒 Khóa bảo mật Chủ Host (Chặn người lạ 100%)",
+                        title = "Khóa bảo mật Chủ Host (Chặn người lạ 100%)",
                         detail = "Ai biết tên Bot nhắn tin vào đều bị chặn hoàn toàn (không thể xem trộm IP hay trạng thái Server). Chỉ tài khoản Chủ Host mới bấm được nút điều khiển.",
                         checked = strictSecurityLock,
                         onCheckedChange = vm::setTelegramStrictSecurityLock
                     )
                     HorizontalDivider()
                     RemoteSettingRow(
-                        title = "👥 Cho phép bạn bè trong nhóm gõ /ip & /list",
+                        title = "Cho phép bạn bè trong nhóm gõ /ip & /list",
                         detail = "Nếu đưa Bot vào nhóm bạn bè: thành viên nhóm chỉ xem được /ip và /list, còn lệnh Bật/Tắt/Đạo cụ vẫn khóa riêng cho Chủ Host.",
                         checked = allowGroupMemberIp,
                         onCheckedChange = vm::setTelegramAllowGroupMemberIp
@@ -5108,12 +5195,15 @@ fun MineHostRemote(vm: McViewModel, onBack: () -> Unit) {
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                "👑 ID Chủ Host đã khóa: $adminSenderId",
+                                "ID Chủ Host đã khóa: $adminSenderId",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.primary,
                                 fontWeight = FontWeight.SemiBold
                             )
-                            TextButton(onClick = { vm.resetTelegramAdminSenderId() }) {
+                            TextButton(
+                                onClick = { vm.resetTelegramAdminSenderId() },
+                                modifier = Modifier.heightIn(min = 48.dp)
+                            ) {
                                 Text("Đổi Chủ Host")
                             }
                         }
@@ -5143,7 +5233,7 @@ fun MineHostRemote(vm: McViewModel, onBack: () -> Unit) {
                         trailingIcon = {
                             IconButton(onClick = { showWebhook = !showWebhook }) {
                                 Icon(
-                                    if (showWebhook) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
+                                    if (showWebhook) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
                                     contentDescription = if (showWebhook) "Ẩn webhook" else "Hiện webhook"
                                 )
                             }
@@ -5198,13 +5288,13 @@ fun MineHostRemote(vm: McViewModel, onBack: () -> Unit) {
                     )
                     HorizontalDivider()
                     Text(
-                        "🛡️ Bảo mật cao cấp: Yêu cầu đăng nhập mã PIN 6 số ngẫu nhiên (phiên Cookie HttpOnly, không lộ PIN trên thanh địa chỉ). Tự động khóa IP 15 phút nếu nhập sai 5 lần.",
+                        "Bảo mật cao cấp: Yêu cầu đăng nhập mã PIN 6 số ngẫu nhiên (phiên Cookie HttpOnly, không lộ PIN trên thanh địa chỉ). Tự động khóa IP 15 phút nếu nhập sai 5 lần.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            if (showPin) "🔑 Mã PIN 6 số: $webPin" else "🔑 Mã PIN 6 số: ••••••",
+                            if (showPin) "Mã PIN 6 số: $webPin" else "Mã PIN 6 số: ••••••",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.primary,
@@ -5212,7 +5302,7 @@ fun MineHostRemote(vm: McViewModel, onBack: () -> Unit) {
                         )
                         IconButton(onClick = { showPin = !showPin }) {
                             Icon(
-                                if (showPin) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
+                                if (showPin) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
                                 contentDescription = if (showPin) "Ẩn mã PIN" else "Hiện mã PIN"
                             )
                         }
@@ -5223,27 +5313,34 @@ fun MineHostRemote(vm: McViewModel, onBack: () -> Unit) {
                                 vm.regenerateLanWebPin()
                                 showPin = true
                             },
+                            shape = McShape.Control,
                             modifier = Modifier.weight(1f).heightIn(min = 48.dp)
-                        ) { Text("🔄 Đổi mã 6 số mới") }
+                        ) { Text("Đổi mã 6 số mới") }
                         OutlinedButton(
                             onClick = {
                                 clipboard.setText(AnnotatedString(webPin))
-                                vm.notifyActionDone("📋 Đã sao chép mã PIN 6 số.")
+                                vm.notifyActionDone("Đã sao chép mã PIN 6 số.")
                             },
+                            shape = McShape.Control,
                             modifier = Modifier.weight(1f).heightIn(min = 48.dp)
-                        ) { Text("📋 Chép mã PIN") }
+                        ) { Text("Chép mã PIN") }
                     }
                     if (webRunning) {
                         HorizontalDivider()
                         Text("Địa chỉ truy cập: $address", style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
-                        Button(onClick = { uri.openUri(address) }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-                            Text("🌐 Mở trang đăng nhập Web")
+                        Button(
+                            onClick = { uri.openUri(address) },
+                            shape = McShape.Control,
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                        ) {
+                            Text("Mở trang đăng nhập Web")
                         }
                         OutlinedButton(
                             onClick = {
                                 clipboard.setText(AnnotatedString(address))
                                 vm.notifyActionDone("Đã sao chép địa chỉ Web ($address).")
                             },
+                            shape = McShape.Control,
                             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                         ) { Text("Sao chép địa chỉ Web") }
                     }
@@ -5260,8 +5357,8 @@ fun MineHostRemote(vm: McViewModel, onBack: () -> Unit) {
                         when (channel) {
                             0 -> "1. Mở @BotFather trên Telegram -> gõ /newbot -> copy mã Bot Token dán vào ô trên.\n" +
                                 "2. Mở Bot vừa tạo trên Telegram và bấm Start (hoặc gõ /start).\n" +
-                                "3. Quay lại MineHost bấm '💾 Lưu Bot & Bật Khóa Bảo Mật' — ứng dụng sẽ tự nhận diện bạn là Chủ Host duy nhất và gửi ngay Bảng 10 Nút Bấm Điều Khiển!\n" +
-                                "🔒 An toàn tuyệt đối: Người lạ dù biết tên Bot nhắn vào cũng bị chặn 100%, không thể xem IP hay phá Server."
+                                "3. Quay lại MineHost bấm 'Lưu Bot & Bật Khóa Bảo Mật' — ứng dụng sẽ tự nhận diện bạn là Chủ Host duy nhất và gửi ngay Bảng 10 Nút Bấm Điều Khiển!\n" +
+                                "An toàn tuyệt đối: Người lạ dù biết tên Bot nhắn vào cũng bị chặn 100%, không thể xem IP hay phá Server."
                             1 -> "1. Tạo webhook trong kênh Discord.\n2. Dán URL, lưu và gửi thử."
                             else -> "1. Bật Web nội bộ và mở địa chỉ http://<IP>:8585 trên trình duyệt.\n2. Nhập mã PIN 6 số hiển thị ở trên để mở khóa phiên điều khiển.\n3. Khi bấm 'Đổi mã 6 số mới', mọi thiết bị đang đăng nhập trước đó sẽ bị đăng xuất ngay lập tức."
                         },
@@ -5301,19 +5398,19 @@ fun MineHostManage(vm: McViewModel, navigate: (SubPage) -> Unit) {
     ) {
         item(key = "daily_tools") {
             HostDisclosure("Vận hành server", "Điều khiển từ xa, tối ưu, quản lý tệp và cấu hình.") {
-                HostAction("Điều khiển từ xa", "Kết nối Telegram, Discord và Web nội bộ.", Icons.Outlined.Cloud) {
+                HostAction("Điều khiển từ xa", "Kết nối Telegram, Discord và Web nội bộ.", Icons.Rounded.Cloud) {
                     navigate(SubPage.Remote)
                 }
-                HostAction("Tối ưu & chạy nền", "RAM, chống lag, pin và nhiệt độ.", Icons.Outlined.Tune) {
+                HostAction("Tối ưu & chạy nền", "RAM, chống lag, pin và nhiệt độ.", Icons.Rounded.Tune) {
                     navigate(SubPage.Performance)
                 }
-                HostAction("Quản lý tệp", "World, mod, plugin và các tệp cấu hình.", Icons.Outlined.Folder) {
+                HostAction("Quản lý tệp", "World, mod, plugin và các tệp cấu hình.", Icons.Rounded.Folder) {
                     navigate(SubPage.Files)
                 }
-                HostAction("Cấu hình server", "Chỉnh server.properties và các thiết lập cơ bản.", Icons.Outlined.Settings) {
+                HostAction("Cấu hình server", "Chỉnh server.properties và các thiết lập cơ bản.", Icons.Rounded.Settings) {
                     navigate(SubPage.Properties)
                 }
-                HostAction("Dọn rác bộ nhớ tạm", "Xóa tệp tạm, APK cũ và log nén dư thừa để giải phóng bộ nhớ.", Icons.Outlined.CleaningServices) {
+                HostAction("Dọn rác bộ nhớ tạm", "Xóa tệp tạm, APK cũ và log nén dư thừa để giải phóng bộ nhớ.", Icons.Rounded.CleaningServices) {
                     vm.cleanAppStorageJunkOneTap()
                 }
             }
@@ -5367,35 +5464,68 @@ fun MineHostManage(vm: McViewModel, navigate: (SubPage) -> Unit) {
                     }
                 }
                 val colorOptions = listOf(
-                    com.mineserve.mobile.ui.theme.EyeCareColorPreset.SoftSlate to "Obsidian Tối",
-                    com.mineserve.mobile.ui.theme.EyeCareColorPreset.WarmMocha to "Đêm ấm",
-                    com.mineserve.mobile.ui.theme.EyeCareColorPreset.WarmPaperLight to "Giấy sáng"
+                    EyeCareColorPreset.SoftSlate to "Obsidian Tối",
+                    EyeCareColorPreset.WarmMocha to "Đêm ấm",
+                    EyeCareColorPreset.WarmPaperLight to "Giấy sáng"
                 )
                 colorOptions.chunked(2).forEach { pair ->
                     AdaptiveActionRow {
                         pair.forEach { (preset, label) ->
                             val selected = colorPreset == preset
-                            if (selected) {
-                                Button(
-                                    onClick = {
-                                        com.mineserve.mobile.ui.theme.AppUiSettings.setColorPreset(context, preset)
-                                        vm.notifyActionDone("Đã áp dụng bảng màu: $label")
-                                    },
-                                    shape = McShape.Control,
-                                    modifier = Modifier.weight(1f)
+                            val previewScheme = mineHostColorScheme(preset)
+                            Surface(
+                                onClick = {
+                                    com.mineserve.mobile.ui.theme.AppUiSettings.setColorPreset(context, preset)
+                                    vm.notifyActionDone("Đã áp dụng bảng màu: $label")
+                                },
+                                shape = McShape.Control,
+                                color = if (selected) {
+                                    MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.72f)
+                                } else {
+                                    MaterialTheme.colorScheme.surfaceContainerHigh
+                                },
+                                border = BorderStroke(
+                                    width = if (selected) 1.5.dp else 1.dp,
+                                    color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
+                                ),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .heightIn(min = 48.dp)
+                            ) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
-                                    Text(label, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                }
-                            } else {
-                                OutlinedButton(
-                                    onClick = {
-                                        com.mineserve.mobile.ui.theme.AppUiSettings.setColorPreset(context, preset)
-                                        vm.notifyActionDone("Đã áp dụng bảng màu: $label")
-                                    },
-                                    shape = McShape.Control,
-                                    modifier = Modifier.weight(1f)
-                                ) {
-                                    Text(label, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                                        listOf(previewScheme.background, previewScheme.surface, previewScheme.primary).forEach { swatch ->
+                                            Box(
+                                                modifier = Modifier
+                                                    .size(12.dp)
+                                                    .clip(CircleShape)
+                                                    .background(swatch)
+                                                    .border(0.75.dp, MaterialTheme.colorScheme.outline, CircleShape)
+                                            )
+                                        }
+                                    }
+                                    Text(
+                                        text = label,
+                                        fontWeight = FontWeight.SemiBold,
+                                        style = MaterialTheme.typography.labelLarge,
+                                        maxLines = 2,
+                                        overflow = TextOverflow.Ellipsis,
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                    if (selected) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.CheckCircle,
+                                            contentDescription = "Đang chọn",
+                                            tint = MaterialTheme.colorScheme.primary,
+                                            modifier = Modifier.size(18.dp)
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -5477,35 +5607,35 @@ fun MineHostManage(vm: McViewModel, navigate: (SubPage) -> Unit) {
                 HostAction(
                     "Môi trường Java",
                     "Cài đặt và chuyển đổi phiên bản Java tương thích với từng bản Minecraft.",
-                    Icons.Outlined.Memory,
+                    Icons.Rounded.Memory,
                     artKind = MinecraftArtKind.REDSTONE
                 ) { navigate(SubPage.EnvManager) }
 
                 HostAction(
                     "Chẩn đoán",
                     "Kiểm tra môi trường, cổng mạng, phiên bản Java và tự động sửa lỗi khởi động.",
-                    Icons.Outlined.HealthAndSafety,
+                    Icons.Rounded.HealthAndSafety,
                     artKind = MinecraftArtKind.REDSTONE
                 ) { navigate(SubPage.Diagnostics) }
 
                 HostAction(
                     "Báo cáo lỗi server",
                     "Phân tích nguyên nhân sập server bằng tiếng Việt dễ hiểu kèm nút sửa nhanh.",
-                    Icons.Outlined.BugReport,
+                    Icons.Rounded.BugReport,
                     artKind = MinecraftArtKind.CREEPER
                 ) { navigate(SubPage.CrashReports) }
 
                 HostAction(
                     "Lịch tự động",
                     "Tự động sao lưu/khởi động lại theo lịch và chống hệ thống Android tắt ngầm.",
-                    Icons.Outlined.Schedule,
+                    Icons.Rounded.Schedule,
                     artKind = MinecraftArtKind.REDSTONE
                 ) { navigate(SubPage.Automation) }
 
                 HostAction(
                     "Cài đặt nâng cao",
                     "Tùy chỉnh thông báo sự kiện, nguồn tải xuống, máy chủ FTP và cấu hình nâng cao.",
-                    Icons.Outlined.Settings,
+                    Icons.Rounded.Settings,
                     artKind = MinecraftArtKind.COMMAND_BLOCK
                 ) { navigate(SubPage.AppSettings) }
             }
@@ -5604,7 +5734,7 @@ fun MineHostManage(vm: McViewModel, navigate: (SubPage) -> Unit) {
                 ) {
                     Column(Modifier.padding(8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(
-                            "⚖️ TUYÊN BỐ BẢN QUYỀN (TRADEMARK DISCLAIMER):",
+                            "TUYÊN BỐ BẢN QUYỀN (TRADEMARK DISCLAIMER):",
                             fontWeight = FontWeight.SemiBold,
                             fontSize = 14.sp
                         )
@@ -5621,7 +5751,8 @@ fun MineHostManage(vm: McViewModel, navigate: (SubPage) -> Unit) {
                 if (showCrashLogModal) {
                     AlertDialog(
                         onDismissRequest = { showCrashLogModal = false },
-                        title = { Text("🛠️ Nhật Ký Lỗi Ứng Dụng (Crash Log)", fontWeight = FontWeight.SemiBold, fontSize = 15.sp) },
+                        shape = McShape.Dialog,
+                        title = { Text("Nhật Ký Lỗi Ứng Dụng (Crash Log)", fontWeight = FontWeight.SemiBold, fontSize = 15.sp) },
                         text = {
                             Column(
                                 modifier = Modifier.fillMaxWidth().heightIn(max = 320.dp).verticalScroll(rememberScrollState()),
@@ -5634,15 +5765,15 @@ fun MineHostManage(vm: McViewModel, navigate: (SubPage) -> Unit) {
                             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 TextButton(onClick = {
                                     clipboard.setText(AnnotatedString(crashLogText))
-                                    vm.notifyActionDone("📋 Đã sao chép nhật ký lỗi vào bộ nhớ tạm!")
+                                    vm.notifyActionDone("Đã sao chép nhật ký lỗi vào bộ nhớ tạm!")
                                 }) {
-                                    Text("📋 Sao chép")
+                                    Text("Sao chép")
                                 }
                                 TextButton(onClick = {
                                     vm.clearAppCrashLog()
                                     crashLogText = vm.readAppCrashLog()
                                 }) {
-                                    Text("🧹 Xóa log")
+                                    Text("Xóa log")
                                 }
                             }
                         },
@@ -5655,7 +5786,8 @@ fun MineHostManage(vm: McViewModel, navigate: (SubPage) -> Unit) {
                 if (showPrivacyModal) {
                     AlertDialog(
                         onDismissRequest = { showPrivacyModal = false },
-                        title = { Text("⚖️ Chính Sách Quyền Riêng Tư & Giấy Phép", fontWeight = FontWeight.SemiBold, fontSize = 15.sp) },
+                        shape = McShape.Dialog,
+                        title = { Text("Chính Sách Quyền Riêng Tư & Giấy Phép", fontWeight = FontWeight.SemiBold, fontSize = 15.sp) },
                         text = {
                             Column(
                                 modifier = Modifier.fillMaxWidth().heightIn(max = 340.dp).verticalScroll(rememberScrollState()),
@@ -5687,7 +5819,7 @@ fun MineHostManage(vm: McViewModel, navigate: (SubPage) -> Unit) {
                         },
                         confirmButton = {
                             TextButton(onClick = { uri.openUri("https://github.com/buiduchuy2010qn-prog/minehost-android/blob/main/PRIVACY.md") }) {
-                                Text("🌐 Xem trên GitHub")
+                                Text("Xem trên GitHub")
                             }
                         },
                         dismissButton = {
@@ -5750,34 +5882,45 @@ fun MineHostCrossplay(vm: McViewModel, onBack: () -> Unit) {
         "Chọn phiên bản Java — app kiểm tra thật xem Minecraft PE bản nào vào được (theo GeyserMC hiện hành), chỉ cho tạo khi chắc chắn chơi chung được."
     ) {
         item {
-            TextButton(onClick = onBack) { Text("← Quay lại Trang chủ") }
+            TextButton(
+                onClick = onBack,
+                modifier = Modifier.heightIn(min = 48.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp)
+                )
+                Spacer(Modifier.width(6.dp))
+                Text("Quay lại Trang chủ")
+            }
         }
 
         // 1. GIẢI THÍCH DỄ HIỂU VỀ SỰ KHÁC NHAU GIỮA SỐ PHIÊN BẢN BEDROCK (1.21.114) VÀ JAVA (1.21.4 / 1.21.11)
         item {
             HostCard(
-                "📖 Giải thích dễ hiểu: Cách để PC (Java) & Điện thoại (PE) vào chung 1 Map",
+                "Giải thích dễ hiểu: Cách để PC (Java) & Điện thoại (PE) vào chung 1 Map",
                 artKind = MinecraftArtKind.ENDER_EYE,
                 badgeText = "Quan trọng"
             ) {
                 Surface(
                     color = MaterialTheme.colorScheme.secondaryContainer,
-                    shape = RoundedCornerShape(12.dp),
+                    shape = McShape.Control,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(
-                            "📱 1. Máy Tính (Java) dùng cổng TCP, còn Điện Thoại (Bedrock PE) dùng cổng UDP (19132):\n" +
-                                "   → Server Java mặc định chỉ mở cổng TCP cho máy tính. Để điện thoại PE vào được, Server bắt buộc phải bật bộ cầu nối GeyserMC + Floodgate + ViaVersion.\n" +
-                                "   → Bấm nút '⚡ Cài Geyser + Floodgate + ViaVersion vào Server đang chọn' bên dưới (hoặc ngay tại Trang chủ) để App tự cài đặt và tự cấu hình!",
+                            "1. Máy Tính (Java) dùng cổng TCP, còn Điện Thoại (Bedrock PE) dùng cổng UDP (19132):\n" +
+                                "• Server Java mặc định chỉ mở cổng TCP cho máy tính. Để điện thoại PE vào được, Server bắt buộc phải bật bộ cầu nối GeyserMC + Floodgate + ViaVersion.\n" +
+                                "• Bấm nút 'Cài Geyser + Floodgate + ViaVersion vào Server đang chọn' bên dưới (hoặc ngay tại Trang chủ) để App tự cài đặt và tự cấu hình!",
                             fontSize = 14.sp,
                             lineHeight = 20.sp
                         )
                         HorizontalDivider()
                         Text(
-                            "💻 2. Khi đi qua đường hầm Playit.gg (4G / Khác Wi-Fi):\n" +
-                                "   → Máy tính PC nhập Địa chỉ IPv4 Số + Cổng TCP (Ví dụ: 147.185.221.216:18020).\n" +
-                                "   → Điện thoại PE nhập Địa chỉ IPv4 Số vào ô Server Address và nhập Cổng UDP riêng của PE vào ô Port!",
+                            "2. Khi đi qua đường hầm Playit.gg (4G / Khác Wi-Fi):\n" +
+                                "• Máy tính PC nhập Địa chỉ IPv4 Số + Cổng TCP (Ví dụ: 147.185.221.216:18020).\n" +
+                                "• Điện thoại PE nhập Địa chỉ IPv4 Số vào ô Server Address và nhập Cổng UDP riêng của PE vào ô Port!",
                             fontSize = 14.sp,
                             lineHeight = 20.sp,
                             color = MaterialTheme.colorScheme.primary,
@@ -5791,7 +5934,7 @@ fun MineHostCrossplay(vm: McViewModel, onBack: () -> Unit) {
         // 2. BỘ TÙY CHỈNH TỰ DO PHIÊN BẢN SERVER CHƠI CHUNG
         item {
             HostCard(
-                "🛠️ Cài Cầu Nối PE Vào Server Hiện Tại Hoặc Tạo Server Mới",
+                "Cài Cầu Nối PE Vào Server Hiện Tại Hoặc Tạo Server Mới",
                 artKind = MinecraftArtKind.COMMAND_BLOCK,
                 badgeText = "Tự động 100%"
             ) {
@@ -5808,27 +5951,27 @@ fun MineHostCrossplay(vm: McViewModel, onBack: () -> Unit) {
                     )
                     Surface(
                         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
-                        shape = RoundedCornerShape(10.dp),
+                        shape = McShape.Control,
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text(
-                                "📊 Trạng thái thực tế của '${active.name}' (5 giai đoạn):",
+                                "Trạng thái thực tế của '${active.name}' (5 giai đoạn):",
                                 fontWeight = FontWeight.SemiBold,
                                 fontSize = 14.sp
                             )
                             Text(
-                                "1. Đã cài: ${if (crossplayStatus.isInstalledAndValid) "✅ Hợp lệ" else "❌ Chưa cài / Thiếu file"}  •  " +
-                                    "2. Cần restart: ${if (crossplayStatus.needsRestart) "⚠️ Có" else "🟢 Không"}\n" +
-                                    "3. Đã load: ${if (crossplayStatus.isRuntimeLoaded) "🟢 Đã nạp" else "⚪ Chưa nạp"}  •  " +
-                                    "4. Nghe cổng UDP $bedrockPort: ${if (crossplayStatus.isListeningOnPort) "🟢 Đang mở" else "⚪ Chưa mở"}  •  " +
-                                    "5. Đã kiểm tra: ${if (crossplayStatus.isVerifiedReachable) "✅ Phản hồi RakNet" else "⚪ Chưa kiểm tra"}",
+                                "1. Đã cài: ${if (crossplayStatus.isInstalledAndValid) "Hợp lệ" else "Chưa cài / Thiếu file"}  •  " +
+                                    "2. Cần restart: ${if (crossplayStatus.needsRestart) "Có" else "Không"}\n" +
+                                    "3. Đã load: ${if (crossplayStatus.isRuntimeLoaded) "Đã nạp" else "Chưa nạp"}  •  " +
+                                    "4. Nghe cổng UDP $bedrockPort: ${if (crossplayStatus.isListeningOnPort) "Đang mở" else "Chưa mở"}  •  " +
+                                    "5. Đã kiểm tra: ${if (crossplayStatus.isVerifiedReachable) "Phản hồi RakNet" else "Chưa kiểm tra"}",
                                 fontSize = 14.sp,
                                 lineHeight = 20.sp
                             )
                             if (crossplayStatus.missingDependencies.isNotEmpty()) {
                                 Text(
-                                    "⚠️ Thiếu thành phần: ${crossplayStatus.missingDependencies.joinToString(", ")}",
+                                    "Thiếu thành phần: ${crossplayStatus.missingDependencies.joinToString(", ")}",
                                     fontSize = 14.sp,
                                     color = MaterialTheme.colorScheme.error,
                                     fontWeight = FontWeight.Medium
@@ -5836,7 +5979,7 @@ fun MineHostCrossplay(vm: McViewModel, onBack: () -> Unit) {
                             }
                             if (crossplayStatus.loadErrorDetail != null) {
                                 Text(
-                                    "⚠️ Lỗi runtime: ${crossplayStatus.loadErrorDetail}",
+                                    "Lỗi runtime: ${crossplayStatus.loadErrorDetail}",
                                     fontSize = 14.sp,
                                     color = MaterialTheme.colorScheme.error,
                                     fontWeight = FontWeight.Medium
@@ -5876,7 +6019,7 @@ fun MineHostCrossplay(vm: McViewModel, onBack: () -> Unit) {
                                         onCheckedChange = { confirmOfflineAuthChange = it }
                                     )
                                     Text(
-                                        "⚠️ Xác nhận hiểu tác động: Đổi sang online-mode=false sẽ tắt kiểm tra tài khoản Mojang/Microsoft và đổi UUID người chơi nếu chưa dùng plugin bảo vệ mật khẩu.",
+                                        "Xác nhận hiểu tác động: Đổi sang online-mode=false sẽ tắt kiểm tra tài khoản Mojang/Microsoft và đổi UUID người chơi nếu chưa dùng plugin bảo vệ mật khẩu.",
                                         fontSize = 14.sp,
                                         lineHeight = 20.sp,
                                         color = MaterialTheme.colorScheme.error,
@@ -5896,15 +6039,15 @@ fun MineHostCrossplay(vm: McViewModel, onBack: () -> Unit) {
                             )
                         },
                         enabled = !isInstalling && !isDownloadingCore && activeCrossCheck?.supported == true && (!preferOfflineAuth || confirmOfflineAuthChange),
-                        shape = RoundedCornerShape(12.dp),
+                        shape = McShape.Control,
                         modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp)
                     ) {
                         Text(
                             when {
-                                isInstalling -> "⏳ Đang cài giao dịch staging vào '${active.name}'..."
-                                crossplayStatus.isInstalledAndValid && crossplayStatus.needsRestart -> "🔄 Cài lại / Khởi động lại '${active.name}' để nạp Geyser"
-                                crossplayStatus.isInstalledAndValid -> "✅ Đã cài hợp lệ vào '${active.name}' (Bấm để cài lại / cập nhật)"
-                                else -> "📲 BẬT CHƠI CHUNG PC + PE CHO SERVER '${active.name.uppercase()}' NGAY"
+                                isInstalling -> "Đang cài giao dịch staging vào '${active.name}'..."
+                                crossplayStatus.isInstalledAndValid && crossplayStatus.needsRestart -> "Cài lại / Khởi động lại '${active.name}' để nạp Geyser"
+                                crossplayStatus.isInstalledAndValid -> "Đã cài hợp lệ vào '${active.name}' (Bấm để cài lại / cập nhật)"
+                                else -> "BẬT CHƠI CHUNG PC + PE CHO SERVER '${active.name.uppercase()}' NGAY"
                             },
                             fontWeight = FontWeight.SemiBold,
                             fontSize = 14.sp
@@ -5958,7 +6101,7 @@ fun MineHostCrossplay(vm: McViewModel, onBack: () -> Unit) {
                 )
                 val geyserJavaTarget = com.mineserve.mobile.server.CrossplayCompat.lastKnownInfo().javaTarget
                 val presetCrossVersions = listOf(
-                    "1.21.11" to "🌟 Khuyên dùng",
+                    "1.21.11" to "Khuyên dùng",
                     geyserJavaTarget to "Mới nhất (Fabric/NeoForge chỉ bản này)",
                     "1.21.4" to "Ổn định",
                     "1.21.1" to "Nhiều plugin",
@@ -6044,9 +6187,9 @@ fun MineHostCrossplay(vm: McViewModel, onBack: () -> Unit) {
                 ) {
                     Text(
                         when {
-                            isDownloadingCore -> "⏳ Đang tạo Server (${downloadProgress.percent}% • ${downloadProgress.speedText})..."
-                            isInstalling -> "⏳ Đang cài Geyser + Floodgate + ViaVersion..."
-                            else -> "➕ Tạo Server Chơi Chung Mới (${selectedCrossCore.displayName} $selectedCrossVer)"
+                            isDownloadingCore -> "Đang tạo Server (${downloadProgress.percent}% • ${downloadProgress.speedText})..."
+                            isInstalling -> "Đang cài Geyser + Floodgate + ViaVersion..."
+                            else -> "Tạo Server Chơi Chung Mới (${selectedCrossCore.displayName} $selectedCrossVer)"
                         },
                         fontWeight = FontWeight.SemiBold,
                         fontSize = 14.sp
@@ -6065,17 +6208,17 @@ fun MineHostCrossplay(vm: McViewModel, onBack: () -> Unit) {
             val pcTcpPort = playitState.publicAddress.substringAfterLast(":", "")
             val peUdpPort = playitState.bedrockAddress.substringAfterLast(":", bedrockPort.toString())
             HostCard(
-                "🌐 Tóm Tắt Địa Chỉ Cho PC (Java) & Điện Thoại (PE)",
+                "Tóm Tắt Địa Chỉ Cho PC (Java) & Điện Thoại (PE)",
                 artKind = MinecraftArtKind.DIAMOND_SWORD,
                 badgeText = "TCP + UDP"
             ) {
                 Surface(
                     color = MaterialTheme.colorScheme.secondaryContainer,
-                    shape = RoundedCornerShape(12.dp),
+                    shape = McShape.Control,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text("🏠 A. KHI CHƠI CÙNG WI-FI / HOTSPOT:", fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                        Text("A. KHI CHƠI CÙNG WI-FI / HOTSPOT:", fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
                         Text("• Máy tính PC (Java): ${lanIp.ifBlank { "192.168.1.x" }}:$port", fontSize = 14.sp, fontWeight = FontWeight.Medium)
                         Text("• Điện thoại PE (Bedrock): IP ${lanIp.ifBlank { "192.168.1.x" }} • Port: $bedrockPort", fontSize = 14.sp, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.primary)
                         Text("• Trên chính điện thoại này: IP 127.0.0.1 • Port: $bedrockPort (PE) hoặc $port (Java)", fontSize = 14.sp)
@@ -6084,12 +6227,12 @@ fun MineHostCrossplay(vm: McViewModel, onBack: () -> Unit) {
 
                 Surface(
                     color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
-                    shape = RoundedCornerShape(12.dp),
+                    shape = McShape.Control,
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text("🌍 B. KHI CHƠI QUA ĐƯỜNG HẦM PLAYIT.GG (4G / KHÁC WI-FI):", fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = MaterialTheme.colorScheme.primary)
+                        Text("B. KHI CHƠI QUA ĐƯỜNG HẦM PLAYIT.GG (4G / KHÁC WI-FI):", fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = MaterialTheme.colorScheme.primary)
                         Text(
                             "• Máy tính PC / Pojav (Java - TCP): ${playitState.publicAddress.ifBlank { if (pcIpv4Host != null && pcTcpPort.isNotBlank()) "$pcIpv4Host:$pcTcpPort" else "Hãy bật Playit.gg ở Trang chủ" }}",
                             fontSize = 14.sp,
@@ -6110,12 +6253,12 @@ fun MineHostCrossplay(vm: McViewModel, onBack: () -> Unit) {
                                         vm.createPlayitBedrockTunnel(bedrockPort)
                                     }
                                 },
-                                shape = RoundedCornerShape(10.dp),
-                                modifier = Modifier.weight(1f)
+                                shape = McShape.Control,
+                                modifier = Modifier.weight(1f).heightIn(min = 48.dp)
                             ) {
                                 Text(
-                                    if (!playitState.isRunning) "🚀 Bật Playit.gg ngay"
-                                    else "📱 Mở cổng Bedrock UDP ($bedrockPort)",
+                                    if (!playitState.isRunning) "Bật Playit.gg ngay"
+                                    else "Mở cổng Bedrock UDP ($bedrockPort)",
                                     fontSize = 14.sp,
                                     fontWeight = FontWeight.SemiBold
                                 )
@@ -6125,11 +6268,12 @@ fun MineHostCrossplay(vm: McViewModel, onBack: () -> Unit) {
                                     onClick = {
                                         val copyIp = peIpv4Host ?: playitState.bedrockAddress.substringBeforeLast(":")
                                         clipboard.setText(AnnotatedString(copyIp))
-                                        vm.notifyActionDone("📱 Đã chép Địa chỉ PE: $copyIp (Cổng UDP PE là: $peUdpPort)")
+                                        vm.notifyActionDone("Đã chép Địa chỉ PE: $copyIp (Cổng UDP PE là: $peUdpPort)")
                                     },
-                                    shape = RoundedCornerShape(10.dp)
+                                    shape = McShape.Control,
+                                    modifier = Modifier.heightIn(min = 48.dp)
                                 ) {
-                                    Text("📋 Chép Địa Chỉ PE", fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                                    Text("Chép Địa Chỉ PE", fontSize = 14.sp, fontWeight = FontWeight.Medium)
                                 }
                             }
                         }

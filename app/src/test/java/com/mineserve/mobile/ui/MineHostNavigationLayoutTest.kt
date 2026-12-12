@@ -12,16 +12,17 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material.icons.rounded.Computer
 import androidx.compose.material.icons.rounded.Dns
 import androidx.compose.material.icons.rounded.Extension
 import androidx.compose.material.icons.rounded.Group
 import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Smartphone
 import androidx.compose.material.icons.rounded.Speed
+import androidx.compose.material.icons.rounded.Terminal
 import androidx.compose.material.icons.rounded.Thermostat
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.ui.Alignment
@@ -37,10 +38,14 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.mineserve.mobile.data.ServerCore
 import com.mineserve.mobile.ui.components.MhBentoMetricCard
+import com.mineserve.mobile.ui.components.MhBentoPairRow
 import com.mineserve.mobile.ui.components.MhCard
 import com.mineserve.mobile.ui.components.MhCopyAddressRow
 import com.mineserve.mobile.ui.components.MhEngineOptionCard
@@ -208,7 +213,7 @@ class MineHostNavigationLayoutTest {
     @Test fun longActionsStackWithoutClippingOnSmallPhone() {
         show(fontScale = 1.5f) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                HostAction("world_sinh_ton_cua_nhom_ban_2026", "Đang sử dụng · Java · 128 MB", Icons.Outlined.Public) {}
+                HostAction("world_sinh_ton_cua_nhom_ban_2026", "Đang sử dụng · Java · 128 MB", Icons.Rounded.Public) {}
                 AdaptiveActionRow {
                     Button(onClick = {}, modifier = Modifier.weight(1f)) { Text("Sao lưu thế giới hiện tại") }
                     OutlinedButton(onClick = {}, modifier = Modifier.weight(1f)) { Text("Xuất bản sao lưu ZIP") }
@@ -237,7 +242,21 @@ class MineHostNavigationLayoutTest {
                 semantic.onWarning to semantic.warning,
                 semantic.onWarningContainer to semantic.warningContainer,
                 semantic.onRust to semantic.rust,
-                semantic.onRustContainer to semantic.rustContainer
+                semantic.onRustContainer to semantic.rustContainer,
+                semantic.terminalText to semantic.terminalBg,
+                semantic.terminalMuted to semantic.terminalBg,
+                semantic.terminalCmd to semantic.terminalBg,
+                semantic.terminalError to semantic.terminalBg,
+                semantic.terminalWarn to semantic.terminalBg,
+                semantic.terminalInfo to semantic.terminalBg,
+                semantic.terminalAccent to semantic.terminalBg,
+                semantic.terminalText to semantic.terminalSurface,
+                semantic.terminalMuted to semantic.terminalSurface,
+                semantic.terminalCmd to semantic.terminalSurface,
+                semantic.terminalError to semantic.terminalSurface,
+                semantic.terminalWarn to semantic.terminalSurface,
+                semantic.terminalInfo to semantic.terminalSurface,
+                semantic.terminalAccent to semantic.terminalSurface
             ).forEach { (text, background) ->
                 val a = text.luminance()
                 val b = background.luminance()
@@ -351,13 +370,208 @@ class MineHostNavigationLayoutTest {
         assertTextFits()
     }
 
+    @Composable
+    private fun RenderActiveHome() {
+        val sem = MaterialTheme.mineHostColors
+        MineHostNavigation(
+            title = "Máy chủ",
+            serverName = "Pumpkin Survival",
+            tab = McTab.Dashboard,
+            page = null,
+            onTab = {},
+            onNavigate = {},
+            liveStatusPillText = "20.0 TPS · 37°C",
+            liveStatusState = 2
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                MhCard(borderColor = sem.success.copy(alpha = 0.6f)) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        MhStatusBadge(
+                            label = "Đang chạy",
+                            accent = sem.success,
+                            container = sem.successContainer,
+                            contentColor = sem.onSuccessContainer,
+                            pulsing = false
+                        )
+                        Text(
+                            text = "Pumpkin · 0% Java",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = sem.rust
+                        )
+                    }
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(48.dp)
+                                .clip(RoundedCornerShape(13.dp))
+                                .background(MaterialTheme.colorScheme.surfaceContainer)
+                                .border(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.72f), RoundedCornerShape(13.dp)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            CoreBrandLogo(core = ServerCore.Pumpkin, size = 36.dp)
+                        }
+                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Text("Pumpkin Survival", style = MaterialTheme.typography.titleLarge, maxLines = 2)
+                            Text(
+                                "Rust ARM64 · 1.21.11 · :25565",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = sem.rust,
+                                maxLines = 2
+                            )
+                        }
+                    }
+                    Button(
+                        onClick = {},
+                        colors = ButtonDefaults.buttonColors(containerColor = sem.rust, contentColor = sem.onRust),
+                        shape = com.mineserve.mobile.ui.theme.McShape.Control,
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                    ) {
+                        Icon(Icons.Rounded.PlayArrow, null, modifier = Modifier.size(20.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text("Bật Server Rust", maxLines = 1)
+                    }
+                }
+
+                MhBentoPairRow(
+                    first = { cardMod ->
+                        MhBentoMetricCard(
+                            label = "TPS nhịp game",
+                            value = "20.0",
+                            icon = Icons.Rounded.Speed,
+                            accentColor = sem.success,
+                            sparklineSamples = listOf(19.6f, 19.9f, 20.0f, 19.8f, 20.0f, 20.0f),
+                            sparklineMax = 20f,
+                            modifier = cardMod
+                        )
+                    },
+                    second = { cardMod ->
+                        MhBentoMetricCard(
+                            label = "RAM (Rust)",
+                            value = "54 MB",
+                            icon = Icons.Rounded.Memory,
+                            accentColor = sem.rust,
+                            sparklineSamples = listOf(48f, 52f, 55f, 54f, 53f, 54f),
+                            sparklineMax = 256f,
+                            modifier = cardMod
+                        )
+                    }
+                )
+                MhBentoPairRow(
+                    first = { cardMod ->
+                        MhBentoMetricCard(
+                            label = "Người chơi",
+                            value = "4",
+                            icon = Icons.Rounded.Group,
+                            accentColor = MaterialTheme.colorScheme.primary,
+                            modifier = cardMod
+                        )
+                    },
+                    second = { cardMod ->
+                        MhBentoMetricCard(
+                            label = "Nhiệt độ & Pin",
+                            value = "37°C · 84%",
+                            icon = Icons.Rounded.Thermostat,
+                            accentColor = sem.success,
+                            modifier = cardMod
+                        )
+                    }
+                )
+
+                MhCard {
+                    MhSectionHeader(
+                        title = "Kết nối & Mời bạn",
+                        subtitle = "Chơi từ xa qua Playit.gg",
+                        trailing = {
+                            MhStatusBadge(
+                                label = "Playit Online",
+                                accent = sem.success,
+                                container = sem.successContainer,
+                                contentColor = sem.onSuccessContainer
+                            )
+                        }
+                    )
+                    MhCopyAddressRow(
+                        platformLabel = "Java / Máy tính",
+                        address = "sample-host.gl.joinmc.link:25565",
+                        fallbackText = "Chưa có IP",
+                        icon = Icons.Rounded.Computer,
+                        subtitle = "Tên miền chuẩn Playit (TCP 25565)",
+                        onCopy = {}
+                    )
+                    MhCopyAddressRow(
+                        platformLabel = "Bedrock / Điện thoại (PE)",
+                        address = "147.185.221.20:19132",
+                        fallbackText = "Chưa có IP",
+                        icon = Icons.Rounded.Smartphone,
+                        subtitle = "Cổng UDP: 19132",
+                        onCopy = {}
+                    )
+                    AdaptiveActionRow {
+                        Button(
+                            onClick = {},
+                            shape = com.mineserve.mobile.ui.theme.McShape.Control,
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Icon(Icons.Rounded.Share, null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text("Chia sẻ thẻ mời", maxLines = 1)
+                        }
+                        OutlinedButton(
+                            onClick = {},
+                            shape = com.mineserve.mobile.ui.theme.McShape.Control,
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Icon(Icons.Rounded.Tune, null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text("Thiết lập mạng", maxLines = 1)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     @Test fun v320HomeActiveDarkFitsAndRenders() {
+        show(dark = true) { RenderActiveHome() }
+        screenshot("v320-home-active-dark")
+        assertTextFits()
+    }
+
+    @Test fun v340HomeActiveDarkLargeFontFitsAndRenders() {
+        show(dark = true, fontScale = 1.4f) { RenderActiveHome() }
+        screenshot("v340-home-active-dark-140")
+        assertTextFits()
+    }
+
+    @Test fun v340HomeActiveLightFitsAndRenders() {
+        show(dark = false) { RenderActiveHome() }
+        screenshot("v340-home-active-light")
+        assertTextFits()
+    }
+
+    @Test fun v340ConsoleDarkOpsFitsAndRenders() {
         show(dark = true) {
             val sem = MaterialTheme.mineHostColors
             MineHostNavigation(
-                title = "Máy chủ",
+                title = "Bảng điều khiển",
                 serverName = "Pumpkin Survival",
-                tab = McTab.Dashboard,
+                tab = McTab.Terminal,
                 page = null,
                 onTab = {},
                 onNavigate = {},
@@ -371,155 +585,90 @@ class MineHostNavigationLayoutTest {
                         .padding(horizontal = 16.dp, vertical = 12.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    MhCard(borderColor = sem.success.copy(alpha = 0.6f)) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(com.mineserve.mobile.ui.theme.McShape.Card)
+                            .background(sem.terminalSurface)
+                            .border(1.dp, sem.terminalBorder, com.mineserve.mobile.ui.theme.McShape.Card)
+                            .padding(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.SpaceBetween,
                             modifier = Modifier.fillMaxWidth()
                         ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Icon(Icons.Rounded.Terminal, null, tint = sem.terminalCmd, modifier = Modifier.size(18.dp))
+                                Text(
+                                    "Console Obsidian Ops",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = sem.terminalText
+                                )
+                            }
                             MhStatusBadge(
-                                label = "Đang chạy",
-                                accent = sem.success,
+                                label = "Trực tuyến",
+                                accent = sem.terminalCmd,
                                 container = sem.successContainer,
                                 contentColor = sem.onSuccessContainer,
                                 pulsing = false
                             )
-                            Text(
-                                text = "Pumpkin · 0% Java",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = sem.rust
-                            )
                         }
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                            modifier = Modifier.fillMaxWidth()
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(com.mineserve.mobile.ui.theme.McShape.Control)
+                                .background(sem.terminalBg)
+                                .border(1.dp, sem.terminalBorder, com.mineserve.mobile.ui.theme.McShape.Control)
+                                .padding(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(48.dp)
-                                    .clip(RoundedCornerShape(13.dp))
-                                    .background(MaterialTheme.colorScheme.surfaceContainer)
-                                    .border(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.72f), RoundedCornerShape(13.dp)),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                CoreBrandLogo(core = ServerCore.Pumpkin, size = 36.dp)
-                            }
-                            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                Text("Pumpkin Survival", style = MaterialTheme.typography.titleLarge, maxLines = 2)
+                            listOf(
+                                "[14:20:01 CMD] > say Server Rust da san sang" to sem.terminalCmd,
+                                "[14:20:02 INFO] Done (0.18s) Listening on 0.0.0.0:25565" to sem.terminalInfo,
+                                "[14:20:03 WARN] Geyser UDP 19132 dang cho ket noi PE" to sem.terminalWarn,
+                                "[14:20:04 ERR] Kiem tra goi tin tre 42ms" to sem.terminalError,
+                                "[14:20:05 UUID] Player HuyVN (UUID d91a) da vao map" to sem.terminalAccent,
+                                "[14:20:06 OUT] TPS on dinh 20.0 · 4/20 nguoi choi" to sem.terminalText,
+                                "[14:20:07 DBG] Memory footprint: 54 MB RSS (ARM64)" to sem.terminalMuted
+                            ).forEach { (line, lineColor) ->
                                 Text(
-                                    "Rust ARM64 · 1.21.11 · :25565",
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = sem.rust,
-                                    maxLines = 2
+                                    text = line,
+                                    color = lineColor,
+                                    fontFamily = FontFamily.Monospace,
+                                    fontSize = 12.sp,
+                                    lineHeight = 16.sp
                                 )
                             }
                         }
-                        Button(
-                            onClick = {},
-                            colors = ButtonDefaults.buttonColors(containerColor = sem.rust, contentColor = sem.onRust),
-                            shape = com.mineserve.mobile.ui.theme.McShape.Control,
-                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                        ) {
-                            Icon(Icons.Rounded.PlayArrow, null, modifier = Modifier.size(20.dp))
-                            Spacer(Modifier.width(6.dp))
-                            Text("Bật Server Rust", maxLines = 1)
-                        }
-                    }
-
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                        MhBentoMetricCard(
-                            label = "TPS nhịp game",
-                            value = "20.0",
-                            icon = Icons.Rounded.Speed,
-                            accentColor = sem.success,
-                            sparklineSamples = listOf(19.6f, 19.9f, 20.0f, 19.8f, 20.0f, 20.0f),
-                            sparklineMax = 20f,
-                            modifier = Modifier.weight(1f)
-                        )
-                        MhBentoMetricCard(
-                            label = "RAM (Rust)",
-                            value = "54 MB",
-                            icon = Icons.Rounded.Memory,
-                            accentColor = sem.rust,
-                            sparklineSamples = listOf(48f, 52f, 55f, 54f, 53f, 54f),
-                            sparklineMax = 256f,
-                            modifier = Modifier.weight(1f)
-                        )
-                    }
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                        MhBentoMetricCard(
-                            label = "Người chơi",
-                            value = "4",
-                            icon = Icons.Rounded.Group,
-                            accentColor = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.weight(1f)
-                        )
-                        MhBentoMetricCard(
-                            label = "Nhiệt độ & Pin",
-                            value = "37°C · 84%",
-                            icon = Icons.Rounded.Thermostat,
-                            accentColor = sem.success,
-                            modifier = Modifier.weight(1f)
-                        )
-                    }
-
-                    MhCard {
-                        MhSectionHeader(
-                            title = "Kết nối & Mời bạn",
-                            subtitle = "Chơi từ xa qua Playit.gg",
-                            trailing = {
-                                MhStatusBadge(
-                                    label = "Playit Online",
-                                    accent = sem.success,
-                                    container = sem.successContainer,
-                                    contentColor = sem.onSuccessContainer
-                                )
-                            }
-                        )
-                        MhCopyAddressRow(
-                            platformLabel = "Java / Máy tính",
-                            address = "sample-host.gl.joinmc.link:25565",
-                            fallbackText = "Chưa có IP",
-                            icon = Icons.Rounded.Computer,
-                            subtitle = "Tên miền chuẩn Playit (TCP 25565)",
-                            onCopy = {}
-                        )
-                        MhCopyAddressRow(
-                            platformLabel = "Bedrock / Điện thoại (PE)",
-                            address = "147.185.221.20:19132",
-                            fallbackText = "Chưa có IP",
-                            icon = Icons.Rounded.Smartphone,
-                            subtitle = "Cổng UDP: 19132",
-                            onCopy = {}
-                        )
                         AdaptiveActionRow {
-                            Button(
+                            OutlinedButton(
                                 onClick = {},
-                                shape = com.mineserve.mobile.ui.theme.McShape.Control,
-                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
-                                modifier = Modifier.weight(1f)
+                                shape = com.mineserve.mobile.ui.theme.McShape.ControlCompact,
+                                border = androidx.compose.foundation.BorderStroke(1.dp, sem.terminalBorder),
+                                modifier = Modifier.weight(1f).heightIn(min = 44.dp)
                             ) {
-                                Icon(Icons.Rounded.Share, null, modifier = Modifier.size(18.dp))
-                                Spacer(Modifier.width(6.dp))
-                                Text("Chia sẻ thẻ mời", maxLines = 1)
+                                Text("Lưu thế giới", color = sem.terminalCmd, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                             }
                             OutlinedButton(
                                 onClick = {},
-                                shape = com.mineserve.mobile.ui.theme.McShape.Control,
-                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
-                                modifier = Modifier.weight(1f)
+                                shape = com.mineserve.mobile.ui.theme.McShape.ControlCompact,
+                                border = androidx.compose.foundation.BorderStroke(1.dp, sem.terminalBorder),
+                                modifier = Modifier.weight(1f).heightIn(min = 44.dp)
                             ) {
-                                Icon(Icons.Rounded.Tune, null, modifier = Modifier.size(18.dp))
-                                Spacer(Modifier.width(6.dp))
-                                Text("Thiết lập mạng", maxLines = 1)
+                                Text("Danh sách", color = sem.terminalInfo, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                             }
                         }
                     }
                 }
             }
         }
-        screenshot("v320-home-active-dark")
+        screenshot("v340-console-dark-ops")
         assertTextFits()
     }
 }

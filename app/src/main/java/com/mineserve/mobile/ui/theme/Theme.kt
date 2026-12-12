@@ -15,6 +15,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -242,6 +243,7 @@ fun MineServeMobileTheme(
 
     val activeColorScheme = mineHostColorScheme(colorPreset)
     val semanticColors = mineHostSemanticColors(colorPreset)
+    val reducedMotion = remember(context) { isReducedMotionEnabled(context) }
     val view = LocalView.current
     if (!view.isInEditMode) {
         SideEffect {
@@ -260,7 +262,8 @@ fun MineServeMobileTheme(
         CompositionLocalProvider(
             LocalOverscrollConfiguration provides null,
             LocalDensity provides scaledDensity,
-            LocalMineHostColors provides semanticColors
+            LocalMineHostColors provides semanticColors,
+            LocalReducedMotion provides reducedMotion
         ) {
             content()
         }

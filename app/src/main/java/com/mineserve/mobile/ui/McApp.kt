@@ -20,7 +20,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.ui.unit.dp
+import com.mineserve.mobile.ui.theme.LocalReducedMotion
 import com.mineserve.mobile.ui.theme.McMotion
+import com.mineserve.mobile.ui.theme.McShape
 import com.mineserve.mobile.ui.theme.isReducedMotionEnabled
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.TextButton
@@ -83,7 +85,7 @@ import com.mineserve.mobile.ui.screens.CrashReportDialog
 import com.mineserve.mobile.ui.screens.WorldImportScreen
 import com.mineserve.mobile.ui.screens.WorldsScreen
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 
 /** 子页面类型（从设置页进入的二级页面） */
 enum class SubPage { Properties, Network, Backup, WorldManage, WorldImport, DownloadHelp, MtGuide, KeepAlive, OpLevelGuide, Diagnostics, Plugins, ServerIcon, CrashReports, WidgetSettings, Mcp, EnvManager, Ftp, FrpProfileEditor, More, Automation, Cores, ServerList, PlayerList, AppSettings, Crossplay, Files, Console, Remote, Performance, WorldRules, PlayerTools, AddonTools }
@@ -160,7 +162,7 @@ fun McApp() {
             showLogs = false
             subPage = null
             tab = McTab.Dashboard
-            snackbars.showInstantSnackbar("✅ Đã tải xong「$newServerName」! Đã chuyển về mục Khởi động Server.")
+            snackbars.showInstantSnackbar("Đã tải xong「$newServerName」! Đã chuyển về mục Khởi động Server.")
         }
     }
 
@@ -247,7 +249,7 @@ fun McApp() {
         }
     ) { padding ->
         val currentRoute = Triple(showLogs, subPage, tab)
-        val reducedMotion = remember(appContext) { isReducedMotionEnabled(appContext) }
+        val reducedMotion = LocalReducedMotion.current || remember(appContext) { isReducedMotionEnabled(appContext) }
         AnimatedContent(
             targetState = currentRoute,
             modifier = Modifier
@@ -433,6 +435,8 @@ fun McApp() {
         eulaRequest?.let { requestedDir ->
             AlertDialog(
                 onDismissRequest = vm::dismissEula,
+                shape = McShape.Dialog,
+                containerColor = MaterialTheme.colorScheme.surface,
                 title = { Text("Minecraft EULA") },
                 text = {
                     androidx.compose.foundation.layout.Column {
@@ -486,7 +490,7 @@ private fun ToolSubPage(onBack: () -> Unit, content: @Composable () -> Unit) {
             onClick = onBack,
             modifier = Modifier.padding(horizontal = 8.dp).heightIn(min = 48.dp)
         ) {
-            Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = null)
+            Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = null)
             Text("Quay lại", modifier = Modifier.padding(start = 8.dp))
         }
         Box(modifier = Modifier.weight(1f)) {

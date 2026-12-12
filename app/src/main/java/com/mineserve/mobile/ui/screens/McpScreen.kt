@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -25,6 +26,7 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
@@ -155,7 +157,7 @@ fun McpScreen(vm: McViewModel, onBack: () -> Unit) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(stringResource(R.string.mcp_enable), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                        Text(stringResource(R.string.mcp_enable_desc), fontSize = 11.sp, color = Muted)
+                        Text(stringResource(R.string.mcp_enable_desc), fontSize = 12.sp, color = Muted)
                     }
                     Switch(
                         checked = config.mcpEnabled,
@@ -176,7 +178,7 @@ fun McpScreen(vm: McViewModel, onBack: () -> Unit) {
                             .background(statusColor, CircleShape)
                     )
                     Spacer(Modifier.width(6.dp))
-                    Text(statusText, fontSize = 11.sp, color = Muted)
+                    Text(statusText, fontSize = 12.sp, color = Muted)
                 }
             }
 
@@ -189,7 +191,7 @@ fun McpScreen(vm: McViewModel, onBack: () -> Unit) {
                         Text(
                             if (config.mcpAllowLan) "Mọi thiết bị trong cùng mạng Wi-Fi/LAN đều có thể kết nối; hãy bảo mật mã khóa (Token)"
                             else "Chỉ truy cập trên chính thiết bị này (127.0.0.1)",
-                            fontSize = 11.sp,
+                            fontSize = 12.sp,
                             color = Muted
                         )
                     }
@@ -220,7 +222,7 @@ fun McpScreen(vm: McViewModel, onBack: () -> Unit) {
                     modifier = Modifier.fillMaxWidth()
                 )
                 Spacer(Modifier.height(4.dp))
-                Text(stringResource(R.string.mcp_port_hint), fontSize = 11.sp, color = Muted)
+                Text(stringResource(R.string.mcp_port_hint), fontSize = 12.sp, color = Muted)
             }
 
             McCard(title = stringResource(R.string.mcp_token)) {
@@ -236,8 +238,9 @@ fun McpScreen(vm: McViewModel, onBack: () -> Unit) {
                     Button(
                         onClick = { copyToClipboard(config.mcpToken) },
                         enabled = config.mcpToken.isNotEmpty(),
-                        colors = ButtonDefaults.buttonColors(containerColor = Indigo),
-                        shape = McShape.ControlCompact
+                        colors = ButtonDefaults.buttonColors(containerColor = Indigo, contentColor = MaterialTheme.colorScheme.onPrimary),
+                        shape = McShape.Control,
+                        modifier = Modifier.heightIn(min = 48.dp)
                     ) {
                         Text(stringResource(R.string.mcp_copy))
                     }
@@ -246,13 +249,14 @@ fun McpScreen(vm: McViewModel, onBack: () -> Unit) {
                         onClick = {
                             vm.updateConfig { it.copy(mcpToken = McpServerManager.generateToken()) }
                         },
-                        shape = McShape.ControlCompact
+                        shape = McShape.Control,
+                        modifier = Modifier.heightIn(min = 48.dp)
                     ) {
                         Text(stringResource(R.string.mcp_token_regenerate))
                     }
                 }
                 Spacer(Modifier.height(6.dp))
-                Text(stringResource(R.string.mcp_token_desc), fontSize = 11.sp, color = Muted)
+                Text(stringResource(R.string.mcp_token_desc), fontSize = 12.sp, color = Muted)
             }
 
             McCard(title = stringResource(R.string.mcp_endpoint)) {
@@ -263,14 +267,15 @@ fun McpScreen(vm: McViewModel, onBack: () -> Unit) {
                 Text(
                     if (config.mcpAllowLan) "Mọi thiết bị trong cùng mạng Wi-Fi/LAN đều có thể kết nối; hãy bảo mật mã khóa (Token)"
                     else "Chỉ truy cập trên chính thiết bị này (mặc định chỉ lắng nghe 127.0.0.1)",
-                    fontSize = 11.sp,
+                    fontSize = 12.sp,
                     color = Muted
                 )
                 Spacer(Modifier.height(6.dp))
                 Button(
                     onClick = { copyToClipboard(endpoint) },
-                    colors = ButtonDefaults.buttonColors(containerColor = Indigo),
-                    shape = McShape.Control
+                    colors = ButtonDefaults.buttonColors(containerColor = Indigo, contentColor = MaterialTheme.colorScheme.onPrimary),
+                    shape = McShape.Control,
+                    modifier = Modifier.heightIn(min = 48.dp)
                 ) {
                     Text(stringResource(R.string.mcp_copy))
                 }
@@ -280,7 +285,7 @@ fun McpScreen(vm: McViewModel, onBack: () -> Unit) {
                 Text(
                     if (config.mcpAllowLan) stringResource(R.string.mcp_client_config_desc)
                     else "Thêm đoạn cấu hình bên dưới vào ứng dụng MCP Client (chỉ truy cập trên máy này, địa chỉ cố định 127.0.0.1)",
-                    fontSize = 11.sp,
+                    fontSize = 12.sp,
                     color = Muted
                 )
                 Spacer(Modifier.height(6.dp))
@@ -296,29 +301,31 @@ fun McpScreen(vm: McViewModel, onBack: () -> Unit) {
   }
 }"""
                 SelectionContainer {
-                    Text(snippet, fontFamily = FontFamily.Monospace, fontSize = 10.sp, color = Muted)
+                    Text(snippet, fontFamily = FontFamily.Monospace, fontSize = 12.sp, color = Muted)
                 }
                 Spacer(Modifier.height(6.dp))
-                OutlinedButton(onClick = { copyToClipboard(snippet) }, shape = McShape.Control) {
+                OutlinedButton(onClick = { copyToClipboard(snippet) }, shape = McShape.Control, modifier = Modifier.heightIn(min = 48.dp)) {
                     Text(stringResource(R.string.mcp_copy))
                 }
             }
 
             McCard(title = stringResource(R.string.mcp_skill)) {
-                Text(stringResource(R.string.mcp_skill_desc), fontSize = 11.sp, color = Muted)
+                Text(stringResource(R.string.mcp_skill_desc), fontSize = 12.sp, color = Muted)
                 Spacer(Modifier.height(8.dp))
                 Row {
                     Button(
                         onClick = { skillExportLauncher.launch(McpSkillDoc.FILE_NAME) },
-                        colors = ButtonDefaults.buttonColors(containerColor = Indigo),
-                        shape = McShape.ControlCompact
+                        colors = ButtonDefaults.buttonColors(containerColor = Indigo, contentColor = MaterialTheme.colorScheme.onPrimary),
+                        shape = McShape.Control,
+                        modifier = Modifier.heightIn(min = 48.dp)
                     ) {
                         Text(stringResource(R.string.mcp_skill_export))
                     }
                     Spacer(Modifier.width(8.dp))
                     OutlinedButton(
                         onClick = { copyToClipboard(skillDoc) },
-                        shape = McShape.ControlCompact
+                        shape = McShape.Control,
+                        modifier = Modifier.heightIn(min = 48.dp)
                     ) {
                         Text(stringResource(R.string.mcp_skill_copy))
                     }
@@ -326,19 +333,19 @@ fun McpScreen(vm: McViewModel, onBack: () -> Unit) {
             }
 
             McCard(title = stringResource(R.string.mcp_tools)) {
-                Text(stringResource(R.string.mcp_tools_hint), fontSize = 11.sp, color = Muted)
+                Text(stringResource(R.string.mcp_tools_hint), fontSize = 12.sp, color = Muted)
                 Spacer(Modifier.height(8.dp))
                 McpToolCatalog.definitions().forEach { tool ->
                     Column(Modifier.padding(bottom = 8.dp)) {
                         Text(tool.name, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Indigo, fontFamily = FontFamily.Monospace)
-                        Text(tool.description, fontSize = 11.sp, color = Muted)
+                        Text(tool.description, fontSize = 12.sp, color = Muted)
                     }
                 }
             }
 
             Text(
                 stringResource(R.string.mcp_security_note),
-                fontSize = 11.sp,
+                fontSize = 12.sp,
                 color = Muted,
                 modifier = Modifier.padding(horizontal = McSpacing.Page, vertical = 4.dp)
             )

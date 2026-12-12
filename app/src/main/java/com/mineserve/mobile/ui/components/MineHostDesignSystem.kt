@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -40,6 +41,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -60,6 +62,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.text.font.FontWeight
@@ -77,6 +80,12 @@ import com.mineserve.mobile.ui.theme.McShape
 import com.mineserve.mobile.ui.theme.mineHostColors
 import com.mineserve.mobile.ui.theme.pressScale
 import kotlinx.coroutines.delay
+
+private val DECOR_EMOJI_REGEX = Regex("[\\p{So}\\u2600-\\u27BF\\uFE0F\\u200D]+")
+
+/** Strips decorative leading/inline emojis from backend labels so pure vector icons remain clean. */
+fun stripLeadingDecorEmoji(raw: String): String =
+    DECOR_EMOJI_REGEX.replace(raw, "").replace(Regex("\\s{2,}"), " ").trim()
 
 /**
  * Elevated flat surface card with hairline 1.dp border and optional tactile press feedback.
@@ -133,12 +142,8 @@ fun MhSectionHeader(
     trailing: (@Composable () -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
-    Row(
-        modifier = modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+    if (trailing == null) {
+        Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleMedium,
@@ -156,7 +161,30 @@ fun MhSectionHeader(
                 )
             }
         }
-        trailing?.invoke()
+        return
+    }
+    Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        TitleWithBadge(
+            title = {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+            },
+            badge = trailing
+        )
+        if (!subtitle.isNullOrBlank()) {
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
     }
 }
 
@@ -171,53 +199,46 @@ fun MhStatusBadge(
     modifier: Modifier = Modifier
 ) {
     val badgeShape = CircleShape
-    if (onClick != null) {
-        Surface(
-            onClick = onClick,
-            shape = badgeShape,
-            color = container,
-            border = BorderStroke(1.dp, accent.copy(alpha = 0.36f)),
-            modifier = modifier
+    val pillContent: @Composable () -> Unit = {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(5.dp),
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(5.dp),
-                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
-            ) {
-                LiveStatusDot(color = accent, active = pulsing, size = 7.dp)
-                Text(
-                    text = label,
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = contentColor,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
+            LiveStatusDot(color = accent, active = pulsing, size = 7.dp)
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = contentColor,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
+    if (onClick != null) {
+        Box(
+            modifier = modifier
+                .heightIn(min = 48.dp)
+                .clip(badgeShape)
+                .clickable(onClick = onClick),
+            contentAlignment = Alignment.Center
+        ) {
+            Surface(
+                shape = badgeShape,
+                color = container,
+                border = BorderStroke(1.dp, accent.copy(alpha = 0.36f)),
+                content = pillContent
+            )
         }
     } else {
         Surface(
             shape = badgeShape,
             color = container,
             border = BorderStroke(1.dp, accent.copy(alpha = 0.36f)),
-            modifier = modifier
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(5.dp),
-                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
-            ) {
-                LiveStatusDot(color = accent, active = pulsing, size = 7.dp)
-                Text(
-                    text = label,
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = contentColor,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-        }
+            modifier = modifier,
+            content = pillContent
+        )
     }
 }
 
@@ -232,6 +253,7 @@ fun MhBentoMetricCard(
     accentColor: Color,
     sparklineSamples: List<Float> = emptyList(),
     sparklineMax: Float = 20f,
+    supportingText: String? = null,
     modifier: Modifier = Modifier,
     onClick: () -> Unit = {}
 ) {
@@ -239,7 +261,7 @@ fun MhBentoMetricCard(
     Card(
         onClick = onClick,
         interactionSource = interaction,
-        modifier = modifier.pressScale(interaction),
+        modifier = modifier.heightIn(min = 104.dp).pressScale(interaction),
         shape = RoundedCornerShape(14.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.68f)),
@@ -260,7 +282,7 @@ fun MhBentoMetricCard(
                     text = label,
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f)
                 )
@@ -284,7 +306,7 @@ fun MhBentoMetricCard(
                 text = value,
                 style = McMetricStyle,
                 color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
             if (sparklineSamples.size >= 2) {
@@ -296,7 +318,50 @@ fun MhBentoMetricCard(
                         .fillMaxWidth()
                         .height(22.dp)
                 )
+            } else if (!supportingText.isNullOrBlank()) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 22.dp),
+                    contentAlignment = Alignment.BottomStart
+                ) {
+                    Text(
+                        text = supportingText,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
             }
+        }
+    }
+}
+
+/**
+ * Responsive Bento pair row: keeps two cards side-by-side normally and stacks cleanly under large font scaling.
+ */
+@Composable
+fun MhBentoPairRow(
+    modifier: Modifier = Modifier,
+    first: @Composable (Modifier) -> Unit,
+    second: @Composable (Modifier) -> Unit
+) {
+    if (LocalDensity.current.fontScale >= 1.3f) {
+        Column(
+            modifier = modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            first(Modifier.fillMaxWidth())
+            second(Modifier.fillMaxWidth())
+        }
+    } else {
+        Row(
+            modifier = modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            first(Modifier.weight(1f))
+            second(Modifier.weight(1f))
         }
     }
 }
@@ -308,17 +373,25 @@ fun MhSmoothSparkline(
     color: Color,
     modifier: Modifier = Modifier
 ) {
+    val gridColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.28f)
     Canvas(modifier = modifier) {
         if (samples.size < 2) return@Canvas
         val safeMax = maxValue.coerceAtLeast(1f)
         val w = size.width
         val h = size.height
-        val padY = 3.dp.toPx()
+        val padY = (h * 0.18f).coerceAtLeast(3.dp.toPx())
         val usableH = (h - padY * 2f).coerceAtLeast(2f)
         val stepX = w / (samples.size - 1).coerceAtLeast(1).toFloat()
 
+        drawLine(
+            color = gridColor,
+            start = Offset(0f, h / 2f),
+            end = Offset(w, h / 2f),
+            strokeWidth = 0.8.dp.toPx()
+        )
+
         val points = samples.mapIndexed { idx, v ->
-            val norm = (v / safeMax).coerceIn(0.03f, 1f)
+            val norm = (v / safeMax).coerceIn(0.05f, 0.95f)
             Offset(
                 x = idx * stepX,
                 y = padY + usableH * (1f - norm)
@@ -392,7 +465,7 @@ fun MhCopyAddressRow(
             else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f)
         )
     ) {
-        Row(
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .clickable(enabled = !address.isNullOrBlank()) {
@@ -403,90 +476,114 @@ fun MhCopyAddressRow(
                     }
                 }
                 .padding(horizontal = 12.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Box(
-                modifier = Modifier
-                    .size(34.dp)
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(18.dp)
-                )
+            val largeFontScale = LocalDensity.current.fontScale >= 1.3f
+            @Composable
+            fun CopyAddressButton(btnModifier: Modifier = Modifier) {
+                Button(
+                    onClick = {
+                        address?.let {
+                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            copied = true
+                            onCopy(it)
+                        }
+                    },
+                    enabled = !address.isNullOrBlank(),
+                    shape = RoundedCornerShape(10.dp),
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = if (copied) semanticsColors.success else MaterialTheme.colorScheme.surfaceContainerHigh,
+                        contentColor = if (copied) semanticsColors.onSuccess else MaterialTheme.colorScheme.onSurface
+                    ),
+                    modifier = btnModifier
+                        .minimumInteractiveComponentSize()
+                        .defaultMinSize(minWidth = 1.dp, minHeight = 40.dp)
+                ) {
+                    AnimatedContent(
+                        targetState = copied,
+                        transitionSpec = {
+                            (fadeIn(tween(McMotion.FastMs)) + scaleIn(initialScale = 0.85f)) togetherWith
+                                (fadeOut(tween(110)) + scaleOut(targetScale = 0.85f))
+                        },
+                        label = "copy_icon_morph"
+                    ) { isCopied ->
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(5.dp)
+                        ) {
+                            Icon(
+                                imageVector = if (isCopied) Icons.Rounded.Check else Icons.Rounded.ContentCopy,
+                                contentDescription = if (isCopied) "Đã chép" else "Chép",
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Text(
+                                text = if (isCopied) "Đã chép" else "Chép",
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 1
+                            )
+                        }
+                    }
+                }
             }
-            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(
-                    text = platformLabel,
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Text(
-                    text = address ?: fallbackText,
-                    style = if (address != null) McCodeStyle.copy(fontSize = 11.5.sp, lineHeight = 16.sp) else MaterialTheme.typography.bodyMedium,
-                    color = if (address != null) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 3,
-                    overflow = TextOverflow.Ellipsis
-                )
-                if (!subtitle.isNullOrBlank()) {
-                    Text(
-                        text = subtitle,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 3,
-                        overflow = TextOverflow.Ellipsis
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(32.dp)
+                        .clip(RoundedCornerShape(9.dp))
+                        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(18.dp)
                     )
                 }
-            }
-            Button(
-                onClick = {
-                    address?.let {
-                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                        copied = true
-                        onCopy(it)
-                    }
-                },
-                enabled = !address.isNullOrBlank(),
-                shape = RoundedCornerShape(10.dp),
-                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = if (copied) semanticsColors.success else MaterialTheme.colorScheme.surfaceContainerHigh,
-                    contentColor = if (copied) semanticsColors.onSuccess else MaterialTheme.colorScheme.onSurface
-                ),
-                modifier = Modifier.heightIn(min = 36.dp)
-            ) {
-                AnimatedContent(
-                    targetState = copied,
-                    transitionSpec = {
-                        (fadeIn(tween(McMotion.FastMs)) + scaleIn(initialScale = 0.85f)) togetherWith
-                            (fadeOut(tween(110)) + scaleOut(targetScale = 0.85f))
-                    },
-                    label = "copy_icon_morph"
-                ) { isCopied ->
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(5.dp)
-                    ) {
-                        Icon(
-                            imageVector = if (isCopied) Icons.Rounded.Check else Icons.Rounded.ContentCopy,
-                            contentDescription = if (isCopied) "Đã chép" else "Chép",
-                            modifier = Modifier.size(16.dp)
-                        )
-                        Text(
-                            text = if (isCopied) "Đã chép" else "Chép",
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            maxLines = 1
-                        )
-                    }
+                Text(
+                    text = platformLabel,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = if (largeFontScale) 3 else 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
+                )
+                if (!largeFontScale) {
+                    CopyAddressButton()
                 }
+            }
+            Surface(
+                shape = RoundedCornerShape(10.dp),
+                color = if (semanticsColors.isDark) MaterialTheme.colorScheme.surfaceContainerLowest else MaterialTheme.colorScheme.surfaceContainerLow,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(
+                    text = address ?: fallbackText,
+                    style = if (address != null) McCodeStyle.copy(fontSize = 12.5.sp, lineHeight = 18.sp) else MaterialTheme.typography.bodyMedium,
+                    color = if (address != null) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = if (largeFontScale) 3 else 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp)
+                )
+            }
+            if (!subtitle.isNullOrBlank()) {
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = if (largeFontScale) 3 else 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            if (largeFontScale) {
+                CopyAddressButton(Modifier.fillMaxWidth())
             }
         }
     }

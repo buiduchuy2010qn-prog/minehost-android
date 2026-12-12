@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -21,12 +22,13 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -129,14 +131,14 @@ fun EnvManagerScreen(vm: McViewModel, initialTab: Int, onBack: () -> Unit) {
                     .verticalScroll(rememberScrollState())
                     .padding(vertical = 4.dp)
             ) {
-                McCard(title = "📖 Hướng dẫn cài đặt & Khắc phục lỗi") {
+                McCard(title = "Hướng dẫn cài đặt & Khắc phục lỗi") {
                     val guideText = when (tab) {
                         ENV_TAB_JAVA -> "• Bước 1: Qua thẻ 'Termux' cài Gói cơ sở trước nếu trạng thái báo chưa cài.\n• Bước 2: Chọn đúng bản Java theo phiên bản Minecraft: MC 1.20.5+ dùng Java 21; MC 1.18–1.20.4 dùng Java 17; MC 1.16.5 trở xuống dùng Java 8.\n• Cách sửa lỗi tải/cài Java: Kéo xuống thẻ 'Nguồn tải' -> bấm 'Tự động chọn nguồn nhanh nhất' rồi bấm Cài đặt lại."
                         ENV_TAB_DEPS -> "• Wget & Rclone là công cụ phụ trợ tải tệp và đồng bộ đám mây; PRoot chỉ cần khi bạn muốn chạy môi trường Ubuntu.\n• Nếu cài báo lỗi mạng/403: Hãy sang thẻ 'Termux' -> chọn nguồn 'Termux CDN (Quốc tế)' rồi thử lại."
                         ENV_TAB_PHP -> "• PHP 8 chỉ dành cho máy chủ PocketMine-MP (Bedrock). Nếu bạn chạy Minecraft Java (Paper, Fabric, Forge...) thì KHÔNG cần cài PHP."
                         else -> "• Đây là môi trường nền tảng bắt buộc. Hãy bấm 'Cài đặt' ở thẻ Môi trường cơ sở Termux trước tiên.\n• Nếu gặp lỗi thiếu thư viện hoặc quyền truy cập khi bật server: Bấm nút 'Sửa chữa môi trường' bên dưới để ứng dụng tự động khắc phục."
                     }
-                    Text(guideText, color = Muted, fontSize = 11.sp, lineHeight = 16.sp)
+                    Text(guideText, color = Muted, fontSize = 12.sp, lineHeight = 16.sp)
                 }
                 when (tab) {
                     ENV_TAB_JAVA -> JavaModule(vm, ::requestConfirm)
@@ -152,17 +154,21 @@ fun EnvManagerScreen(vm: McViewModel, initialTab: Int, onBack: () -> Unit) {
         val action = confirmAction
         AlertDialog(
             onDismissRequest = { confirmText = null; confirmAction = null },
+            shape = McShape.Dialog,
             title = { Text(stringResource(R.string.env_confirm_title), fontWeight = FontWeight.Bold) },
             text = { Text(text, color = Muted, fontSize = 12.sp) },
             confirmButton = {
-                TextButton(onClick = {
-                    confirmText = null
-                    confirmAction?.invoke()
-                    confirmAction = null
-                }) { Text(stringResource(R.string.env_confirm_ok), color = Coral, fontWeight = FontWeight.SemiBold) }
+                TextButton(
+                    onClick = {
+                        confirmText = null
+                        confirmAction?.invoke()
+                        confirmAction = null
+                    },
+                    modifier = Modifier.heightIn(min = 44.dp)
+                ) { Text(stringResource(R.string.env_confirm_ok), color = Coral, fontWeight = FontWeight.SemiBold) }
             },
             dismissButton = {
-                TextButton(onClick = { confirmText = null; confirmAction = null }) {
+                TextButton(onClick = { confirmText = null; confirmAction = null }, modifier = Modifier.heightIn(min = 44.dp)) {
                     Text(stringResource(R.string.env_cancel), color = Muted)
                 }
             }
@@ -186,22 +192,22 @@ private fun ActionButtonsRow(
         OutlinedButton(
             onClick = onUninstall,
             enabled = uninstallEnabled,
-            shape = McShape.ControlCompact,
-            modifier = Modifier.weight(1f)
+            shape = McShape.Control,
+            modifier = Modifier.weight(1f).heightIn(min = 48.dp)
         ) { Text(stringResource(R.string.env_uninstall), color = Coral, fontSize = 12.sp, fontWeight = FontWeight.SemiBold) }
         OutlinedButton(
             onClick = onReinstall,
             enabled = reinstallEnabled,
-            shape = McShape.ControlCompact,
-            modifier = Modifier.weight(1f)
+            shape = McShape.Control,
+            modifier = Modifier.weight(1f).heightIn(min = 48.dp)
         ) { Text(stringResource(reinstallLabelRes), color = Indigo, fontSize = 12.sp, fontWeight = FontWeight.SemiBold) }
         Button(
             onClick = onInstall,
             enabled = installEnabled,
-            colors = ButtonDefaults.buttonColors(containerColor = Indigo),
-            shape = McShape.ControlCompact,
-            modifier = Modifier.weight(1f)
-        ) { Text(stringResource(R.string.env_install), color = androidx.compose.ui.graphics.Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold) }
+            colors = ButtonDefaults.buttonColors(containerColor = Indigo, contentColor = MaterialTheme.colorScheme.onPrimary),
+            shape = McShape.Control,
+            modifier = Modifier.weight(1f).heightIn(min = 48.dp)
+        ) { Text(stringResource(R.string.env_install), fontSize = 12.sp, fontWeight = FontWeight.SemiBold) }
     }
 }
 
@@ -251,10 +257,10 @@ private fun JavaModule(vm: McViewModel, requestConfirm: (String, () -> Unit) -> 
     LaunchedEffect(Unit) { vm.refreshProotContainerSizes() }
 
     McCard(title = stringResource(R.string.env_tab_java)) {
-        Text(stringResource(R.string.env_java_hint), color = Muted, fontSize = 11.sp)
+        Text(stringResource(R.string.env_java_hint), color = Muted, fontSize = 12.sp)
         Spacer(Modifier.height(8.dp))
         if (running) {
-            Text(stringResource(R.string.env_java_running_block), color = Coral, fontSize = 11.sp)
+            Text(stringResource(R.string.env_java_running_block), color = Coral, fontSize = 12.sp)
             Spacer(Modifier.height(6.dp))
         }
         OperationBadge(operation)
@@ -356,7 +362,7 @@ private fun DependenciesModule(vm: McViewModel, requestConfirm: (String, () -> U
     val anyInstalled = remember(steps) { steps.any { it.status == StepStatus.Done } }
 
     McCard(title = stringResource(R.string.env_tab_deps)) {
-        Text(stringResource(R.string.env_deps_hint), color = Muted, fontSize = 11.sp)
+        Text(stringResource(R.string.env_deps_hint), color = Muted, fontSize = 12.sp)
         Spacer(Modifier.height(8.dp))
         if (isInstalling) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -371,7 +377,7 @@ private fun DependenciesModule(vm: McViewModel, requestConfirm: (String, () -> U
             Spacer(Modifier.height(8.dp))
         }
         if (!isBootstrapped) {
-            Text(stringResource(R.string.env_deps_need_bootstrap), color = Coral, fontSize = 11.sp)
+            Text(stringResource(R.string.env_deps_need_bootstrap), color = Coral, fontSize = 12.sp)
             Spacer(Modifier.height(6.dp))
         }
         steps.forEachIndexed { idx, step ->
@@ -384,7 +390,7 @@ private fun DependenciesModule(vm: McViewModel, requestConfirm: (String, () -> U
         }
         if (steps.isNotEmpty() && !anyInstalled) {
             Spacer(Modifier.height(4.dp))
-            Text(stringResource(R.string.env_deps_none_installed), color = Muted, fontSize = 11.sp)
+            Text(stringResource(R.string.env_deps_none_installed), color = Muted, fontSize = 12.sp)
         }
         Spacer(Modifier.height(10.dp))
         ActionButtonsRow(
@@ -437,16 +443,17 @@ private fun FrpcEngineSection(vm: McViewModel) {
     if (confirmUninstall) {
         AlertDialog(
             onDismissRequest = { confirmUninstall = false },
+            shape = McShape.Dialog,
             title = { Text(stringResource(R.string.frpc_engine_uninstall)) },
             text = { Text(stringResource(R.string.frpc_engine_uninstall_confirm)) },
             confirmButton = {
                 TextButton(onClick = {
                     confirmUninstall = false
                     vm.uninstallFrpcEngine()
-                }) { Text(stringResource(R.string.env_uninstall), color = Coral) }
+                }, modifier = Modifier.heightIn(min = 44.dp)) { Text(stringResource(R.string.env_uninstall), color = Coral) }
             },
             dismissButton = {
-                TextButton(onClick = { confirmUninstall = false }) {
+                TextButton(onClick = { confirmUninstall = false }, modifier = Modifier.heightIn(min = 44.dp)) {
                     Text(stringResource(R.string.env_cancel))
                 }
             }
@@ -471,32 +478,38 @@ private fun FrpcEngineSection(vm: McViewModel) {
             )
             engine.version?.let { version ->
                 Spacer(Modifier.size(6.dp))
-                Text("v$version", color = Muted, fontSize = 11.sp)
+                Text("v$version", color = Muted, fontSize = 12.sp)
             }
             engine.sizeBytes.takeIf { it > 0 }?.let { size ->
                 Spacer(Modifier.size(6.dp))
-                Text("${size / 1024 / 1024}MB", color = Muted, fontSize = 11.sp)
+                Text("${size / 1024 / 1024}MB", color = Muted, fontSize = 12.sp)
             }
         }
 
         Spacer(Modifier.height(8.dp))
-        Text(stringResource(R.string.frpc_engine_hint), color = Muted, fontSize = 11.sp)
+        Text(stringResource(R.string.frpc_engine_hint), color = Muted, fontSize = 12.sp)
 
         engine.sha256?.let { sha ->
             Spacer(Modifier.height(4.dp))
-            Text("SHA-256: ${sha.take(16)}…", color = Muted, fontSize = 10.sp)
+            Text("SHA-256: ${sha.take(16)}…", color = Muted, fontSize = 12.sp)
         }
 
         Spacer(Modifier.height(10.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (vm.frpcOnlineAvailable) {
                 val downloading = download is McViewModel.DownloadState.Downloading
-                Button(onClick = { vm.downloadFrpcEngine() }, enabled = !downloading, shape = McShape.ControlCompact) {
+                Button(
+                    onClick = { vm.downloadFrpcEngine() },
+                    enabled = !downloading,
+                    shape = McShape.Control,
+                    colors = ButtonDefaults.buttonColors(containerColor = Indigo, contentColor = MaterialTheme.colorScheme.onPrimary),
+                    modifier = Modifier.heightIn(min = 48.dp)
+                ) {
                     if (downloading) {
                         CircularProgressIndicator(
                             modifier = Modifier.size(14.dp),
                             strokeWidth = 2.dp,
-                            color = androidx.compose.ui.graphics.Color.White
+                            color = MaterialTheme.colorScheme.onPrimary
                         )
                         Spacer(Modifier.size(6.dp))
                         Text(
@@ -519,7 +532,11 @@ private fun FrpcEngineSection(vm: McViewModel) {
             }
             // OpenDocument 而不是 GetContent：.so 没有注册的 MIME 类型，
             // GetContent 会因类型过滤而选不中文件，只能靠 */* 放开。
-            OutlinedButton(onClick = { importLauncher.launch(arrayOf("*/*")) }, shape = McShape.ControlCompact) {
+            OutlinedButton(
+                onClick = { importLauncher.launch(arrayOf("*/*")) },
+                shape = McShape.Control,
+                modifier = Modifier.heightIn(min = 48.dp)
+            ) {
                 Text(
                     stringResource(
                         if (engine.installed) R.string.frpc_engine_replace
@@ -532,13 +549,13 @@ private fun FrpcEngineSection(vm: McViewModel) {
 
         if (engine.installed) {
             Spacer(Modifier.height(4.dp))
-            TextButton(onClick = { confirmUninstall = true }) {
+            TextButton(onClick = { confirmUninstall = true }, modifier = Modifier.heightIn(min = 44.dp)) {
                 Text(stringResource(R.string.frpc_engine_uninstall), fontSize = 12.sp, color = Coral)
             }
         }
 
         Spacer(Modifier.height(6.dp))
-        Text(stringResource(R.string.frpc_engine_where), color = Muted, fontSize = 10.sp)
+        Text(stringResource(R.string.frpc_engine_where), color = Muted, fontSize = 12.sp)
 
         message?.let { text ->
             Spacer(Modifier.height(8.dp))
@@ -576,11 +593,12 @@ private fun PhpModule(vm: McViewModel, requestConfirm: (String, () -> Unit) -> U
     // ── 版本选择（PHP 分类内一行）：点开选择 PHP 版本 ──
     var showPhpVersionDialog by remember { mutableStateOf(false) }
     McCard(title = stringResource(R.string.env_php_version_title)) {
-        Text(stringResource(R.string.env_php_version_desc), color = Muted, fontSize = 11.sp)
+        Text(stringResource(R.string.env_php_version_desc), color = Muted, fontSize = 12.sp)
         Spacer(Modifier.height(8.dp))
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .heightIn(min = 48.dp)
                 .clip(McShape.Row)
                 .border(1.dp, Indigo.copy(alpha = 0.5f), McShape.Row)
                 .clickable { showPhpVersionDialog = true }
@@ -595,18 +613,18 @@ private fun PhpModule(vm: McViewModel, requestConfirm: (String, () -> Unit) -> U
                     color = Indigo
                 )
                 selectedPhpVersion.noteRes?.let { note ->
-                    Text(stringResource(note), color = Muted, fontSize = 10.sp)
+                    Text(stringResource(note), color = Muted, fontSize = 12.sp)
                 }
             }
             Text(
                 if (selectedPhpVersion in installedPhp) stringResource(R.string.env_php_installed)
                 else stringResource(R.string.env_php_not_installed),
                 color = if (selectedPhpVersion in installedPhp) Mint else Muted,
-                fontSize = 11.sp
+                fontSize = 12.sp
             )
             Spacer(Modifier.width(6.dp))
             Icon(
-                Icons.Outlined.KeyboardArrowDown,
+                Icons.Rounded.KeyboardArrowDown,
                 contentDescription = stringResource(R.string.env_php_version_title),
                 tint = Indigo,
                 modifier = Modifier.size(16.dp)
@@ -617,10 +635,11 @@ private fun PhpModule(vm: McViewModel, requestConfirm: (String, () -> Unit) -> U
     if (showPhpVersionDialog) {
         AlertDialog(
             onDismissRequest = { showPhpVersionDialog = false },
+            shape = McShape.Dialog,
             title = { Text(stringResource(R.string.env_php_version_title), fontWeight = FontWeight.Bold) },
             text = {
                 Column {
-                    Text(stringResource(R.string.env_php_version_desc), color = Muted, fontSize = 11.sp)
+                    Text(stringResource(R.string.env_php_version_desc), color = Muted, fontSize = 12.sp)
                     Spacer(Modifier.height(8.dp))
                     // 版本数据来自 PhpVersion 枚举，与启动控制卡片的运行环境列表共用同一份状态
                     PhpVersion.entries.forEach { version ->
@@ -628,6 +647,7 @@ private fun PhpModule(vm: McViewModel, requestConfirm: (String, () -> Unit) -> U
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
+                                .heightIn(min = 48.dp)
                                 .clickable {
                                     vm.setPhpVersion(version)
                                     showPhpVersionDialog = false
@@ -643,21 +663,21 @@ private fun PhpModule(vm: McViewModel, requestConfirm: (String, () -> Unit) -> U
                                     color = if (version == selectedPhpVersion) Indigo else androidx.compose.ui.graphics.Color.Unspecified
                                 )
                                 version.noteRes?.let { note ->
-                                    Text(stringResource(note), color = Muted, fontSize = 10.sp)
+                                    Text(stringResource(note), color = Muted, fontSize = 12.sp)
                                 }
                             }
                             Text(
                                 if (installed) stringResource(R.string.env_php_installed)
                                 else stringResource(R.string.env_php_not_installed),
                                 color = if (installed) Mint else Muted,
-                                fontSize = 11.sp
+                                fontSize = 12.sp
                             )
                         }
                     }
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showPhpVersionDialog = false }) {
+                TextButton(onClick = { showPhpVersionDialog = false }, modifier = Modifier.heightIn(min = 44.dp)) {
                     Text(stringResource(R.string.env_confirm_ok), color = Indigo)
                 }
             }
@@ -666,10 +686,10 @@ private fun PhpModule(vm: McViewModel, requestConfirm: (String, () -> Unit) -> U
 
     // ── PHP 运行环境本体：安装 / 卸载 / 重装 ──
     McCard(title = stringResource(R.string.env_php_title)) {
-        Text(stringResource(R.string.env_php_hint), color = Muted, fontSize = 11.sp)
+        Text(stringResource(R.string.env_php_hint), color = Muted, fontSize = 12.sp)
         Spacer(Modifier.height(8.dp))
         if (serverState.isRunning) {
-            Text(stringResource(R.string.env_php_running_block), color = Coral, fontSize = 11.sp)
+            Text(stringResource(R.string.env_php_running_block), color = Coral, fontSize = 12.sp)
             Spacer(Modifier.height(6.dp))
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -682,14 +702,14 @@ private fun PhpModule(vm: McViewModel, requestConfirm: (String, () -> Unit) -> U
                     color = Indigo
                 )
                 selectedPhpVersion.noteRes?.let { note ->
-                    Text(stringResource(note), color = Muted, fontSize = 10.sp)
+                    Text(stringResource(note), color = Muted, fontSize = 12.sp)
                 }
             }
             Text(
                 if (selectedPhpVersion in installedPhp) stringResource(R.string.env_php_installed)
                 else stringResource(R.string.env_php_not_installed),
                 color = if (selectedPhpVersion in installedPhp) Mint else Muted,
-                fontSize = 11.sp
+                fontSize = 12.sp
             )
             if (isInstalling) {
                 Spacer(Modifier.width(8.dp))
@@ -730,7 +750,7 @@ private fun TermuxModule(vm: McViewModel, requestConfirm: (String, () -> Unit) -
 
     McCard(title = stringResource(R.string.env_tab_termux)) {
         if (serverRunning) {
-            Text(stringResource(R.string.env_running_block), color = Coral, fontSize = 11.sp)
+            Text(stringResource(R.string.env_running_block), color = Coral, fontSize = 12.sp)
             Spacer(Modifier.height(6.dp))
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -749,12 +769,12 @@ private fun TermuxModule(vm: McViewModel, requestConfirm: (String, () -> Unit) -
             Spacer(Modifier.height(6.dp))
             Text(
                 "$progress%" + if (bootstrapSpeed > 0) " · ${formatSpeed(bootstrapSpeed)}" else "",
-                color = Indigo, fontSize = 11.sp
+                color = Indigo, fontSize = 12.sp
             )
         }
         bootstrapError?.let {
             Spacer(Modifier.height(6.dp))
-            Text(stringResource(R.string.env_termux_error, it), color = Coral, fontSize = 11.sp)
+            Text(stringResource(R.string.env_termux_error, it), color = Coral, fontSize = 12.sp)
         }
         Spacer(Modifier.height(10.dp))
         ActionButtonsRow(

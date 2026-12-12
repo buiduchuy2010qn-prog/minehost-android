@@ -14,18 +14,15 @@ val LightMuted = Color(0xFF475569)
 val LightLine = Color(0xFFDCE3EC)
 val LightOutline = Color(0xFF64748B)
 
-val Indigo = Color(0xFF4F8BFF)
 val IndigoDark = Color(0xFF1E40AF)
 val LightIndigo = Color(0xFF2563EB)
 val LightIndigoDark = Color(0xFF102D6B)
 val LightIndigoSoft = Color(0xFFE0ECFF)
 
-val Mint = Color(0xFF10B981)
 val LightMint = Color(0xFF047857)
 val LightMintSoft = Color(0xFFD1FAE5)
 val MintBright = Color(0xFF34D399)
 
-val Coral = Color(0xFFEF4444)
 val LightCoral = Color(0xFFDC2626)
 val LightCoralSoft = Color(0xFFFEE2E2)
 
@@ -86,7 +83,15 @@ data class MineHostSemanticColors(
     val info: Color,
     val terminalBg: Color,
     val terminalSurface: Color,
+    val terminalSurfaceElevated: Color,
     val terminalBorder: Color,
+    val terminalText: Color,
+    val terminalMuted: Color,
+    val terminalCmd: Color,
+    val terminalError: Color,
+    val terminalWarn: Color,
+    val terminalInfo: Color,
+    val terminalAccent: Color,
     val isDark: Boolean
 )
 
@@ -106,7 +111,15 @@ val ObsidianSemanticColors = MineHostSemanticColors(
     info = Color(0xFF38BDF8),
     terminalBg = Color(0xFF080B10),
     terminalSurface = Color(0xFF111621),
+    terminalSurfaceElevated = Color(0xFF182030),
     terminalBorder = Color(0xFF222B3B),
+    terminalText = Color(0xFFE6EDF7),
+    terminalMuted = Color(0xFF94A3B8),
+    terminalCmd = Color(0xFF4ADE80),
+    terminalError = Color(0xFFFCA5A5),
+    terminalWarn = Color(0xFFFCD34D),
+    terminalInfo = Color(0xFF7DD3FC),
+    terminalAccent = Color(0xFFC4B5FD),
     isDark = true
 )
 
@@ -126,7 +139,15 @@ val WarmGraphiteSemanticColors = MineHostSemanticColors(
     info = Color(0xFFE5A965),
     terminalBg = Color(0xFF0D0B09),
     terminalSurface = Color(0xFF191512),
+    terminalSurfaceElevated = Color(0xFF241F1A),
     terminalBorder = Color(0xFF312A24),
+    terminalText = Color(0xFFF0E8DF),
+    terminalMuted = Color(0xFFB5A89C),
+    terminalCmd = Color(0xFF4ADE80),
+    terminalError = Color(0xFFFCA5A5),
+    terminalWarn = Color(0xFFFCD34D),
+    terminalInfo = Color(0xFF7DD3FC),
+    terminalAccent = Color(0xFFC4B5FD),
     isDark = true
 )
 
@@ -146,7 +167,15 @@ val CleanPaperSemanticColors = MineHostSemanticColors(
     info = Color(0xFF0284C7),
     terminalBg = Color(0xFF0B0E14),
     terminalSurface = Color(0xFF131924),
+    terminalSurfaceElevated = Color(0xFF1B2333),
     terminalBorder = Color(0xFF253042),
+    terminalText = Color(0xFFE6EDF7),
+    terminalMuted = Color(0xFF94A3B8),
+    terminalCmd = Color(0xFF4ADE80),
+    terminalError = Color(0xFFFCA5A5),
+    terminalWarn = Color(0xFFFCD34D),
+    terminalInfo = Color(0xFF7DD3FC),
+    terminalAccent = Color(0xFFC4B5FD),
     isDark = false
 )
 
@@ -156,6 +185,9 @@ val MaterialTheme.mineHostColors: MineHostSemanticColors
     @Composable get() = LocalMineHostColors.current
 
 // ── Theme-Reactive Legacy Token Aliases (Preserved for Screen Compatibility) ─
+val Indigo: Color @Composable get() = MaterialTheme.colorScheme.primary
+val Mint: Color @Composable get() = MaterialTheme.mineHostColors.success
+val Coral: Color @Composable get() = MaterialTheme.colorScheme.error
 val Bg: Color @Composable get() = MaterialTheme.colorScheme.background
 val Card: Color @Composable get() = MaterialTheme.colorScheme.surface
 val Ink: Color @Composable get() = MaterialTheme.colorScheme.onBackground

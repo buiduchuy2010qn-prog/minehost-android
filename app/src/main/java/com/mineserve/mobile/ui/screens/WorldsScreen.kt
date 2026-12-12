@@ -5,7 +5,8 @@ import android.net.Uri
 import android.provider.Settings
 import androidx.activity.compose.BackHandler
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Public
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Public
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
@@ -26,6 +27,7 @@ import com.mineserve.mobile.server.ExternalBackupStore
 import com.mineserve.mobile.server.ProHostFeatures
 import com.mineserve.mobile.server.Worlds
 import com.mineserve.mobile.ui.McViewModel
+import com.mineserve.mobile.ui.components.stripLeadingDecorEmoji
 import com.mineserve.mobile.ui.theme.McShape
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -211,8 +213,17 @@ fun WorldsScreen(vm: McViewModel, onBack: () -> Unit, onImport: () -> Unit = {},
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                TextButton(onClick = { if (selectedWorldName != null) selectedWorldName = null else onBack() }) {
-                    Text(if (selectedWorldName != null) "← Danh sách map" else "← Máy chủ")
+                TextButton(
+                    onClick = { if (selectedWorldName != null) selectedWorldName = null else onBack() },
+                    modifier = Modifier.heightIn(min = 48.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Text(if (selectedWorldName != null) "Danh sách map" else "Máy chủ")
                 }
                 TextButton(
                     onClick = refreshAllData,
@@ -239,13 +250,20 @@ fun WorldsScreen(vm: McViewModel, onBack: () -> Unit, onImport: () -> Unit = {},
                         enabled = !liveTask.active,
                         shape = McShape.ControlCompact
                     ) {
-                        Text("🦀 Tạo Nhanh Server Rust (~50MB RAM)")
+                        Text("Tạo Nhanh Server Rust (~50MB RAM)")
                     }
                     OutlinedButton(
                         onClick = onBack,
-                        shape = McShape.ControlCompact
+                        shape = McShape.Control,
+                        modifier = Modifier.heightIn(min = 48.dp)
                     ) {
-                        Text("← Quay lại tạo Server")
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(Modifier.width(6.dp))
+                        Text("Quay lại tạo Server")
                     }
                 }
             }
@@ -253,8 +271,8 @@ fun WorldsScreen(vm: McViewModel, onBack: () -> Unit, onImport: () -> Unit = {},
 
         if (config.installedCores.isNotEmpty() && sectionTab == 0 && selectedWorldName == null) item(key = "current_world_summary") {
             val activeWorldObj = worlds.firstOrNull { it.name == active }
-            val activeModeBadge = activeWorldObj?.let { ProHostFeatures.detectWorldPlayableModeLabel(it.dir) } ?: "🌲 Sinh Tồn"
-            HostCard("🌍 Map Đang Dùng Trong Server") {
+            val activeModeBadge = activeWorldObj?.let { stripLeadingDecorEmoji(ProHostFeatures.detectWorldPlayableModeLabel(it.dir)) } ?: "Sinh Tồn"
+            HostCard("Map Đang Dùng Trong Server") {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -281,8 +299,8 @@ fun WorldsScreen(vm: McViewModel, onBack: () -> Unit, onImport: () -> Unit = {},
                     }
                 }
                 Text(
-                    if (running) "🟢 Máy chủ đang mở. Nếu muốn chuyển sang Map khác hoặc đổi Pack Sinh Tồn, hãy dừng Server trước để bảo vệ Map 100%."
-                    else "⚪ Máy chủ đang dừng — Bạn có thể bấm '🔄 Dùng Map này' ở danh sách bên dưới hoặc chọn Pack Sinh Tồn (Map cũ luôn được giữ nguyên an toàn!).",
+                    if (running) "Máy chủ đang mở. Nếu muốn chuyển sang Map khác hoặc đổi Pack Sinh Tồn, hãy dừng Server trước để bảo vệ Map 100%."
+                    else "Máy chủ đang dừng — Bạn có thể bấm 'Dùng Map này' ở danh sách bên dưới hoặc chọn Pack Sinh Tồn (Map cũ luôn được giữ nguyên an toàn!).",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -294,12 +312,12 @@ fun WorldsScreen(vm: McViewModel, onBack: () -> Unit, onImport: () -> Unit = {},
                         onClick = { vm.backupWorldToExternal(shareToDrive = false) },
                         enabled = canManageWorlds && activeWorldExists,
                         shape = McShape.ControlCompact
-                    ) { Text("💾 Sao lưu ngay") }
+                    ) { Text("Sao lưu ngay") }
                     OutlinedButton(
                         onClick = { vm.backupCurrentWorldToTelegramOneTap(active) },
                         enabled = !liveTask.active && activeWorldExists,
                         shape = McShape.ControlCompact
-                    ) { Text("☁️ Lưu Map Lên Telegram") }
+                    ) { Text("Lưu Map Lên Telegram") }
                     OutlinedButton(
                         onClick = {
                             val worldName = active
@@ -309,12 +327,12 @@ fun WorldsScreen(vm: McViewModel, onBack: () -> Unit, onImport: () -> Unit = {},
                         },
                         enabled = canManageWorlds && activeWorldExists,
                         shape = McShape.ControlCompact
-                    ) { Text("📤 Xuất ZIP") }
+                    ) { Text("Xuất ZIP") }
                     OutlinedButton(
                         onClick = { vm.cleanAppStorageJunkOneTap() },
                         enabled = !liveTask.active,
                         shape = McShape.ControlCompact
-                    ) { Text("🧹 Dọn rác bộ nhớ") }
+                    ) { Text("Dọn rác bộ nhớ") }
                 }
                 if (importing) {
                     LinearProgressIndicator(Modifier.fillMaxWidth())
@@ -364,7 +382,7 @@ fun WorldsScreen(vm: McViewModel, onBack: () -> Unit, onImport: () -> Unit = {},
                                     shape = McShape.ControlCompact,
                                     modifier = Modifier.heightIn(min = 48.dp)
                                 ) {
-                                    Text("🧹 Dọn Rác & Cache Ứng Dụng 1 Chạm", fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                                    Text("Dọn Rác & Cache Ứng Dụng 1 Chạm", fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                                 }
                             }
                             if (autoBackupItems.isNotEmpty()) {
@@ -491,16 +509,16 @@ fun WorldsScreen(vm: McViewModel, onBack: () -> Unit, onImport: () -> Unit = {},
             // NÂNG CẤP PRO MAX: KHO FULL PACK SINH TỒN 1 CHẠM (ONEBLOCK, ĐẠI DỊCH ZOMBIE, SĂN RỒNG RPG, SKYBLOCK, RLCRAFT, PARKOUR, LUCKY ISLAND)
             if (config.installedCores.isNotEmpty() && (sectionTab == 0 || sectionTab == 4) && selectedWorldName == null) item(key = "playable_mode_worlds_pro_card") {
                 WorldToolsSection(
-                    "🎮 Kho Full Pack Sinh Tồn 1 Chạm",
+                    "Kho Full Pack Sinh Tồn 1 Chạm",
                     if (supportsJavaWorldCreation) "OneBlock 10 Cấp • Đại Dịch Zombie • Săn Rồng RPG • SkyBlock • RLCraft"
-                    else if (rustStatus.isNativeRustEnabled) "Nhân Rust Thuần chưa hỗ trợ Datapack Java — Hãy chọn ☕ Java Mod / ⚡ Java Turbo"
+                    else if (rustStatus.isNativeRustEnabled) "Nhân Rust Thuần chưa hỗ trợ Datapack Java — Hãy chọn Java Mod / Java Turbo"
                     else "Máy chủ Bedrock không hỗ trợ Datapack Java",
                     expandForTask = liveTask.active,
                     initiallyExpanded = sectionTab == 4
                 ) {
                     Text(
                         if (supportsJavaWorldCreation) "Chạm vào bất kỳ Pack Sinh Tồn nào bên dưới để hiện bảng Xác Nhận Chuyển Map. Map cũ của bạn luôn được giữ nguyên 100%, không tốn thêm RAM (Chơi chung được cả PC Java & Điện thoại PE)!"
-                        else "Pack Sinh Tồn sử dụng Datapack Java — hãy chuyển sang chế độ '☕ Java Mod' hoặc '⚡ Java Turbo' trên máy chủ Java để tạo và chơi!",
+                        else "Pack Sinh Tồn sử dụng Datapack Java — hãy chuyển sang chế độ 'Java Mod' hoặc 'Java Turbo' trên máy chủ Java để tạo và chơi!",
                         fontSize = 14.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -553,7 +571,7 @@ fun WorldsScreen(vm: McViewModel, onBack: () -> Unit, onImport: () -> Unit = {},
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
                                         Text(
-                                            preset.titleVi,
+                                            stripLeadingDecorEmoji(preset.titleVi),
                                             fontSize = 15.sp,
                                             fontWeight = FontWeight.Bold,
                                             color = MaterialTheme.colorScheme.primary,
@@ -564,7 +582,7 @@ fun WorldsScreen(vm: McViewModel, onBack: () -> Unit, onImport: () -> Unit = {},
                                             shape = McShape.Chip
                                         ) {
                                             Text(
-                                                if (isCurrentlyActivePack) "🟢 ĐANG DÙNG" else preset.badgeVi,
+                                                if (isCurrentlyActivePack) "ĐANG DÙNG" else stripLeadingDecorEmoji(preset.badgeVi),
                                                 color = if (isCurrentlyActivePack) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSecondaryContainer,
                                                 fontSize = 12.sp,
                                                 fontWeight = FontWeight.Bold,
@@ -573,7 +591,7 @@ fun WorldsScreen(vm: McViewModel, onBack: () -> Unit, onImport: () -> Unit = {},
                                         }
                                     }
                                     Text(
-                                        preset.descVi,
+                                        stripLeadingDecorEmoji(preset.descVi),
                                         fontSize = 13.sp,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         lineHeight = 18.sp
@@ -584,24 +602,25 @@ fun WorldsScreen(vm: McViewModel, onBack: () -> Unit, onImport: () -> Unit = {},
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
                                         Text(
-                                            if (existingPackWorld != null) "📁 Đã tạo (${preset.folderName} • ${existingPackWorld.sizeText})"
-                                            else "📁 Thư mục: ${preset.folderName}",
+                                            if (existingPackWorld != null) "Đã tạo (${preset.folderName} • ${existingPackWorld.sizeText})"
+                                            else "Thư mục: ${preset.folderName}",
                                             fontSize = 12.sp,
                                             fontWeight = FontWeight.SemiBold,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             modifier = Modifier.weight(1f)
                                         )
                                         Button(
-                                            onClick = { selectPlayableMode(preset.id, preset.titleVi) },
+                                            onClick = { selectPlayableMode(preset.id, stripLeadingDecorEmoji(preset.titleVi)) },
                                             enabled = supportsJavaWorldCreation && ready && !running && !importing && !liveTask.active && !isCurrentlyActivePack,
                                             colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
-                                            shape = McShape.ControlCompact
+                                            shape = McShape.Control,
+                                            modifier = Modifier.heightIn(min = 48.dp)
                                         ) {
                                             Text(
                                                 when {
                                                     isCurrentlyActivePack -> "Đang dùng Pack này"
-                                                    existingPackWorld != null -> "🔄 Chuyển sang dùng"
-                                                    else -> "✨ Tạo & Dùng Pack này"
+                                                    existingPackWorld != null -> "Chuyển sang dùng"
+                                                    else -> "Tạo & Dùng Pack này"
                                                 },
                                                 fontSize = 13.sp,
                                                 fontWeight = FontWeight.SemiBold
@@ -615,7 +634,7 @@ fun WorldsScreen(vm: McViewModel, onBack: () -> Unit, onImport: () -> Unit = {},
 
                     Spacer(Modifier.height(6.dp))
                     Text(
-                        "⚡ Đạo Cụ Pack Sinh Tồn 1 Chạm (Kích hoạt trực tiếp khi Server đang mở):",
+                        "Đạo Cụ Pack Sinh Tồn 1 Chạm (Kích hoạt trực tiếp khi Server đang mở):",
                         fontSize = 14.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.primary
@@ -628,23 +647,27 @@ fun WorldsScreen(vm: McViewModel, onBack: () -> Unit, onImport: () -> Unit = {},
                         OutlinedButton(
                             onClick = { vm.triggerSurvivalPackAction("supply_drop") },
                             enabled = running && supportsJavaWorldCreation,
-                            shape = McShape.ControlCompact
-                        ) { Text("🪂 Thả Tiếp Tế Quân Sự", fontSize = 13.sp) }
+                            shape = McShape.Control,
+                            modifier = Modifier.heightIn(min = 48.dp)
+                        ) { Text("Thả Tiếp Tế Quân Sự", fontSize = 13.sp) }
                         OutlinedButton(
                             onClick = { vm.triggerSurvivalPackAction("zombie_wave") },
                             enabled = running && supportsJavaWorldCreation,
-                            shape = McShape.ControlCompact
-                        ) { Text("🧟 Gọi Đợt Zombie", fontSize = 13.sp) }
+                            shape = McShape.Control,
+                            modifier = Modifier.heightIn(min = 48.dp)
+                        ) { Text("Gọi Đợt Zombie", fontSize = 13.sp) }
                         OutlinedButton(
                             onClick = { vm.triggerSurvivalPackAction("dragon_boss") },
                             enabled = running && supportsJavaWorldCreation,
-                            shape = McShape.ControlCompact
-                        ) { Text("🐉 Triệu Hồi Boss Rồng", fontSize = 13.sp) }
+                            shape = McShape.Control,
+                            modifier = Modifier.heightIn(min = 48.dp)
+                        ) { Text("Triệu Hồi Boss Rồng", fontSize = 13.sp) }
                         OutlinedButton(
                             onClick = { vm.triggerSurvivalPackAction("dragon_kit") },
                             enabled = running && supportsJavaWorldCreation,
-                            shape = McShape.ControlCompact
-                        ) { Text("⚔️ Phát Bộ Đồ Săn Rồng", fontSize = 13.sp) }
+                            shape = McShape.Control,
+                            modifier = Modifier.heightIn(min = 48.dp)
+                        ) { Text("Phát Bộ Đồ Săn Rồng", fontSize = 13.sp) }
                     }
 
                     Spacer(Modifier.height(4.dp))
@@ -652,11 +675,11 @@ fun WorldsScreen(vm: McViewModel, onBack: () -> Unit, onImport: () -> Unit = {},
                         onClick = { vm.enableFullAntiGriefShieldOneTap() },
                         enabled = supportsJavaWorldCreation,
                         colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
-                        shape = McShape.ControlCompact,
-                        modifier = Modifier.fillMaxWidth()
+                        shape = McShape.Control,
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                     ) {
                         Text(
-                            "🛡️ Bật Bảo Vệ Map Toàn Diện (Giữ đồ + Chống nổ Creeper)",
+                            "Bật Bảo Vệ Map Toàn Diện (Giữ đồ + Chống nổ Creeper)",
                             fontSize = 14.sp,
                             fontWeight = FontWeight.SemiBold
                         )
@@ -692,7 +715,7 @@ fun WorldsScreen(vm: McViewModel, onBack: () -> Unit, onImport: () -> Unit = {},
                 WorldToolsSection(
                     "Tạo map từ seed",
                     if (supportsJavaWorldCreation) "Java · Chọn địa hình và seed"
-                    else "Chỉ áp dụng cho máy chủ Java (☕ Java Mod / ⚡ Java Turbo)"
+                    else "Chỉ áp dụng cho máy chủ Java (Java Mod / Java Turbo)"
                 ) {
                     if (!supportsJavaWorldCreation) {
                         Text(
@@ -814,16 +837,19 @@ fun WorldsScreen(vm: McViewModel, onBack: () -> Unit, onImport: () -> Unit = {},
         if (selectedWorldName == null) item(key = "world_sections") {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 listOf(
-                    0 to "🌍 Danh sách Map (${worlds.size})",
-                    4 to "🎮 Pack Sinh Tồn & Tạo Map",
-                    2 to "📥 Nhập Map & Dọn Rác",
-                    1 to "💾 Sao Lưu (${backupItems.size})"
+                    0 to "Danh sách Map (${worlds.size})",
+                    4 to "Pack Sinh Tồn & Tạo Map",
+                    2 to "Nhập Map & Dọn Rác",
+                    1 to "Sao Lưu (${backupItems.size})"
                 ).forEach { (id, label) ->
                     FilterChip(selected = sectionTab == id || (id == 1 && sectionTab == 3),
                         onClick = { sectionTab = id; selectedPaths = emptySet() }, label = { Text(label) })
                 }
             }
-            if (sectionTab == 0) TextButton(onClick = onWorldRules) { Text("Luật chơi, thời tiết & tọa độ →") }
+            if (sectionTab == 0) TextButton(
+                onClick = onWorldRules,
+                modifier = Modifier.heightIn(min = 48.dp)
+            ) { Text("Luật chơi, thời tiết & tọa độ") }
             if (sectionTab == 1 || sectionTab == 3) {
                 Text("Bản sao lưu và tệp trên điện thoại có thể thuộc nhiều server. Kiểm tra tên trước khi phục hồi.",
                     style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -917,7 +943,7 @@ fun WorldsScreen(vm: McViewModel, onBack: () -> Unit, onImport: () -> Unit = {},
                                     shape = McShape.Chip
                                 ) {
                                     Text(
-                                        if (world.isActive) "🟢 ĐANG DÙNG" else "📦 CẤT GIỮ",
+                                        if (world.isActive) "ĐANG DÙNG" else "CẤT GIỮ",
                                         color = if (world.isActive) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
                                         fontSize = 12.sp,
                                         fontWeight = FontWeight.Bold,
@@ -935,17 +961,19 @@ fun WorldsScreen(vm: McViewModel, onBack: () -> Unit, onImport: () -> Unit = {},
                                         onClick = { activate = world },
                                         enabled = canManageWorlds && compatible,
                                         colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
-                                        shape = McShape.ControlCompact
+                                        shape = McShape.Control,
+                                        modifier = Modifier.heightIn(min = 48.dp)
                                     ) {
-                                        Text("🔄 Chuyển sang dùng Map này", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                                        Text("Chuyển sang dùng Map này", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                                     }
                                 }
                                 OutlinedButton(
                                     onClick = { vm.backupCurrentWorldToTelegramOneTap(world.name) },
                                     enabled = !liveTask.active,
-                                    shape = McShape.ControlCompact
+                                    shape = McShape.Control,
+                                    modifier = Modifier.heightIn(min = 48.dp)
                                 ) {
-                                    Text("☁️ Lưu Telegram", fontSize = 13.sp)
+                                    Text("Lưu Telegram", fontSize = 13.sp)
                                 }
                                 OutlinedButton(
                                     onClick = {
@@ -954,15 +982,17 @@ fun WorldsScreen(vm: McViewModel, onBack: () -> Unit, onImport: () -> Unit = {},
                                         exporter.launch("World_${world.name}.zip")
                                     },
                                     enabled = !running && !importing,
-                                    shape = McShape.ControlCompact
+                                    shape = McShape.Control,
+                                    modifier = Modifier.heightIn(min = 48.dp)
                                 ) {
-                                    Text("📤 Xuất ZIP", fontSize = 13.sp)
+                                    Text("Xuất ZIP", fontSize = 13.sp)
                                 }
                                 OutlinedButton(
                                     onClick = { selectedWorldName = world.name },
-                                    shape = McShape.ControlCompact
+                                    shape = McShape.Control,
+                                    modifier = Modifier.heightIn(min = 48.dp)
                                 ) {
-                                    Text("⚙️ Quản lý / Đổi tên / Xóa", fontSize = 13.sp)
+                                    Text("Quản lý / Đổi tên / Xóa", fontSize = 13.sp)
                                 }
                             }
                         }
@@ -1434,6 +1464,7 @@ fun WorldsScreen(vm: McViewModel, onBack: () -> Unit, onImport: () -> Unit = {},
         val modeSpec = ProHostFeatures.PLAYABLE_WORLD_MODES.firstOrNull { it.id == modeId }
         val folder = modeSpec?.folderName.orEmpty()
         AlertDialog(
+            shape = McShape.Dialog,
             onDismissRequest = { pendingPlayableMode = null },
             title = { Text("Xác nhận dùng Pack: $title?", fontWeight = FontWeight.Bold) },
             text = {
@@ -1446,13 +1477,13 @@ fun WorldsScreen(vm: McViewModel, onBack: () -> Unit, onImport: () -> Unit = {},
                             modifier = Modifier.fillMaxWidth().padding(10.dp),
                             verticalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
-                            Text("📌 Map đang chọn hiện tại: '${active.ifBlank { "world" }}'", fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-                            Text("➡️ Sẽ chuyển sang Pack: '$folder'", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
-                            Text("✅ Map cũ '${active.ifBlank { "world" }}' được giữ nguyên 100% trong danh sách, bạn có thể chuyển lại bất cứ lúc nào!", fontSize = 13.sp, color = MaterialTheme.colorScheme.secondary)
+                            Text("Map đang chọn hiện tại: '${active.ifBlank { "world" }}'", fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                            Text("Sẽ chuyển sang Pack: '$folder'", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                            Text("Map cũ '${active.ifBlank { "world" }}' được giữ nguyên 100% trong danh sách, bạn có thể chuyển lại bất cứ lúc nào!", fontSize = 13.sp, color = MaterialTheme.colorScheme.secondary)
                         }
                     }
                     modeSpec?.let { spec ->
-                        Text(spec.descVi, fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(stripLeadingDecorEmoji(spec.descVi), fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -1479,8 +1510,9 @@ fun WorldsScreen(vm: McViewModel, onBack: () -> Unit, onImport: () -> Unit = {},
                         vm.createPlayableModeWorldOneTap(modeId, backupCurrentFirst = doBackup)
                     },
                     enabled = supportsJavaWorldCreation && ready && !running && !importing && !liveTask.active,
-                    shape = McShape.ControlCompact
-                ) { Text("✅ Xác nhận dùng Pack này", fontWeight = FontWeight.Bold) }
+                    shape = McShape.Control,
+                    modifier = Modifier.heightIn(min = 48.dp)
+                ) { Text("Xác nhận dùng Pack này", fontWeight = FontWeight.Bold) }
             },
             dismissButton = {
                 TextButton(onClick = { pendingPlayableMode = null }) { Text("Hủy") }
@@ -1490,6 +1522,7 @@ fun WorldsScreen(vm: McViewModel, onBack: () -> Unit, onImport: () -> Unit = {},
 
     pendingPresetWorld?.takeIf { supportsJavaWorldCreation }?.let { request ->
         AlertDialog(
+            shape = McShape.Dialog,
             onDismissRequest = { pendingPresetWorld = null },
             title = { Text("Tạo map '${request.name.ifBlank { "world_new" }}'?") },
             text = {
@@ -1524,6 +1557,7 @@ fun WorldsScreen(vm: McViewModel, onBack: () -> Unit, onImport: () -> Unit = {},
     // HỘP THOẠI NHẬP / KHÔI PHỤC TỪ FILE ZIP TRONG DANH SÁCH
     pendingImportArchive?.let { item ->
         AlertDialog(
+            shape = McShape.Dialog,
             onDismissRequest = { pendingImportArchive = null },
             title = { Text("Sử dụng tệp '${item.displayTitle}'?", fontWeight = FontWeight.Medium) },
             text = {
@@ -1576,6 +1610,7 @@ fun WorldsScreen(vm: McViewModel, onBack: () -> Unit, onImport: () -> Unit = {},
     // HỘP THOẠI XÓA 1 FILE MAP / BẢN SAO LƯU KHỎI BỘ NHỚ MÁY
     pendingDeleteArchive?.let { item ->
         AlertDialog(
+            shape = McShape.Dialog,
             onDismissRequest = { pendingDeleteArchive = null },
             title = { Text("Xóa tệp này khỏi điện thoại?", fontWeight = FontWeight.Medium) },
             text = {
@@ -1613,6 +1648,7 @@ fun WorldsScreen(vm: McViewModel, onBack: () -> Unit, onImport: () -> Unit = {},
     if (confirmBatchDelete && selectedPaths.isNotEmpty()) {
         val selectedBytes = localArchives.filter { it.path in selectedPaths }.sumOf { it.sizeBytes }
         AlertDialog(
+            shape = McShape.Dialog,
             onDismissRequest = { confirmBatchDelete = false },
             title = { Text("Xóa ${selectedPaths.size} tệp đã chọn?", fontWeight = FontWeight.Medium) },
             text = {
@@ -1642,6 +1678,7 @@ fun WorldsScreen(vm: McViewModel, onBack: () -> Unit, onImport: () -> Unit = {},
     // HỘP THOẠI XÓA TẤT CẢ BẢN SAO LƯU TỰ ĐỘNG
     if (confirmCleanupAllAuto) {
         AlertDialog(
+            shape = McShape.Dialog,
             onDismissRequest = { confirmCleanupAllAuto = false },
             title = { Text("Xóa tất cả bản sao lưu tự động?", fontWeight = FontWeight.Medium) },
             text = {
@@ -1669,6 +1706,7 @@ fun WorldsScreen(vm: McViewModel, onBack: () -> Unit, onImport: () -> Unit = {},
     // HỘP THOẠI XÓA HẲN THẾ GIỚI TRONG SERVER ĐANG CHỌN (KHÔNG TẠO ZIP SAO LƯU)
     deleteDirectTarget?.let { world ->
         AlertDialog(
+            shape = McShape.Dialog,
             onDismissRequest = { deleteDirectTarget = null },
             title = { Text("Xóa hẳn thế giới '${world.name}' khỏi máy?", fontWeight = FontWeight.Medium) },
             text = {
@@ -1701,6 +1739,7 @@ fun WorldsScreen(vm: McViewModel, onBack: () -> Unit, onImport: () -> Unit = {},
     // HỘP THOẠI XÓA THẾ GIỚI Ở SERVER KHÁC
     deleteOtherServerWorldTarget?.let { item ->
         AlertDialog(
+            shape = McShape.Dialog,
             onDismissRequest = { deleteOtherServerWorldTarget = null },
             title = { Text("Xóa thế giới '${item.worldName}' của Server '${item.serverName}'?", fontWeight = FontWeight.Medium) },
             text = {
@@ -1729,6 +1768,7 @@ fun WorldsScreen(vm: McViewModel, onBack: () -> Unit, onImport: () -> Unit = {},
 
     pendingFolderUri?.let { uri ->
         AlertDialog(
+            shape = McShape.Dialog,
             onDismissRequest = { pendingFolderUri = null },
             title = { Text("Nhập thế giới từ Thư mục") },
             text = {
@@ -1769,6 +1809,7 @@ fun WorldsScreen(vm: McViewModel, onBack: () -> Unit, onImport: () -> Unit = {},
 
     renameTarget?.let { world ->
         AlertDialog(
+            shape = McShape.Dialog,
             onDismissRequest = { renameTarget = null },
             title = { Text("Đổi tên thế giới '${world.name}'") },
             text = {
@@ -1809,6 +1850,7 @@ fun WorldsScreen(vm: McViewModel, onBack: () -> Unit, onImport: () -> Unit = {},
 
     healthReport?.let { report ->
         AlertDialog(
+            shape = McShape.Dialog,
             onDismissRequest = { vm.clearWorldHealthReport() },
             title = {
                 Text(
@@ -1841,6 +1883,7 @@ fun WorldsScreen(vm: McViewModel, onBack: () -> Unit, onImport: () -> Unit = {},
 
     activate?.let { world ->
         AlertDialog(
+            shape = McShape.Dialog,
             onDismissRequest = { activate = null },
             title = { Text("Xác nhận chuyển sang Map '${world.name}'?", fontWeight = FontWeight.Bold) },
             text = {
@@ -1853,9 +1896,9 @@ fun WorldsScreen(vm: McViewModel, onBack: () -> Unit, onImport: () -> Unit = {},
                             modifier = Modifier.fillMaxWidth().padding(10.dp),
                             verticalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
-                            Text("📌 Map đang dùng: '${active.ifBlank { "world" }}'", fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-                            Text("➡️ Sẽ chuyển sang: '${world.name}' (${world.sizeText})", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
-                            Text("✅ Map cũ '${active.ifBlank { "world" }}' vẫn nằm nguyên trong danh sách, KHÔNG bị xóa hay mất đồ!", fontSize = 13.sp, color = MaterialTheme.colorScheme.secondary)
+                            Text("Map đang dùng: '${active.ifBlank { "world" }}'", fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                            Text("Sẽ chuyển sang: '${world.name}' (${world.sizeText})", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                            Text("Map cũ '${active.ifBlank { "world" }}' vẫn nằm nguyên trong danh sách, KHÔNG bị xóa hay mất đồ!", fontSize = 13.sp, color = MaterialTheme.colorScheme.secondary)
                         }
                     }
                     Row(
@@ -1882,8 +1925,9 @@ fun WorldsScreen(vm: McViewModel, onBack: () -> Unit, onImport: () -> Unit = {},
                         vm.setActiveWorld(world.name, backupCurrentFirst = doBackup)
                     },
                     enabled = !running && !importing,
-                    shape = McShape.ControlCompact
-                ) { Text("✅ Xác nhận chuyển sang '${world.name}'", fontWeight = FontWeight.Bold) }
+                    shape = McShape.Control,
+                    modifier = Modifier.heightIn(min = 48.dp)
+                ) { Text("Xác nhận chuyển sang '${world.name}'", fontWeight = FontWeight.Bold) }
             },
             dismissButton = {
                 TextButton(onClick = { activate = null }) { Text("Hủy") }
@@ -1893,6 +1937,7 @@ fun WorldsScreen(vm: McViewModel, onBack: () -> Unit, onImport: () -> Unit = {},
 
     reset?.let { world ->
         AlertDialog(
+            shape = McShape.Dialog,
             onDismissRequest = { reset = null },
             title = { Text("Sao lưu & Đặt lại '${world.name}'?") },
             text = {

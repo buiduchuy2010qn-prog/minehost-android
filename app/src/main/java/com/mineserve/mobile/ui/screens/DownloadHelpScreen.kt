@@ -22,17 +22,12 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.outlined.Dns
-import androidx.compose.material.icons.outlined.Language
-import androidx.compose.material.icons.outlined.NetworkCheck
-import androidx.compose.material.icons.outlined.Public
-import androidx.compose.material.icons.outlined.Speed
-import androidx.compose.material.icons.outlined.Sync
-import androidx.compose.material.icons.outlined.VpnKey
-import androidx.compose.material.icons.outlined.Wifi
+import androidx.compose.material.icons.rounded.Dns
+import androidx.compose.material.icons.rounded.Public
+import androidx.compose.material.icons.rounded.Sync
+import androidx.compose.material.icons.rounded.VpnKey
+import androidx.compose.material.icons.rounded.Wifi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -50,7 +45,7 @@ import com.mineserve.mobile.ui.McCard
 import com.mineserve.mobile.ui.McViewModel
 import com.mineserve.mobile.ui.theme.Coral
 import com.mineserve.mobile.ui.theme.Indigo
-import com.mineserve.mobile.ui.theme.IndigoSoft
+import com.mineserve.mobile.ui.theme.McShape
 import com.mineserve.mobile.ui.theme.Mint
 import com.mineserve.mobile.ui.theme.Muted
 
@@ -78,7 +73,7 @@ fun DownloadHelpScreen(vm: McViewModel, onBack: () -> Unit) {
 
         // 方案1：切换下载源（最推荐）
         HelpSolutionCard(
-            icon = Icons.Outlined.Dns,
+            icon = Icons.Rounded.Dns,
             iconColor = Indigo,
             tag = stringResource(R.string.s408),
             tagColor = Mint,
@@ -94,7 +89,7 @@ fun DownloadHelpScreen(vm: McViewModel, onBack: () -> Unit) {
 
         // 方案2：切换 apt 软件源
         HelpSolutionCard(
-            icon = Icons.Outlined.Public,
+            icon = Icons.Rounded.Public,
             iconColor = Indigo,
             tag = stringResource(R.string.s408),
             tagColor = Mint,
@@ -109,7 +104,7 @@ fun DownloadHelpScreen(vm: McViewModel, onBack: () -> Unit) {
 
         // 方案3：切换网络
         HelpSolutionCard(
-            icon = Icons.Outlined.Wifi,
+            icon = Icons.Rounded.Wifi,
             iconColor = Indigo,
             tag = stringResource(R.string.s421),
             tagColor = Mint,
@@ -124,7 +119,7 @@ fun DownloadHelpScreen(vm: McViewModel, onBack: () -> Unit) {
 
         // 方案4：使用 VPN/代理
         HelpSolutionCard(
-            icon = Icons.Outlined.VpnKey,
+            icon = Icons.Rounded.VpnKey,
             iconColor = Coral,
             tag = stringResource(R.string.s428),
             tagColor = Coral,
@@ -139,7 +134,7 @@ fun DownloadHelpScreen(vm: McViewModel, onBack: () -> Unit) {
 
         // 方案5：手动下载
         HelpSolutionCard(
-            icon = Icons.Outlined.Sync,
+            icon = Icons.Rounded.Sync,
             iconColor = Coral,
             tag = stringResource(R.string.s435),
             tagColor = Coral,
@@ -166,7 +161,7 @@ fun DownloadHelpScreen(vm: McViewModel, onBack: () -> Unit) {
             Spacer(Modifier.height(8.dp))
             Text(
                 stringResource(R.string.s449),
-                color = Muted, fontSize = 11.sp
+                color = Muted, fontSize = 12.sp
             )
         }
 
@@ -199,15 +194,15 @@ private fun HelpSolutionCard(
             // 标签
             Box(
                 modifier = Modifier
-                    .clip(RoundedCornerShape(6.dp))
+                    .clip(McShape.Small)
                     .background(tagColor.copy(alpha = 0.15f))
                     .padding(horizontal = 8.dp, vertical = 2.dp)
             ) {
-                Text(tag, color = tagColor, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                Text(tag, color = tagColor, fontSize = 12.sp, fontWeight = FontWeight.Bold)
             }
         }
         Spacer(Modifier.height(8.dp))
-        Text(description, color = Muted, fontSize = 11.sp, lineHeight = 16.sp)
+        Text(description, color = Muted, fontSize = 12.sp, lineHeight = 16.sp)
         Spacer(Modifier.height(8.dp))
         steps()
     }
@@ -223,12 +218,12 @@ private fun HelpStep(step: String, title: String) {
     ) {
         Box(
             modifier = Modifier
-                .size(20.dp)
+                .size(22.dp)
                 .clip(CircleShape)
                 .background(Indigo),
             contentAlignment = Alignment.Center
         ) {
-            Text(step, color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+            Text(step, color = MaterialTheme.colorScheme.onPrimary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
         }
         Spacer(Modifier.size(8.dp))
         Text(title, fontSize = 12.sp)
@@ -251,6 +246,6 @@ private fun SpeedRow(speed: String, desc: String, color: Color) {
                 .background(color)
         )
         Text(speed, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = color, modifier = Modifier.width(90.dp))
-        Text(desc, color = Muted, fontSize = 11.sp)
+        Text(desc, color = Muted, fontSize = 12.sp)
     }
 }

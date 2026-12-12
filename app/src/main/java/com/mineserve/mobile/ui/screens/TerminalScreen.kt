@@ -1,10 +1,12 @@
 package com.mineserve.mobile.ui.screens
 
-import com.mineserve.mobile.data.JavaServerPerformance
-
 import android.content.Context
-import android.widget.Toast
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
@@ -15,62 +17,37 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.Send
-import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.ContentCopy
-import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.ExpandLess
-import androidx.compose.material.icons.outlined.ExpandMore
-import androidx.compose.material.icons.outlined.History
-import androidx.compose.material.icons.outlined.Pause
-import androidx.compose.material.icons.outlined.PlayArrow
-import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material.icons.outlined.Tune
-import androidx.compose.material.icons.rounded.CleaningServices
-import androidx.compose.material.icons.rounded.Group
-import androidx.compose.material.icons.rounded.Visibility
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.AssistChip
-import androidx.compose.material3.AssistChipDefaults
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
-import androidx.compose.material3.Switch
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.material.icons.automirrored.rounded.HelpOutline
+import androidx.compose.material.icons.automirrored.rounded.Send
+import androidx.compose.material.icons.rounded.*
+import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.mineserve.mobile.data.JavaServerPerformance
 import com.mineserve.mobile.ui.LocalMineHostChrome
 import com.mineserve.mobile.ui.McViewModel
 import com.mineserve.mobile.ui.TerminalLogTone
 import com.mineserve.mobile.ui.TerminalSessionType
 import com.mineserve.mobile.ui.theme.JetBrainsMonoFamily
+import com.mineserve.mobile.ui.theme.LiveStatusDot
+import com.mineserve.mobile.ui.theme.LocalReducedMotion
+import com.mineserve.mobile.ui.theme.McCodeStyle
+import com.mineserve.mobile.ui.theme.McIcon
+import com.mineserve.mobile.ui.theme.McShape
+import com.mineserve.mobile.ui.theme.MineHostSemanticColors
 import com.mineserve.mobile.ui.theme.mineHostColors
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlin.math.roundToInt
 
 private enum class CmdCategory(val title: String) {
     ProTools("Công cụ Pro"),
@@ -88,7 +65,7 @@ private enum class LogFilterMode(val label: String) {
 
 private data class QuickMcCommand(
     val category: CmdCategory,
-    val emoji: String,
+    val icon: ImageVector,
     val label: String,
     val command: String
 )
@@ -158,53 +135,53 @@ private fun adaptCommandForServer(
 
 private val categorizedCommands = listOf(
     // Công cụ Pro
-    QuickMcCommand(CmdCategory.ProTools, "🧹", "Dọn vật phẩm rơi (Giảm lag)", "kill @e[type=item]"),
-    QuickMcCommand(CmdCategory.ProTools, "✨", "Dọn bóng kinh nghiệm", "kill @e[type=experience_orb]"),
-    QuickMcCommand(CmdCategory.ProTools, "💾", "Lưu thế giới ngay", "save-all"),
-    QuickMcCommand(CmdCategory.ProTools, "📊", "Kiểm tra TPS / Tick", "tps"),
-    QuickMcCommand(CmdCategory.ProTools, "📋", "Danh sách online", "list"),
-    QuickMcCommand(CmdCategory.ProTools, "🛑", "Dừng máy chủ", "stop"),
+    QuickMcCommand(CmdCategory.ProTools, Icons.Rounded.CleaningServices, "Dọn đồ rơi", "kill @e[type=item]"),
+    QuickMcCommand(CmdCategory.ProTools, Icons.Rounded.AutoAwesome, "Dọn XP", "kill @e[type=experience_orb]"),
+    QuickMcCommand(CmdCategory.ProTools, Icons.Rounded.Save, "Lưu thế giới", "save-all"),
+    QuickMcCommand(CmdCategory.ProTools, Icons.Rounded.Speed, "Kiểm tra TPS", "tps"),
+    QuickMcCommand(CmdCategory.ProTools, Icons.Rounded.Group, "Danh sách online", "list"),
+    QuickMcCommand(CmdCategory.ProTools, Icons.Rounded.StopCircle, "Dừng máy chủ", "stop"),
 
     // Thời tiết & Giờ
-    QuickMcCommand(CmdCategory.WeatherTime, "☀️", "Trời nắng", "weather clear"),
-    QuickMcCommand(CmdCategory.WeatherTime, "🌧️", "Trời mưa", "weather rain"),
-    QuickMcCommand(CmdCategory.WeatherTime, "⛈️", "Giông bão", "weather thunder"),
-    QuickMcCommand(CmdCategory.WeatherTime, "🌅", "Bình minh", "time set day"),
-    QuickMcCommand(CmdCategory.WeatherTime, "🕛", "Giữa trưa", "time set noon"),
-    QuickMcCommand(CmdCategory.WeatherTime, "🌇", "Hoàng hôn", "time set sunset"),
-    QuickMcCommand(CmdCategory.WeatherTime, "🌙", "Ban đêm", "time set night"),
-    QuickMcCommand(CmdCategory.WeatherTime, "🔒", "Khóa ngày đêm", "gamerule doDaylightCycle false"),
-    QuickMcCommand(CmdCategory.WeatherTime, "🔓", "Mở chu kỳ ngày đêm", "gamerule doDaylightCycle true"),
-    QuickMcCommand(CmdCategory.WeatherTime, "🔒", "Khóa thời tiết", "gamerule doWeatherCycle false"),
-    QuickMcCommand(CmdCategory.WeatherTime, "🔓", "Mở thời tiết", "gamerule doWeatherCycle true"),
+    QuickMcCommand(CmdCategory.WeatherTime, Icons.Rounded.WbSunny, "Trời nắng", "weather clear"),
+    QuickMcCommand(CmdCategory.WeatherTime, Icons.Rounded.WaterDrop, "Trời mưa", "weather rain"),
+    QuickMcCommand(CmdCategory.WeatherTime, Icons.Rounded.Thunderstorm, "Giông bão", "weather thunder"),
+    QuickMcCommand(CmdCategory.WeatherTime, Icons.Rounded.WbTwilight, "Bình minh", "time set day"),
+    QuickMcCommand(CmdCategory.WeatherTime, Icons.Rounded.LightMode, "Giữa trưa", "time set noon"),
+    QuickMcCommand(CmdCategory.WeatherTime, Icons.Rounded.NightsStay, "Hoàng hôn", "time set sunset"),
+    QuickMcCommand(CmdCategory.WeatherTime, Icons.Rounded.DarkMode, "Ban đêm", "time set night"),
+    QuickMcCommand(CmdCategory.WeatherTime, Icons.Rounded.Lock, "Khóa ngày đêm", "gamerule doDaylightCycle false"),
+    QuickMcCommand(CmdCategory.WeatherTime, Icons.Rounded.LockOpen, "Mở ngày đêm", "gamerule doDaylightCycle true"),
+    QuickMcCommand(CmdCategory.WeatherTime, Icons.Rounded.Lock, "Khóa thời tiết", "gamerule doWeatherCycle false"),
+    QuickMcCommand(CmdCategory.WeatherTime, Icons.Rounded.LockOpen, "Mở thời tiết", "gamerule doWeatherCycle true"),
 
     // Chế độ & Độ khó
-    QuickMcCommand(CmdCategory.ModeDiff, "⚔️", "Sinh tồn (Tất cả)", "gamemode survival @a"),
-    QuickMcCommand(CmdCategory.ModeDiff, "🧱", "Sáng tạo (Tất cả)", "gamemode creative @a"),
-    QuickMcCommand(CmdCategory.ModeDiff, "🗺️", "Phiêu lưu (Tất cả)", "gamemode adventure @a"),
-    QuickMcCommand(CmdCategory.ModeDiff, "👁️", "Khán giả (Tất cả)", "gamemode spectator @a"),
-    QuickMcCommand(CmdCategory.ModeDiff, "🕊️", "Độ khó: Hòa bình", "difficulty peaceful"),
-    QuickMcCommand(CmdCategory.ModeDiff, "🌱", "Độ khó: Dễ", "difficulty easy"),
-    QuickMcCommand(CmdCategory.ModeDiff, "⚔️", "Độ khó: Bình thường", "difficulty normal"),
-    QuickMcCommand(CmdCategory.ModeDiff, "🔥", "Độ khó: Khó", "difficulty hard"),
+    QuickMcCommand(CmdCategory.ModeDiff, Icons.Rounded.Shield, "Sinh tồn (@a)", "gamemode survival @a"),
+    QuickMcCommand(CmdCategory.ModeDiff, Icons.Rounded.Construction, "Sáng tạo (@a)", "gamemode creative @a"),
+    QuickMcCommand(CmdCategory.ModeDiff, Icons.Rounded.Explore, "Phiêu lưu (@a)", "gamemode adventure @a"),
+    QuickMcCommand(CmdCategory.ModeDiff, Icons.Rounded.Visibility, "Khán giả (@a)", "gamemode spectator @a"),
+    QuickMcCommand(CmdCategory.ModeDiff, Icons.Rounded.Spa, "Hòa bình", "difficulty peaceful"),
+    QuickMcCommand(CmdCategory.ModeDiff, Icons.Rounded.CheckCircleOutline, "Dễ", "difficulty easy"),
+    QuickMcCommand(CmdCategory.ModeDiff, Icons.Rounded.Bolt, "Bình thường", "difficulty normal"),
+    QuickMcCommand(CmdCategory.ModeDiff, Icons.Rounded.Whatshot, "Khó", "difficulty hard"),
 
-    // Luật Thế Giới (Gamerule)
-    QuickMcCommand(CmdCategory.Gamerules, "🛡️", "Giữ đồ khi chết: BẬT", "gamerule keepInventory true"),
-    QuickMcCommand(CmdCategory.Gamerules, "💀", "Giữ đồ khi chết: TẮT", "gamerule keepInventory false"),
-    QuickMcCommand(CmdCategory.Gamerules, "💥", "Chống Creeper phá block", "gamerule mobGriefing false"),
-    QuickMcCommand(CmdCategory.Gamerules, "🔓", "Bật lại Mob Griefing", "gamerule mobGriefing true"),
-    QuickMcCommand(CmdCategory.Gamerules, "⚡", "Hồi sinh tức thì: BẬT", "gamerule doImmediateRespawn true"),
-    QuickMcCommand(CmdCategory.Gamerules, "🛌", "1 người ngủ qua đêm", "gamerule playersSleepingPercentage 1"),
-    QuickMcCommand(CmdCategory.Gamerules, "📍", "Đặt điểm hồi sinh thế giới", "setworldspawn"),
+    // Luật Thế Giới
+    QuickMcCommand(CmdCategory.Gamerules, Icons.Rounded.VerifiedUser, "Giữ đồ: BẬT", "gamerule keepInventory true"),
+    QuickMcCommand(CmdCategory.Gamerules, Icons.Rounded.Dangerous, "Giữ đồ: TẮT", "gamerule keepInventory false"),
+    QuickMcCommand(CmdCategory.Gamerules, Icons.Rounded.Security, "Chống nổ nhà", "gamerule mobGriefing false"),
+    QuickMcCommand(CmdCategory.Gamerules, Icons.Rounded.LockOpen, "Bật Mob Griefing", "gamerule mobGriefing true"),
+    QuickMcCommand(CmdCategory.Gamerules, Icons.Rounded.FlashOn, "Hồi sinh nhanh", "gamerule doImmediateRespawn true"),
+    QuickMcCommand(CmdCategory.Gamerules, Icons.Rounded.Hotel, "1 người ngủ", "gamerule playersSleepingPercentage 1"),
+    QuickMcCommand(CmdCategory.Gamerules, Icons.Rounded.Place, "Đặt Spawn thế giới", "setworldspawn"),
 
     // Quản trị
-    QuickMcCommand(CmdCategory.Admin, "👥", "Danh sách người chơi", "list"),
-    QuickMcCommand(CmdCategory.Admin, "✅", "Bật Whitelist", "whitelist on"),
-    QuickMcCommand(CmdCategory.Admin, "🚫", "Tắt Whitelist", "whitelist off"),
-    QuickMcCommand(CmdCategory.Admin, "🔄", "Tải lại Whitelist", "whitelist reload"),
-    QuickMcCommand(CmdCategory.Admin, "📦", "Tải lại Datapack", "reload"),
-    QuickMcCommand(CmdCategory.Admin, "💀", "Xóa thực thể (trừ người)", "kill @e[type=!player]"),
-    QuickMcCommand(CmdCategory.Admin, "❓", "Trợ giúp lệnh", "help")
+    QuickMcCommand(CmdCategory.Admin, Icons.Rounded.People, "Danh sách online", "list"),
+    QuickMcCommand(CmdCategory.Admin, Icons.Rounded.CheckCircle, "Bật Whitelist", "whitelist on"),
+    QuickMcCommand(CmdCategory.Admin, Icons.Rounded.Block, "Tắt Whitelist", "whitelist off"),
+    QuickMcCommand(CmdCategory.Admin, Icons.Rounded.Refresh, "Tải lại Whitelist", "whitelist reload"),
+    QuickMcCommand(CmdCategory.Admin, Icons.Rounded.Inventory2, "Tải lại Datapack", "reload"),
+    QuickMcCommand(CmdCategory.Admin, Icons.Rounded.DeleteSweep, "Xóa quái & vật thể", "kill @e[type=!player]"),
+    QuickMcCommand(CmdCategory.Admin, Icons.AutoMirrored.Rounded.HelpOutline, "Trợ giúp lệnh", "help")
 )
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -225,6 +202,7 @@ fun TerminalScreen(vm: McViewModel) {
     val context = LocalContext.current
     val semanticColors = MaterialTheme.mineHostColors
     val sharedChrome = LocalMineHostChrome.current
+    val reducedMotion = LocalReducedMotion.current
 
     var input by remember(activeId) { mutableStateOf("") }
     var commandHistory by remember { mutableStateOf(listOf<String>()) }
@@ -233,7 +211,7 @@ fun TerminalScreen(vm: McViewModel) {
 
     val logPrefs = remember { context.getSharedPreferences("log_prefs", Context.MODE_PRIVATE) }
     var translateLogs by remember { mutableStateOf(logPrefs.getBoolean("localize", true)) }
-    var fontSizeSp by remember { mutableIntStateOf(logPrefs.getInt("font_size_sp", 11)) }
+    var fontSizeSp by remember { mutableIntStateOf(logPrefs.getInt("font_size_sp", 12)) }
 
     var showSettings by remember { mutableStateOf(false) }
     var showFilterBar by rememberSaveable { mutableStateOf(false) }
@@ -329,7 +307,7 @@ fun TerminalScreen(vm: McViewModel) {
             vm.executeTerminalCommand(active.id, clean)
         } else {
             vm.sendCommand(clean)
-            vm.notifyActionDone("⚡ Đã gửi lệnh: /$clean")
+            vm.notifyActionDone("Đã gửi lệnh: /$clean")
         }
     }
 
@@ -348,65 +326,254 @@ fun TerminalScreen(vm: McViewModel) {
         containerColor = semanticColors.terminalBg,
         contentWindowInsets = WindowInsets(0.dp),
         bottomBar = {
-            Row(
-                Modifier
+            // Thumb-First Bottom Dock: Pro Command Deck stacked right above the input field.
+            Column(
+                modifier = Modifier
                     .fillMaxWidth()
                     .background(semanticColors.terminalSurface)
                     .imePadding()
-                    .padding(start = 12.dp, top = 8.dp, end = 12.dp, bottom = 10.dp),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    if (active.type == TerminalSessionType.Minecraft) ">" else "$",
-                    color = Color(0xFF57E357),
-                    fontFamily = FontFamily.Monospace,
-                    fontWeight = FontWeight.Bold
-                )
-                if (commandHistory.isNotEmpty()) {
-                    IconButton(
-                        onClick = {
-                            val nextIdx = (historyIndex + 1).coerceAtMost(commandHistory.lastIndex)
-                            historyIndex = nextIdx
-                            input = commandHistory[nextIdx]
-                        },
-                        modifier = Modifier.size(36.dp)
+                HorizontalDivider(color = semanticColors.terminalBorder, thickness = 1.dp)
+
+                if (active.type == TerminalSessionType.Minecraft) {
+                    val showDeckBlock = showCommandDeck
+                    AnimatedVisibility(
+                        visible = showDeckBlock,
+                        enter = fadeIn(),
+                        exit = fadeOut()
                     ) {
-                        Icon(Icons.Outlined.History, "Lệnh vừa nhập", tint = Color(0xFF89B4FA), modifier = Modifier.size(18.dp))
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .background(semanticColors.terminalSurfaceElevated)
+                                .padding(top = 8.dp, bottom = 6.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .horizontalScroll(rememberScrollState())
+                                    .padding(horizontal = 12.dp),
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                CmdCategory.entries.forEach { cat ->
+                                    val selected = selectedCategory == cat
+                                    Surface(
+                                        onClick = { selectedCategory = cat },
+                                        shape = RoundedCornerShape(9.dp),
+                                        color = if (selected) MaterialTheme.colorScheme.primary else semanticColors.terminalSurface,
+                                        border = BorderStroke(
+                                            1.dp,
+                                            if (selected) MaterialTheme.colorScheme.primary else semanticColors.terminalBorder
+                                        ),
+                                        modifier = Modifier.heightIn(min = 38.dp)
+                                    ) {
+                                        Box(
+                                            contentAlignment = Alignment.Center,
+                                            modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp)
+                                        ) {
+                                            Text(
+                                                cat.title,
+                                                color = if (selected) MaterialTheme.colorScheme.onPrimary else semanticColors.terminalMuted,
+                                                style = MaterialTheme.typography.labelMedium,
+                                                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                                                maxLines = 1
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .horizontalScroll(rememberScrollState())
+                                    .padding(horizontal = 12.dp),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                if (selectedCategory == CmdCategory.ProTools) {
+                                    AssistChip(
+                                        onClick = { showViewDistDialog = true },
+                                        leadingIcon = {
+                                            Icon(
+                                                Icons.Rounded.Tune,
+                                                contentDescription = null,
+                                                tint = semanticColors.terminalCmd,
+                                                modifier = Modifier.size(16.dp)
+                                            )
+                                        },
+                                        label = {
+                                            Text(
+                                                "Nhẹ ($currentViewDist Chunk)",
+                                                style = MaterialTheme.typography.labelMedium,
+                                                color = semanticColors.terminalCmd
+                                            )
+                                        },
+                                        colors = AssistChipDefaults.assistChipColors(
+                                            containerColor = semanticColors.terminalSurface
+                                        ),
+                                        border = BorderStroke(1.dp, semanticColors.terminalBorder)
+                                    )
+                                    AssistChip(
+                                        onClick = { showBroadcastDialog = true },
+                                        leadingIcon = {
+                                            Icon(
+                                                Icons.Rounded.Campaign,
+                                                contentDescription = null,
+                                                tint = semanticColors.terminalInfo,
+                                                modifier = Modifier.size(16.dp)
+                                            )
+                                        },
+                                        label = {
+                                            Text(
+                                                "Thông báo (Say/Title)",
+                                                style = MaterialTheme.typography.labelMedium,
+                                                color = semanticColors.terminalInfo
+                                            )
+                                        },
+                                        colors = AssistChipDefaults.assistChipColors(
+                                            containerColor = semanticColors.terminalSurface
+                                        ),
+                                        border = BorderStroke(1.dp, semanticColors.terminalBorder)
+                                    )
+                                    AssistChip(
+                                        onClick = { showPlayerToolDialog = true },
+                                        leadingIcon = {
+                                            Icon(
+                                                Icons.Rounded.AdminPanelSettings,
+                                                contentDescription = null,
+                                                tint = semanticColors.terminalWarn,
+                                                modifier = Modifier.size(16.dp)
+                                            )
+                                        },
+                                        label = {
+                                            Text(
+                                                "OP / Chế độ / Kick",
+                                                style = MaterialTheme.typography.labelMedium,
+                                                color = semanticColors.terminalWarn
+                                            )
+                                        },
+                                        colors = AssistChipDefaults.assistChipColors(
+                                            containerColor = semanticColors.terminalSurface
+                                        ),
+                                        border = BorderStroke(1.dp, semanticColors.terminalBorder)
+                                    )
+                                }
+
+                                categorizedCommands
+                                    .filter { it.category == selectedCategory }
+                                    .forEach { item ->
+                                        val isLastSent = lastSentCommandKey == item.command
+                                        AssistChip(
+                                            onClick = { sendCommand(item.command) },
+                                            leadingIcon = {
+                                                Icon(
+                                                    item.icon,
+                                                    contentDescription = null,
+                                                    tint = if (isLastSent) semanticColors.terminalCmd else semanticColors.terminalMuted,
+                                                    modifier = Modifier.size(16.dp)
+                                                )
+                                            },
+                                            label = {
+                                                Text(
+                                                    if (isLastSent) "Đã gửi: ${item.label}" else item.label,
+                                                    style = MaterialTheme.typography.labelMedium,
+                                                    color = if (isLastSent) semanticColors.terminalCmd else semanticColors.terminalText,
+                                                    fontWeight = if (isLastSent) FontWeight.SemiBold else FontWeight.Medium
+                                                )
+                                            },
+                                            colors = AssistChipDefaults.assistChipColors(
+                                                containerColor = semanticColors.terminalSurface
+                                            ),
+                                            border = BorderStroke(
+                                                1.dp,
+                                                if (isLastSent) semanticColors.terminalCmd.copy(alpha = 0.55f) else semanticColors.terminalBorder
+                                            )
+                                        )
+                                    }
+                            }
+                        }
                     }
+                    HorizontalDivider(color = semanticColors.terminalBorder.copy(alpha = 0.7f), thickness = 0.5.dp)
                 }
-                OutlinedTextField(
-                    value = input,
-                    onValueChange = { input = it },
-                    placeholder = {
-                        Text(
-                            if (active.type == TerminalSessionType.Minecraft) "Nhập lệnh MC (VD: op TenBan, say Xin chao)..."
-                            else "Nhập lệnh Linux...",
-                            color = Color(0xFF7B8496),
-                            fontSize = 12.sp
-                        )
-                    },
-                    singleLine = true,
-                    modifier = Modifier.weight(1f),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedTextColor = Color.White,
-                        unfocusedTextColor = Color.White,
-                        focusedBorderColor = Color(0xFF3996FF),
-                        unfocusedBorderColor = Color(0xFF3E4656),
-                        cursorColor = Color(0xFF57E357)
-                    )
-                )
-                IconButton(
-                    onClick = sendInput,
-                    enabled = input.isNotBlank(),
-                    modifier = Modifier
-                        .size(46.dp)
-                        .background(
-                            if (input.isNotBlank()) Color(0xFF3996FF) else Color(0xFF2B313C),
-                            RoundedCornerShape(10.dp)
-                        )
+
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 10.dp, vertical = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(Icons.AutoMirrored.Outlined.Send, "Gửi lệnh", tint = Color.White)
+                    Text(
+                        if (active.type == TerminalSessionType.Minecraft) ">" else "$",
+                        color = semanticColors.terminalCmd,
+                        style = McCodeStyle,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(start = 4.dp)
+                    )
+                    if (commandHistory.isNotEmpty()) {
+                        IconButton(
+                            onClick = {
+                                val nextIdx = (historyIndex + 1).coerceAtMost(commandHistory.lastIndex)
+                                historyIndex = nextIdx
+                                input = commandHistory[nextIdx]
+                            },
+                            modifier = Modifier.size(McIcon.Touch)
+                        ) {
+                            Icon(
+                                Icons.Rounded.History,
+                                contentDescription = "Lệnh vừa nhập",
+                                tint = semanticColors.terminalInfo,
+                                modifier = Modifier.size(McIcon.Item)
+                            )
+                        }
+                    }
+                    OutlinedTextField(
+                        value = input,
+                        onValueChange = { input = it },
+                        placeholder = {
+                            Text(
+                                if (active.type == TerminalSessionType.Minecraft) "Nhập lệnh MC (op TenBan, say...)"
+                                else "Nhập lệnh shell Linux...",
+                                color = semanticColors.terminalMuted,
+                                style = MaterialTheme.typography.bodySmall,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        },
+                        singleLine = true,
+                        shape = McShape.Control,
+                        textStyle = McCodeStyle.copy(color = semanticColors.terminalText),
+                        modifier = Modifier.weight(1f),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedTextColor = semanticColors.terminalText,
+                            unfocusedTextColor = semanticColors.terminalText,
+                            focusedBorderColor = MaterialTheme.colorScheme.primary,
+                            unfocusedBorderColor = semanticColors.terminalBorder,
+                            cursorColor = semanticColors.terminalCmd
+                        )
+                    )
+                    Surface(
+                        shape = McShape.Control,
+                        color = if (input.isNotBlank()) MaterialTheme.colorScheme.primary else semanticColors.terminalSurfaceElevated,
+                        border = BorderStroke(
+                            1.dp,
+                            if (input.isNotBlank()) MaterialTheme.colorScheme.primary else semanticColors.terminalBorder
+                        )
+                    ) {
+                        IconButton(
+                            onClick = sendInput,
+                            enabled = input.isNotBlank(),
+                            modifier = Modifier.size(McIcon.Touch)
+                        ) {
+                            Icon(
+                                Icons.AutoMirrored.Rounded.Send,
+                                contentDescription = "Gửi lệnh",
+                                tint = if (input.isNotBlank()) MaterialTheme.colorScheme.onPrimary else semanticColors.terminalMuted,
+                                modifier = Modifier.size(McIcon.Item)
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -418,66 +585,94 @@ fun TerminalScreen(vm: McViewModel) {
                 .let { if (sharedChrome) it else it.statusBarsPadding() }
                 .padding(terminalPadding)
         ) {
-            // ── 1. Thanh tiêu đề & Trạng thái trực tiếp (Tách 2 hàng chống bó chữ dọc) ──
+            // Top Dark Ops status & toolbar
             Column(
                 Modifier
                     .fillMaxWidth()
+                    .background(semanticColors.terminalSurface)
                     .padding(horizontal = 12.dp, vertical = 6.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
+                verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                Column(
+                Row(
                     Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Text(
-                        "Lệnh & nhật ký trực tiếp",
-                        color = Color(0xFFE8E8E8),
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Medium
-                    )
-                    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())) {
-                        IconButton(onClick = { showFilterBar = !showFilterBar }, modifier = Modifier.size(48.dp)) {
-                            Icon(
-                                Icons.Outlined.Search,
-                                "Tìm & Lọc nhật ký",
-                                tint = if (showFilterBar || searchQuery.isNotBlank() || filterMode != LogFilterMode.All) Color(0xFF89B4FA) else Color.White,
-                                modifier = Modifier.size(19.dp)
+                    Surface(
+                        shape = CircleShape,
+                        color = semanticColors.terminalSurfaceElevated,
+                        border = BorderStroke(
+                            1.dp,
+                            if (serverState.isRunning) semanticColors.terminalCmd.copy(alpha = 0.45f)
+                            else semanticColors.terminalBorder
+                        )
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            LiveStatusDot(
+                                color = if (serverState.isRunning) semanticColors.terminalCmd else semanticColors.terminalMuted,
+                                active = serverState.isRunning,
+                                size = 6.dp
+                            )
+                            Text(
+                                if (serverState.isRunning) "Chạy :$serverPort" else "Đang dừng",
+                                color = if (serverState.isRunning) semanticColors.terminalCmd else semanticColors.terminalMuted,
+                                style = McCodeStyle.copy(fontSize = 12.sp, lineHeight = 16.sp),
+                                maxLines = 1
                             )
                         }
-                        IconButton(onClick = { showViewDistDialog = true }, modifier = Modifier.size(48.dp)) {
-                            Icon(Icons.Outlined.Tune, "Chỉnh tầm nhìn", tint = Color(0xFFA6E3A1), modifier = Modifier.size(19.dp))
-                        }
-                        IconButton(onClick = { autoScrollPaused = !autoScrollPaused }, modifier = Modifier.size(48.dp)) {
+                    }
+                    Row(
+                        modifier = Modifier
+                            .weight(1f)
+                            .horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.End
+                    ) {
+                        IconButton(onClick = { showFilterBar = !showFilterBar }, modifier = Modifier.size(McIcon.Touch)) {
                             Icon(
-                                if (autoScrollPaused) Icons.Outlined.PlayArrow else Icons.Outlined.Pause,
-                                if (autoScrollPaused) "Tiếp tục tự cuộn" else "Tạm dừng tự cuộn",
-                                tint = if (autoScrollPaused) Color(0xFFFFC857) else Color.White,
-                                modifier = Modifier.size(19.dp)
+                                Icons.Rounded.Search,
+                                contentDescription = "Tìm & lọc nhật ký",
+                                tint = if (showFilterBar || searchQuery.isNotBlank() || filterMode != LogFilterMode.All) semanticColors.terminalInfo else semanticColors.terminalText,
+                                modifier = Modifier.size(McIcon.Item)
+                            )
+                        }
+                        IconButton(onClick = { showViewDistDialog = true }, modifier = Modifier.size(McIcon.Touch)) {
+                            Icon(Icons.Rounded.Tune, contentDescription = "Chỉnh tầm nhìn", tint = semanticColors.terminalCmd, modifier = Modifier.size(McIcon.Item))
+                        }
+                        IconButton(onClick = { autoScrollPaused = !autoScrollPaused }, modifier = Modifier.size(McIcon.Touch)) {
+                            Icon(
+                                if (autoScrollPaused) Icons.Rounded.PlayArrow else Icons.Rounded.Pause,
+                                contentDescription = if (autoScrollPaused) "Tiếp tục tự cuộn" else "Tạm dừng tự cuộn",
+                                tint = if (autoScrollPaused) semanticColors.terminalWarn else semanticColors.terminalText,
+                                modifier = Modifier.size(McIcon.Item)
                             )
                         }
                         IconButton(onClick = {
                             val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
                             clipboard.setPrimaryClip(android.content.ClipData.newPlainText(active.name, rawLines.joinToString("\n") { it.text }))
-                            vm.notifyActionDone("📋 Đã sao chép nhật ký hiện tại")
-                        }, modifier = Modifier.size(48.dp)) {
-                            Icon(Icons.Outlined.ContentCopy, "Sao chép nhật ký", tint = Color.White, modifier = Modifier.size(18.dp))
+                            vm.notifyActionDone("Đã sao chép nhật ký hiện tại.")
+                        }, modifier = Modifier.size(McIcon.Touch)) {
+                            Icon(Icons.Rounded.ContentCopy, contentDescription = "Sao chép nhật ký", tint = semanticColors.terminalText, modifier = Modifier.size(McIcon.Action))
                         }
                         IconButton(onClick = {
                             if (active.type == TerminalSessionType.Minecraft) vm.clearConsole()
                             else vm.clearTerminalSession(active.id)
-                        }, modifier = Modifier.size(48.dp)) {
-                            Icon(Icons.Outlined.Delete, "Xóa màn hình", tint = Color(0xFFFFA7A7), modifier = Modifier.size(18.dp))
+                        }, modifier = Modifier.size(McIcon.Touch)) {
+                            Icon(Icons.Rounded.DeleteOutline, contentDescription = "Xóa màn hình", tint = semanticColors.terminalError, modifier = Modifier.size(McIcon.Action))
                         }
-                        IconButton(onClick = { showSettings = true }, modifier = Modifier.size(48.dp)) {
-                            Icon(Icons.Outlined.Settings, "Cài đặt", tint = Color.White, modifier = Modifier.size(18.dp))
+                        IconButton(onClick = { showSettings = true }, modifier = Modifier.size(McIcon.Touch)) {
+                            Icon(Icons.Rounded.Settings, contentDescription = "Cài đặt", tint = semanticColors.terminalText, modifier = Modifier.size(McIcon.Action))
                         }
-                        IconButton(onClick = vm::createTerminalSession, modifier = Modifier.size(48.dp)) {
-                            Icon(Icons.Outlined.Add, "Tạo phiên mới", tint = Color.White, modifier = Modifier.size(19.dp))
+                        IconButton(onClick = vm::createTerminalSession, modifier = Modifier.size(McIcon.Touch)) {
+                            Icon(Icons.Rounded.Add, contentDescription = "Tạo phiên mới", tint = semanticColors.terminalText, modifier = Modifier.size(McIcon.Item))
                         }
                     }
                 }
 
-                // Hàng 2: Các thẻ trạng thái cuộn ngang (không bao giờ bị bó chữ dọc "0 / n / g / ư / ờ / i")
+                // Telemetry & quick shortcut strip + Deck toggle
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -485,315 +680,193 @@ fun TerminalScreen(vm: McViewModel) {
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    // Trạng thái chạy/dừng
-                    Row(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(6.dp))
-                            .background(if (serverState.isRunning) Color(0xFF1E3A2F) else Color(0xFF282C34))
-                            .padding(horizontal = 8.dp, vertical = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(6.dp)
-                                .clip(CircleShape)
-                                .background(if (serverState.isRunning) Color(0xFF57E357) else Color(0xFF888888))
-                        )
-                        Spacer(Modifier.size(5.dp))
-                        Text(
-                            if (serverState.isRunning) "Đang chạy :$serverPort" else "Đang dừng",
-                            color = if (serverState.isRunning) Color(0xFFA6E3A1) else Color(0xFFAAAAAA),
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            maxLines = 1
-                        )
-                    }
-                    // Nút nhanh Người chơi online
-                    Row(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(6.dp))
-                            .background(Color(0xFF222B3B))
-                            .clickable { showPlayerToolDialog = true }
-                            .padding(horizontal = 8.dp, vertical = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Group,
-                            contentDescription = null,
-                            tint = Color(0xFF89B4FA),
-                            modifier = Modifier.size(13.dp)
-                        )
-                        Text(
-                            "${onlinePlayers.size} người online",
-                            color = Color(0xFF89B4FA),
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            maxLines = 1
-                        )
-                    }
-                    // Nút nhanh Tầm nhìn Chunk
-                    Row(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(6.dp))
-                            .background(Color(0xFF2A243B))
-                            .clickable { showViewDistDialog = true }
-                            .padding(horizontal = 8.dp, vertical = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Visibility,
-                            contentDescription = null,
-                            tint = Color(0xFFCBA6F7),
-                            modifier = Modifier.size(13.dp)
-                        )
-                        Text(
-                            "$currentViewDist Chunk",
-                            color = Color(0xFFCBA6F7),
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            maxLines = 1
-                        )
-                    }
-                    // Nút nhanh Dọn RAM
-                    Row(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(6.dp))
-                            .background(Color(0xFF1E3238))
-                            .clickable { vm.cleanRamNow() }
-                            .padding(horizontal = 8.dp, vertical = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.CleaningServices,
-                            contentDescription = null,
-                            tint = Color(0xFF80DEEA),
-                            modifier = Modifier.size(13.dp)
-                        )
-                        Text(
-                            "Dọn RAM",
-                            color = Color(0xFF80DEEA),
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold,
-                            maxLines = 1
+                    AssistChip(
+                        onClick = { showPlayerToolDialog = true },
+                        leadingIcon = {
+                            Icon(Icons.Rounded.Group, contentDescription = null, tint = semanticColors.terminalInfo, modifier = Modifier.size(16.dp))
+                        },
+                        label = {
+                            Text("${onlinePlayers.size} online", style = MaterialTheme.typography.labelMedium, color = semanticColors.terminalInfo, maxLines = 1)
+                        },
+                        colors = AssistChipDefaults.assistChipColors(containerColor = semanticColors.terminalSurfaceElevated),
+                        border = BorderStroke(1.dp, semanticColors.terminalBorder)
+                    )
+                    AssistChip(
+                        onClick = { showViewDistDialog = true },
+                        leadingIcon = {
+                            Icon(Icons.Rounded.Visibility, contentDescription = null, tint = semanticColors.terminalAccent, modifier = Modifier.size(16.dp))
+                        },
+                        label = {
+                            Text("$currentViewDist Chunk", style = MaterialTheme.typography.labelMedium, color = semanticColors.terminalAccent, maxLines = 1)
+                        },
+                        colors = AssistChipDefaults.assistChipColors(containerColor = semanticColors.terminalSurfaceElevated),
+                        border = BorderStroke(1.dp, semanticColors.terminalBorder)
+                    )
+                    AssistChip(
+                        onClick = { vm.cleanRamNow() },
+                        leadingIcon = {
+                            Icon(Icons.Rounded.CleaningServices, contentDescription = null, tint = semanticColors.terminalCmd, modifier = Modifier.size(16.dp))
+                        },
+                        label = {
+                            Text("Dọn RAM", style = MaterialTheme.typography.labelMedium, color = semanticColors.terminalCmd, maxLines = 1)
+                        },
+                        colors = AssistChipDefaults.assistChipColors(containerColor = semanticColors.terminalSurfaceElevated),
+                        border = BorderStroke(1.dp, semanticColors.terminalBorder)
+                    )
+                    if (active.type == TerminalSessionType.Minecraft) {
+                        AssistChip(
+                            onClick = { showCommandDeck = !showCommandDeck },
+                            leadingIcon = {
+                                Icon(
+                                    if (showCommandDeck) Icons.Rounded.ExpandMore else Icons.Rounded.ExpandLess,
+                                    contentDescription = null,
+                                    tint = semanticColors.terminalText,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                            },
+                            label = {
+                                Text(
+                                    if (showCommandDeck) "Ẩn bảng lệnh" else "Bảng lệnh",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = semanticColors.terminalText,
+                                    maxLines = 1
+                                )
+                            },
+                            colors = AssistChipDefaults.assistChipColors(containerColor = semanticColors.terminalSurfaceElevated),
+                            border = BorderStroke(1.dp, semanticColors.terminalBorder)
                         )
                     }
                 }
             }
+            HorizontalDivider(color = semanticColors.terminalBorder, thickness = 1.dp)
 
-            // ── 2. Thanh tìm kiếm & lọc nhật ký (khi bật) ────────────────
             if (showFilterBar) {
                 Column(
                     Modifier
                         .fillMaxWidth()
-                        .background(Color(0xFF1A1E26))
+                        .background(semanticColors.terminalSurfaceElevated)
                         .padding(horizontal = 12.dp, vertical = 8.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     OutlinedTextField(
                         value = searchQuery,
                         onValueChange = { searchQuery = it },
-                        placeholder = { Text("Tìm từ khóa trong log (VD: Error, mod, tên người chơi)...", color = Color(0xFF888888), fontSize = 11.sp) },
+                        placeholder = {
+                            Text(
+                                "Tìm từ khóa trong log (Error, mod, người chơi)...",
+                                color = semanticColors.terminalMuted,
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                        },
                         singleLine = true,
+                        shape = McShape.Control,
                         trailingIcon = {
                             if (searchQuery.isNotBlank()) {
-                                IconButton(onClick = { searchQuery = "" }) {
-                                    Icon(Icons.Outlined.Close, "Xóa tìm kiếm", tint = Color.White)
+                                IconButton(onClick = { searchQuery = "" }, modifier = Modifier.size(McIcon.Touch)) {
+                                    Icon(Icons.Rounded.Close, contentDescription = "Xóa tìm kiếm", tint = semanticColors.terminalText)
                                 }
                             }
                         },
                         modifier = Modifier.fillMaxWidth(),
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedTextColor = Color.White,
-                            unfocusedTextColor = Color.White,
-                            focusedBorderColor = Color(0xFF89B4FA),
-                            unfocusedBorderColor = Color(0xFF3E4656)
+                            focusedTextColor = semanticColors.terminalText,
+                            unfocusedTextColor = semanticColors.terminalText,
+                            focusedBorderColor = semanticColors.terminalInfo,
+                            unfocusedBorderColor = semanticColors.terminalBorder
                         )
                     )
                     Row(
                         modifier = Modifier.horizontalScroll(rememberScrollState()),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        LogFilterMode.values().forEach { mode ->
+                        LogFilterMode.entries.forEach { mode ->
                             FilterChip(
                                 selected = filterMode == mode,
                                 onClick = { filterMode = mode },
-                                label = { Text(mode.label, fontSize = 11.sp) },
+                                label = { Text(mode.label, style = MaterialTheme.typography.labelMedium) },
                                 colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = Color(0xFF2D4F85),
-                                    selectedLabelColor = Color.White,
-                                    containerColor = Color(0xFF232832),
-                                    labelColor = Color(0xFFCCCCCC)
+                                    selectedContainerColor = MaterialTheme.colorScheme.primary,
+                                    selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
+                                    containerColor = semanticColors.terminalSurface,
+                                    labelColor = semanticColors.terminalText
                                 )
                             )
                         }
                     }
                 }
+                HorizontalDivider(color = semanticColors.terminalBorder, thickness = 1.dp)
             }
 
-            // ── 3. Thanh chuyển phiên (Minecraft Console / Termux Shell) ─
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState())
-                    .padding(horizontal = 12.dp, vertical = 4.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                sessions.forEach { session ->
-                    Row(
-                        Modifier
-                            .background(
-                                if (session.id == activeId) Color(0xFF2B313C) else Color(0xFF1C2028),
-                                RoundedCornerShape(8.dp)
-                            )
-                            .padding(start = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            session.name,
-                            color = Color(0xFFE8E8E8),
-                            fontSize = 11.sp,
-                            fontWeight = if (session.id == activeId) FontWeight.Bold else FontWeight.Normal,
-                            modifier = Modifier
-                                .padding(vertical = 7.dp)
-                                .clickable { vm.selectTerminalSession(session.id) }
-                        )
-                        if (session.type == TerminalSessionType.Termux) {
-                            IconButton(onClick = { vm.closeTerminalSession(session.id) }, modifier = Modifier.size(28.dp)) {
-                                Icon(Icons.Outlined.Close, "Đóng", tint = Color(0xFF999999), modifier = Modifier.size(14.dp))
-                            }
-                        } else {
-                            Spacer(Modifier.width(10.dp))
-                        }
-                    }
-                }
-                if (active.type == TerminalSessionType.Minecraft) {
-                    TextButton(onClick = { showCommandDeck = !showCommandDeck }) {
-                        Icon(
-                            if (showCommandDeck) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
-                            contentDescription = null,
-                            tint = Color(0xFF89B4FA),
-                            modifier = Modifier.size(16.dp)
-                        )
-                        Text(
-                            if (showCommandDeck) "Ẩn bảng lệnh" else "Hiện bảng lệnh Pro",
-                            color = Color(0xFF89B4FA),
-                            fontSize = 11.sp
-                        )
-                    }
-                }
-            }
-
-            // ── 4. Bảng điều khiển lệnh nhanh phân nhóm (Pro Command Deck) ─
-            if (active.type == TerminalSessionType.Minecraft && showCommandDeck) {
-                Column(
+            // Session tabs (when multiple sessions exist)
+            if (sessions.size > 1) {
+                Row(
                     Modifier
                         .fillMaxWidth()
-                        .background(Color(0xFF181C24))
-                        .padding(vertical = 6.dp)
+                        .background(semanticColors.terminalSurface)
+                        .horizontalScroll(rememberScrollState())
+                        .padding(horizontal = 12.dp, vertical = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    // Các tab danh mục
-                    Row(
-                        Modifier
-                            .fillMaxWidth()
-                            .horizontalScroll(rememberScrollState())
-                            .padding(horizontal = 12.dp),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        CmdCategory.values().forEach { cat ->
-                            val selected = selectedCategory == cat
-                            Box(
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(8.dp))
-                                    .background(if (selected) Color(0xFF3996FF) else Color(0xFF232834))
-                                    .clickable { selectedCategory = cat }
-                                    .padding(horizontal = 10.dp, vertical = 6.dp)
+                    sessions.forEach { session ->
+                        val isActiveSession = session.id == activeId
+                        Surface(
+                            shape = RoundedCornerShape(9.dp),
+                            color = if (isActiveSession) MaterialTheme.colorScheme.primary.copy(alpha = 0.2f) else semanticColors.terminalSurfaceElevated,
+                            border = BorderStroke(
+                                1.dp,
+                                if (isActiveSession) MaterialTheme.colorScheme.primary else semanticColors.terminalBorder
+                            )
+                        ) {
+                            Row(
+                                modifier = Modifier.heightIn(min = McIcon.Touch),
+                                verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    cat.title,
-                                    color = if (selected) Color.White else Color(0xFFB8C0D0),
-                                    fontSize = 11.sp,
-                                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal
+                                    session.name,
+                                    color = if (isActiveSession) semanticColors.terminalInfo else semanticColors.terminalText,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = if (isActiveSession) FontWeight.SemiBold else FontWeight.Normal,
+                                    modifier = Modifier
+                                        .clickable { vm.selectTerminalSession(session.id) }
+                                        .padding(start = 12.dp, end = if (session.type == TerminalSessionType.Termux) 2.dp else 12.dp, top = 10.dp, bottom = 10.dp)
                                 )
+                                if (session.type == TerminalSessionType.Termux) {
+                                    IconButton(
+                                        onClick = { vm.closeTerminalSession(session.id) },
+                                        modifier = Modifier.size(McIcon.Touch)
+                                    ) {
+                                        Icon(Icons.Rounded.Close, contentDescription = "Đóng phiên", tint = semanticColors.terminalMuted, modifier = Modifier.size(16.dp))
+                                    }
+                                }
                             }
                         }
-                    }
-
-                    Spacer(Modifier.height(6.dp))
-
-                    // Hàng nút công cụ tương tác & lệnh nhanh theo danh mục đang chọn
-                    Row(
-                        Modifier
-                            .fillMaxWidth()
-                            .horizontalScroll(rememberScrollState())
-                            .padding(horizontal = 12.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        if (selectedCategory == CmdCategory.ProTools) {
-                            AssistChip(
-                                onClick = { showViewDistDialog = true },
-                                label = { Text("Cấu hình nhẹ ($currentViewDist Chunk)", fontSize = 11.sp, color = Color(0xFFA6E3A1)) },
-                                colors = AssistChipDefaults.assistChipColors(containerColor = Color(0xFF1F2D27))
-                            )
-                            AssistChip(
-                                onClick = { showBroadcastDialog = true },
-                                label = { Text("Phát thông báo (Say/Title)", fontSize = 11.sp, color = Color(0xFF89B4FA)) },
-                                colors = AssistChipDefaults.assistChipColors(containerColor = Color(0xFF1F293B))
-                            )
-                            AssistChip(
-                                onClick = { showPlayerToolDialog = true },
-                                label = { Text("Cấp OP / Chế độ / Kick", fontSize = 11.sp, color = Color(0xFFFFC857)) },
-                                colors = AssistChipDefaults.assistChipColors(containerColor = Color(0xFF2E291E))
-                            )
-                        }
-
-                        categorizedCommands
-                            .filter { it.category == selectedCategory }
-                            .forEach { item ->
-                                val isLastSent = lastSentCommandKey == item.command
-                                AssistChip(
-                                    onClick = { sendCommand(item.command) },
-                                    label = {
-                                        Text(
-                                            if (isLastSent) "Đã gửi: ${item.label}" else item.label,
-                                            fontSize = 11.sp,
-                                            color = if (isLastSent) Color(0xFFA6E3A1) else Color(0xFFE8E8E8),
-                                            fontWeight = if (isLastSent) FontWeight.Bold else FontWeight.Normal
-                                        )
-                                    },
-                                    colors = AssistChipDefaults.assistChipColors(
-                                        containerColor = if (isLastSent) Color(0xFF1E3A2F) else Color(0xFF232834)
-                                    )
-                                )
-                            }
                     }
                 }
+                HorizontalDivider(color = semanticColors.terminalBorder, thickness = 0.5.dp)
             }
 
-            // ── 5. Danh sách nhật ký Console ──────────────────────────────
+            // Log stream
             LazyColumn(
                 state = listState,
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth()
                     .padding(horizontal = 14.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(3.dp)
+                verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 itemsIndexed(
                     filteredLines,
                     key = { _, line -> line.id },
                     contentType = { _, _ -> "terminal-log" }
                 ) { _, line ->
-                    val style = terminalLogStyles.getValue(line.tone)
                     val displayText = remember(line.text) { line.text.forTerminalDisplay() }
                     Text(
                         displayText,
-                        color = style.color,
+                        color = terminalLogColor(line.tone, semanticColors),
                         fontSize = fontSizeSp.sp,
-                        fontFamily = terminalLogFontFamily,
+                        lineHeight = (fontSizeSp + 5).sp,
+                        fontFamily = JetBrainsMonoFamily,
                         softWrap = true
                     )
                 }
@@ -801,27 +874,28 @@ fun TerminalScreen(vm: McViewModel) {
         }
     }
 
-    // Lightweight preset; existing manual values stay unchanged until explicitly saved.
     if (showViewDistDialog) {
         val viewDraft = JavaServerPerformance.VIEW_DISTANCE
         val simDraft = JavaServerPerformance.SIMULATION_DISTANCE
 
         AlertDialog(
             onDismissRequest = { showViewDistDialog = false },
-            title = { Text("🔭 Cấu hình nhẹ 6 / 4 chunk", fontWeight = FontWeight.Bold, fontSize = 16.sp) },
+            shape = McShape.Dialog,
+            containerColor = MaterialTheme.colorScheme.surface,
+            title = { Text("Cấu hình nhẹ $viewDraft / $simDraft chunk", style = MaterialTheme.typography.titleMedium) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Đang lưu: tầm nhìn $currentViewDist chunk, mô phỏng $currentSimDist chunk.")
-                    Text("Áp dụng: tầm nhìn $viewDraft chunk (~96 ô), mô phỏng $simDraft chunk.")
+                    Text("Đang lưu: tầm nhìn $currentViewDist chunk, mô phỏng $currentSimDist chunk.", style = MaterialTheme.typography.bodyMedium)
+                    Text("Áp dụng: tầm nhìn $viewDraft chunk (~96 ô), mô phỏng $simDraft chunk.", style = MaterialTheme.typography.bodyMedium)
                     Text(
-                        "Giảm tải chunk cho điện thoại. CPU, nhiệt độ, số người chơi và mod vẫn ảnh hưởng đến độ mượt. Cấu hình có hiệu lực sau khi khởi động lại server.",
-                        color = Color(0xFF888888),
-                        fontSize = 11.sp
+                        "Giảm tải chunk cho điện thoại. CPU, nhiệt độ, số người chơi và mod vẫn ảnh hưởng độ mượt. Có hiệu lực sau khi khởi động lại server.",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodySmall
                     )
                 }
             },
             confirmButton = {
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (serverState.isRunning) {
                         OutlinedButton(onClick = {
                             vm.applyQuickServerConfig(
@@ -831,14 +905,14 @@ fun TerminalScreen(vm: McViewModel) {
                             )
                             showViewDistDialog = false
                         }) {
-                            Text("Lưu & Khởi động lại", fontSize = 11.sp)
+                            Text("Lưu & Khởi động lại", maxLines = 1)
                         }
                     }
                     Button(onClick = {
                         vm.applyQuickServerConfig(viewDistance = viewDraft, simulationDistance = simDraft)
                         showViewDistDialog = false
                     }) {
-                        Text("Lưu ($viewDraft Chunk)", fontSize = 12.sp)
+                        Text("Lưu ($viewDraft Chunk)", maxLines = 1)
                     }
                 }
             },
@@ -848,25 +922,27 @@ fun TerminalScreen(vm: McViewModel) {
         )
     }
 
-    // ── Hộp thoại 2: Phát thông báo toàn máy chủ (Broadcast / Title) ────
     if (showBroadcastDialog) {
         var msgText by remember { mutableStateOf("") }
         AlertDialog(
             onDismissRequest = { showBroadcastDialog = false },
-            title = { Text("📢 Phát Thông Báo Toàn Máy Chủ", fontWeight = FontWeight.Bold, fontSize = 16.sp) },
+            shape = McShape.Dialog,
+            containerColor = MaterialTheme.colorScheme.surface,
+            title = { Text("Phát thông báo toàn máy chủ", style = MaterialTheme.typography.titleMedium) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Nhập nội dung thông báo muốn gửi tới tất cả người chơi đang online:", fontSize = 12.sp)
+                    Text("Nhập nội dung gửi tới tất cả người chơi đang online:", style = MaterialTheme.typography.bodySmall)
                     OutlinedTextField(
                         value = msgText,
                         onValueChange = { msgText = it },
-                        placeholder = { Text("VD: Server sắp bảo trì sau 5 phút, hãy lưu đồ nhé!") },
+                        placeholder = { Text("VD: Server sắp bảo trì sau 5 phút...") },
+                        shape = McShape.Control,
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
             },
             confirmButton = {
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(
                         enabled = msgText.isNotBlank(),
                         onClick = {
@@ -876,7 +952,7 @@ fun TerminalScreen(vm: McViewModel) {
                             showBroadcastDialog = false
                         }
                     ) {
-                        Text("Hiện Giữa Màn Hình (Title)", fontSize = 11.sp)
+                        Text("Hiện Title", maxLines = 1)
                     }
                     Button(
                         enabled = msgText.isNotBlank(),
@@ -885,7 +961,7 @@ fun TerminalScreen(vm: McViewModel) {
                             showBroadcastDialog = false
                         }
                     ) {
-                        Text("Gửi Chat (Say)", fontSize = 12.sp)
+                        Text("Gửi Chat", maxLines = 1)
                     }
                 }
             },
@@ -895,7 +971,6 @@ fun TerminalScreen(vm: McViewModel) {
         )
     }
 
-    // ── Hộp thoại 3: Quản lý nhanh Người chơi (OP / Chế độ / Kick — Không cần nhập tay) ──────
     val knownPlayers by vm.knownServerPlayers.collectAsState()
     if (showPlayerToolDialog) {
         var targetPlayer by remember(knownPlayers) {
@@ -903,10 +978,12 @@ fun TerminalScreen(vm: McViewModel) {
         }
         AlertDialog(
             onDismissRequest = { showPlayerToolDialog = false },
-            title = { Text("👑 Công Cụ Cấp Quyền & Quản Trị Người Chơi 1 Chạm", fontWeight = FontWeight.Bold, fontSize = 15.sp) },
+            shape = McShape.Dialog,
+            containerColor = MaterialTheme.colorScheme.surface,
+            title = { Text("Quản trị người chơi nhanh", style = MaterialTheme.typography.titleMedium) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("⚡ Chọn nhanh người chơi trong Server (1 chạm — Không cần nhập tay):", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    Text("Chọn người chơi trong Server (1 chạm):", style = MaterialTheme.typography.labelLarge)
                     FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                         verticalArrangement = Arrangement.spacedBy(6.dp)
@@ -914,15 +991,21 @@ fun TerminalScreen(vm: McViewModel) {
                         FilterChip(
                             selected = targetPlayer == "@a" || targetPlayer.isBlank(),
                             onClick = { targetPlayer = "@a" },
-                            label = { Text("👥 Tất cả (@a)", fontSize = 11.sp, fontWeight = FontWeight.Bold) }
+                            label = { Text("Tất cả (@a)", fontWeight = FontWeight.SemiBold) }
                         )
                         knownPlayers.forEach { kp ->
-                            val dot = if (kp.isOnline) "🟢" else "🕒"
-                            val crown = if (kp.isOp) " 👑" else ""
+                            val suffix = if (kp.isOp) " (OP)" else ""
                             FilterChip(
                                 selected = targetPlayer.equals(kp.name, ignoreCase = true),
                                 onClick = { targetPlayer = kp.name },
-                                label = { Text("$dot ${kp.name}$crown", fontSize = 11.sp, fontWeight = FontWeight.Bold) }
+                                leadingIcon = {
+                                    LiveStatusDot(
+                                        color = if (kp.isOnline) semanticColors.success else MaterialTheme.colorScheme.onSurfaceVariant,
+                                        active = kp.isOnline,
+                                        size = 6.dp
+                                    )
+                                },
+                                label = { Text("${kp.name}$suffix", fontWeight = FontWeight.Medium) }
                             )
                         }
                     }
@@ -930,80 +1013,54 @@ fun TerminalScreen(vm: McViewModel) {
                     OutlinedTextField(
                         value = targetPlayer,
                         onValueChange = { targetPlayer = it },
-                        label = { Text("Tên người chơi (Chạm ở trên hoặc nhập)") },
+                        label = { Text("Tên người chơi") },
                         singleLine = true,
+                        shape = McShape.Control,
                         modifier = Modifier.fillMaxWidth()
                     )
 
                     val who = targetPlayer.trim().ifBlank { "@a" }
-                    Text("Thao tác 1 chạm cho '$who':", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    Text("Thao tác cho '$who':", style = MaterialTheme.typography.labelLarge)
                     FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                         verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         AssistChip(
-                            onClick = {
-                                vm.quickPlayerAction(who, "op")
-                                showPlayerToolDialog = false
-                            },
-                            label = { Text("👑 Cấp OP", fontSize = 11.sp, fontWeight = FontWeight.Bold) }
+                            onClick = { vm.quickPlayerAction(who, "op"); showPlayerToolDialog = false },
+                            label = { Text("Cấp OP") }
                         )
                         AssistChip(
-                            onClick = {
-                                vm.quickPlayerAction(who, "deop")
-                                showPlayerToolDialog = false
-                            },
-                            label = { Text("🚫 Gỡ OP", fontSize = 11.sp) }
+                            onClick = { vm.quickPlayerAction(who, "deop"); showPlayerToolDialog = false },
+                            label = { Text("Gỡ OP") }
                         )
                         AssistChip(
-                            onClick = {
-                                vm.quickPlayerAction(who, "whitelist_add")
-                                showPlayerToolDialog = false
-                            },
-                            label = { Text("🛡️ +Whitelist", fontSize = 11.sp) }
+                            onClick = { vm.quickPlayerAction(who, "whitelist_add"); showPlayerToolDialog = false },
+                            label = { Text("+Whitelist") }
                         )
                         AssistChip(
-                            onClick = {
-                                vm.sendCommand("gamemode creative $who")
-                                showPlayerToolDialog = false
-                            },
-                            label = { Text("🧱 Sáng tạo", fontSize = 11.sp) }
+                            onClick = { vm.sendCommand("gamemode creative $who"); showPlayerToolDialog = false },
+                            label = { Text("Sáng tạo") }
                         )
                         AssistChip(
-                            onClick = {
-                                vm.sendCommand("gamemode survival $who")
-                                showPlayerToolDialog = false
-                            },
-                            label = { Text("⚔️ Sinh tồn", fontSize = 11.sp) }
+                            onClick = { vm.sendCommand("gamemode survival $who"); showPlayerToolDialog = false },
+                            label = { Text("Sinh tồn") }
                         )
                         AssistChip(
-                            onClick = {
-                                vm.sendCommand("gamemode spectator $who")
-                                showPlayerToolDialog = false
-                            },
-                            label = { Text("👁️ Khán giả", fontSize = 11.sp) }
+                            onClick = { vm.sendCommand("gamemode spectator $who"); showPlayerToolDialog = false },
+                            label = { Text("Khán giả") }
                         )
                         AssistChip(
-                            onClick = {
-                                vm.quickPlayerAction(who, "heal")
-                                showPlayerToolDialog = false
-                            },
-                            label = { Text("❤️ Hồi đầy máu", fontSize = 11.sp) }
+                            onClick = { vm.quickPlayerAction(who, "heal"); showPlayerToolDialog = false },
+                            label = { Text("Hồi đầy máu") }
                         )
                         AssistChip(
-                            onClick = {
-                                vm.sendCommand("effect clear $who")
-                                showPlayerToolDialog = false
-                            },
-                            label = { Text("✨ Xóa hiệu ứng", fontSize = 11.sp) }
+                            onClick = { vm.sendCommand("effect clear $who"); showPlayerToolDialog = false },
+                            label = { Text("Xóa hiệu ứng") }
                         )
                         if (targetPlayer.isNotBlank() && !targetPlayer.startsWith("@")) {
                             AssistChip(
-                                onClick = {
-                                    vm.sendCommand("kick ${targetPlayer.trim()}")
-                                    showPlayerToolDialog = false
-                                },
-                                label = { Text("👢 Đuổi (Kick)", fontSize = 11.sp, color = Color(0xFFFF7B72)) }
+                                onClick = { vm.sendCommand("kick ${targetPlayer.trim()}"); showPlayerToolDialog = false },
+                                label = { Text("Đuổi (Kick)", color = MaterialTheme.colorScheme.error) }
                             )
                         }
                     }
@@ -1013,7 +1070,7 @@ fun TerminalScreen(vm: McViewModel) {
                 TextButton(onClick = {
                     vm.refreshOnlinePlayers()
                     vm.refreshPlayers()
-                }) { Text("🔄 Làm mới danh sách") }
+                }) { Text("Làm mới") }
             },
             dismissButton = {
                 TextButton(onClick = { showPlayerToolDialog = false }) { Text("Đóng") }
@@ -1023,11 +1080,24 @@ fun TerminalScreen(vm: McViewModel) {
 
     if (showSettings) AlertDialog(
         onDismissRequest = { showSettings = false },
-        title = { Text("Cài đặt bảng điều khiển") },
+        shape = McShape.Dialog,
+        containerColor = MaterialTheme.colorScheme.surface,
+        title = { Text("Cài đặt Console", style = MaterialTheme.typography.titleMedium) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Text("Việt hóa nhật ký & Gợi ý sửa lỗi\nChỉ dịch trên màn hình, giữ nguyên log gốc", modifier = Modifier.weight(1f), fontSize = 13.sp)
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(Modifier.weight(1f).padding(end = 8.dp)) {
+                        Text("Việt hóa nhật ký & Gợi ý sửa lỗi", style = MaterialTheme.typography.titleSmall)
+                        Text(
+                            "Chỉ dịch khi hiển thị, giữ nguyên tệp log gốc",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                     Switch(
                         checked = translateLogs,
                         onCheckedChange = {
@@ -1037,16 +1107,16 @@ fun TerminalScreen(vm: McViewModel) {
                         }
                     )
                 }
-                Text("Cỡ chữ nhật ký: ${fontSizeSp}sp", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                Text("Cỡ chữ nhật ký: ${fontSizeSp}sp", style = MaterialTheme.typography.titleSmall)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf(10 to "Nhỏ (10sp)", 11 to "Vừa (11sp)", 13 to "Lớn (13sp)").forEach { (sz, label) ->
+                    listOf(10 to "Nhỏ (10)", 12 to "Vừa (12)", 14 to "Lớn (14)").forEach { (sz, label) ->
                         FilterChip(
                             selected = fontSizeSp == sz,
                             onClick = {
                                 fontSizeSp = sz
                                 logPrefs.edit().putInt("font_size_sp", sz).apply()
                             },
-                            label = { Text(label, fontSize = 11.sp) }
+                            label = { Text(label) }
                         )
                     }
                 }
@@ -1058,7 +1128,9 @@ fun TerminalScreen(vm: McViewModel) {
     pendingDangerousCommand?.let { command ->
         AlertDialog(
             onDismissRequest = { pendingDangerousCommand = null },
-            title = { Text("Xác nhận chạy lệnh quan trọng", color = Color(0xFFFF7B72)) },
+            shape = McShape.Dialog,
+            containerColor = MaterialTheme.colorScheme.surface,
+            title = { Text("Xác nhận chạy lệnh quan trọng", color = MaterialTheme.colorScheme.error) },
             text = { Text("Lệnh này có thể dừng máy chủ, xóa thực thể hoặc tắt Whitelist:\n\n$command") },
             dismissButton = {
                 TextButton(onClick = { pendingDangerousCommand = null }) { Text("Hủy") }
@@ -1069,7 +1141,7 @@ fun TerminalScreen(vm: McViewModel) {
                         pendingDangerousCommand = null
                         vm.sendCommand(command)
                     },
-                    colors = ButtonDefaults.textButtonColors(contentColor = Color(0xFFFF7B72))
+                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
                 ) { Text("Xác nhận chạy") }
             }
         )
@@ -1079,19 +1151,17 @@ fun TerminalScreen(vm: McViewModel) {
 private const val MAX_RENDERED_LINES = 300
 private const val MAX_DISPLAY_LOG_CHARS = 400
 
-private data class TerminalLogStyle(val color: Color)
-
-private val terminalLogFontFamily = JetBrainsMonoFamily
-private val terminalLogStyles = mapOf(
-    TerminalLogTone.Command to TerminalLogStyle(Color(0xFF57E357)),
-    TerminalLogTone.Error to TerminalLogStyle(Color(0xFFFF7B72)),
-    TerminalLogTone.Warning to TerminalLogStyle(Color(0xFFE3B341)),
-    TerminalLogTone.Info to TerminalLogStyle(Color(0xFF8BD5CA)),
-    TerminalLogTone.Debug to TerminalLogStyle(Color(0xFF82AAFF)),
-    TerminalLogTone.Download to TerminalLogStyle(Color(0xFF89B4FA)),
-    TerminalLogTone.Success to TerminalLogStyle(Color(0xFFA6E3A1)),
-    TerminalLogTone.Default to TerminalLogStyle(Color(0xFFE8E8E8))
-)
+@Composable
+private fun terminalLogColor(tone: TerminalLogTone, semantic: MineHostSemanticColors): Color = when (tone) {
+    TerminalLogTone.Command -> semantic.terminalCmd
+    TerminalLogTone.Error -> semantic.terminalError
+    TerminalLogTone.Warning -> semantic.terminalWarn
+    TerminalLogTone.Info -> semantic.terminalInfo
+    TerminalLogTone.Debug -> semantic.terminalAccent
+    TerminalLogTone.Download -> semantic.terminalInfo
+    TerminalLogTone.Success -> semantic.terminalCmd
+    TerminalLogTone.Default -> semantic.terminalText
+}
 
 private fun String.forTerminalDisplay(): String =
     if (length > MAX_DISPLAY_LOG_CHARS) take(MAX_DISPLAY_LOG_CHARS) + "..." else this

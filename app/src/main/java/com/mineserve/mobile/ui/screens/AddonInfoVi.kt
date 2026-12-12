@@ -18,6 +18,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.mineserve.mobile.server.PluginManager
+import com.mineserve.mobile.ui.theme.McShape
+import com.mineserve.mobile.ui.theme.mineHostColors
 import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
@@ -35,51 +37,42 @@ import org.json.JSONObject
 /**
  * Mod/Plugin cần cài ở đâu: chỉ Server, chỉ Client (máy người chơi) hay cả 2.
  */
-internal enum class AddonSide(val label: String, val explain: String, val color: Color) {
+internal enum class AddonSide(val label: String, val explain: String) {
     SERVER_ONLY(
-        "🖥️ Chỉ cần Server",
-        "Chỉ cài trên server. Người chơi KHÔNG cần cài gì vẫn vào được (kể cả PE).",
-        Color(0xFF10B981)
+        "Chỉ cần Server",
+        "Chỉ cài trên server. Người chơi KHÔNG cần cài gì vẫn vào được (kể cả PE)."
     ),
     SERVER_CLIENT_OPTIONAL(
-        "🖥️ Server (Client tùy chọn)",
-        "Cài trên server là chạy. Người chơi cài thêm thì có thêm tính năng/hiển thị, không bắt buộc.",
-        Color(0xFF14B8A6)
+        "Server (Client tùy chọn)",
+        "Cài trên server là chạy. Người chơi cài thêm thì có thêm tính năng/hiển thị, không bắt buộc."
     ),
     BOTH_REQUIRED(
-        "🔁 Cả Server + Client",
-        "Server và máy người chơi đều PHẢI cài mod này (cùng phiên bản), thiếu sẽ không vào được. Người chơi PE không cài được mod.",
-        Color(0xFFF59E0B)
+        "Cả Server + Client",
+        "Server và máy người chơi đều PHẢI cài mod này (cùng phiên bản), thiếu sẽ không vào được. Người chơi PE không cài được mod."
     ),
     CLIENT_SERVER_OPTIONAL(
-        "📱 Client (Server tùy chọn)",
-        "Chủ yếu chạy ở máy người chơi. Cài trên server chỉ để hỗ trợ thêm, không bắt buộc.",
-        Color(0xFF6366F1)
+        "Client (Server tùy chọn)",
+        "Chủ yếu chạy ở máy người chơi. Cài trên server chỉ để hỗ trợ thêm, không bắt buộc."
     ),
     CLIENT_ONLY(
-        "📱 Chỉ Client",
-        "Mod cho máy người chơi (đồ họa, giao diện, FPS…). Cài lên server không có tác dụng, có thể gây lỗi → nên tắt trên server.",
-        Color(0xFF8B5CF6)
+        "Chỉ Client",
+        "Mod cho máy người chơi (đồ họa, giao diện, FPS…). Cài lên server không có tác dụng, có thể gây lỗi -> nên tắt trên server."
     ),
     EITHER(
-        "🔀 Server hoặc Client",
-        "Cài ở bên nào thì bên đó được lợi, không bắt buộc cả hai.",
-        Color(0xFF0EA5E9)
+        "Server hoặc Client",
+        "Cài ở bên nào thì bên đó được lợi, không bắt buộc cả hai."
     ),
     LIBRARY(
-        "📚 Thư viện",
-        "Thư viện cho mod khác: cài ở bên nào có mod cần nó (server, máy chơi hoặc cả hai).",
-        Color(0xFF64748B)
+        "Thư viện",
+        "Thư viện cho mod khác: cài ở bên nào có mod cần nó (server, máy chơi hoặc cả hai)."
     ),
     PLUGIN(
-        "🖥️ Plugin – chỉ Server",
-        "Plugin chạy trên server. Người chơi (PC lẫn PE) không cần cài gì.",
-        Color(0xFF10B981)
+        "Plugin – chỉ Server",
+        "Plugin chạy trên server. Người chơi (PC lẫn PE) không cần cài gì."
     ),
     UNKNOWN(
-        "❔ Chưa rõ Server/Client",
-        "Chưa xác định được. Mod thêm khối/vật phẩm/sinh vật mới thường phải cài cả 2 bên.",
-        Color(0xFF94A3B8)
+        "Chưa rõ Server/Client",
+        "Chưa xác định được. Mod thêm khối/vật phẩm/sinh vật mới thường phải cài cả 2 bên."
     );
 
     companion object {
@@ -581,17 +574,31 @@ internal object AddonInfoVi {
 // ── Giao diện dùng chung ──
 
 @Composable
+internal fun AddonSide.semanticColor(): Color {
+    val semantic = MaterialTheme.mineHostColors
+    return when (this) {
+        AddonSide.SERVER_ONLY, AddonSide.PLUGIN -> semantic.success
+        AddonSide.SERVER_CLIENT_OPTIONAL, AddonSide.EITHER -> semantic.info
+        AddonSide.BOTH_REQUIRED -> semantic.warning
+        AddonSide.CLIENT_SERVER_OPTIONAL -> MaterialTheme.colorScheme.primary
+        AddonSide.CLIENT_ONLY -> MaterialTheme.colorScheme.tertiary
+        AddonSide.LIBRARY, AddonSide.UNKNOWN -> MaterialTheme.colorScheme.onSurfaceVariant
+    }
+}
+
+@Composable
 internal fun AddonSideBadge(side: AddonSide, modifier: Modifier = Modifier) {
+    val badgeColor = side.semanticColor()
     Text(
         side.label,
-        color = side.color,
-        fontSize = 9.5.sp,
+        color = badgeColor,
+        fontSize = 12.sp,
         fontWeight = FontWeight.ExtraBold,
         maxLines = 1,
         modifier = modifier
-            .clip(RoundedCornerShape(5.dp))
-            .background(side.color.copy(alpha = 0.15f))
-            .padding(horizontal = 5.dp, vertical = 1.dp)
+            .clip(McShape.Chip)
+            .background(badgeColor.copy(alpha = 0.15f))
+            .padding(horizontal = 8.dp, vertical = 3.dp)
     )
 }
 
@@ -604,39 +611,41 @@ internal fun AddonInfoLines(
     showSideExplain: Boolean = false,
     warnClientOnlyOnServer: Boolean = false
 ) {
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+    val sideColor = info.side.semanticColor()
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(3.dp)) {
         AddonSideBadge(info.side)
         if (showSideExplain) {
-            Text(info.side.explain, fontSize = 10.sp, color = info.side.color, lineHeight = 13.sp)
+            Text(info.side.explain, fontSize = 12.sp, color = sideColor, lineHeight = 16.sp)
         }
         if (warnClientOnlyOnServer && info.side == AddonSide.CLIENT_ONLY) {
             Text(
-                "⚠️ Mod chỉ dành cho máy người chơi — nên TẮT trên server để tránh lỗi khởi động.",
-                fontSize = 10.sp,
-                color = Color(0xFFEF4444),
+                "Cảnh báo: Mod chỉ dành cho máy người chơi — nên TẮT trên server để tránh lỗi khởi động.",
+                fontSize = 12.sp,
+                color = MaterialTheme.colorScheme.error,
                 fontWeight = FontWeight.SemiBold,
-                lineHeight = 13.sp
+                lineHeight = 16.sp
             )
         }
         val desc = info.descVi
         if (!desc.isNullOrBlank()) {
             Text(
-                "💡 " + desc + if (info.autoTranslated) " (dịch tự động)" else "",
-                fontSize = 10.5.sp,
+                desc + if (info.autoTranslated) " (dịch tự động)" else "",
+                fontSize = 12.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                lineHeight = 14.sp,
+                lineHeight = 16.sp,
                 maxLines = descMaxLines,
                 overflow = TextOverflow.Ellipsis
             )
         } else {
             Text(
-                "💡 Chưa có mô tả" + (info.categoriesVi?.let { " · Loại: $it" } ?: ""),
-                fontSize = 10.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                "Chưa có mô tả" + (info.categoriesVi?.let { " · Loại: $it" } ?: ""),
+                fontSize = 12.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                lineHeight = 16.sp
             )
         }
         if (!desc.isNullOrBlank() && info.categoriesVi != null) {
-            Text("🏷️ ${info.categoriesVi}", fontSize = 9.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("Thể loại: ${info.categoriesVi}", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, lineHeight = 16.sp)
         }
     }
 }

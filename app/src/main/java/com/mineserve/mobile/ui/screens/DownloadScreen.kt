@@ -33,17 +33,20 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.KeyboardArrowDown
-import androidx.compose.material.icons.outlined.KeyboardArrowUp
 import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Extension
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material.icons.rounded.Smartphone
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -220,16 +223,16 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
         if (existingMatch != null && !wantsAdditionalServer) {
             vm.setActiveCore(existingMatch.name)
             scope.launch {
-                snackbarHostState.showInstantSnackbar("🚀 Đã chọn máy chủ có sẵn: ${existingMatch.name}")
+                snackbarHostState.showInstantSnackbar("Đã chọn máy chủ có sẵn: ${existingMatch.name}")
             }
             onBack?.invoke()
         } else if (!isBootstrapped) {
             scope.launch {
-                snackbarHostState.showInstantSnackbar("⚠️ Vui lòng đợi khởi tạo môi trường Termux hoàn tất trước khi tải!")
+                snackbarHostState.showInstantSnackbar("Vui lòng đợi khởi tạo môi trường Termux hoàn tất trước khi tải.")
             }
         } else if (isDownloadingCore) {
             scope.launch {
-                snackbarHostState.showInstantSnackbar("⏳ Đang tải một máy chủ khác, vui lòng đợi hoàn tất!")
+                snackbarHostState.showInstantSnackbar("Đang tải một máy chủ khác, vui lòng đợi hoàn tất.")
             }
         } else {
             val slug = if (targetCore.isBedrock && !peLabel.isNullOrBlank()) "PE-$peLabel" else cleanVer
@@ -252,7 +255,7 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
                 autoResolveDuplicateName = true
             )
             scope.launch {
-                snackbarHostState.showInstantSnackbar("⬇️ Đang tải & cài đặt máy chủ $autoName...")
+                snackbarHostState.showInstantSnackbar("Đang tải & cài đặt máy chủ $autoName...")
             }
         }
     }
@@ -319,11 +322,12 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
             } else {
                 HeaderBlock(eyebrow = stringResource(R.string.eyebrow_download), title = stringResource(R.string.s450))
             }
+            val semanticColors = MaterialTheme.mineHostColors
             val gamemodeLabelVi = when (flexibleGamemode) {
-                "creative" -> "🎨 Sáng tạo"
-                "adventure" -> "🗺️ Phiêu lưu"
-                "hardcore" -> "💀 Siêu khó"
-                else -> "🌱 Sinh tồn"
+                "creative" -> "Sáng tạo"
+                "adventure" -> "Phiêu lưu"
+                "hardcore" -> "Siêu khó"
+                else -> "Sinh tồn"
             }
 
             LazyColumn(
@@ -336,7 +340,6 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
                 val isBedrockGroupSelected = config.selectedCore.isBedrock
                 val rustProfile = com.mineserve.mobile.server.ProHostFeatures.resolveRustProfile(selectedRustProfileId)
 
-                val semanticColors = MaterialTheme.mineHostColors
                 McCard(title = "Tạo máy chủ mới — 3 bước") {
                     Text(
                         "Bước 1 — Chọn loại máy chủ:",
@@ -456,8 +459,8 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
                                         }
                                         Text(
                                             descTxt,
-                                            fontSize = 11.sp,
-                                            lineHeight = 14.sp,
+                                            fontSize = 12.sp,
+                                            lineHeight = 16.sp,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                     }
@@ -514,22 +517,22 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clip(RoundedCornerShape(10.dp))
-                                .background(Color(0xFF065F46).copy(alpha = 0.22f))
+                                .background(semanticColors.successContainer)
                                 .border(1.dp, Mint, RoundedCornerShape(10.dp))
                                 .padding(10.dp),
                             verticalArrangement = Arrangement.spacedBy(3.dp)
                         ) {
                             Text(
-                                "🦀 Cam kết chạy 100% Nhân Máy Rust ARM64 (pumpkin) — 0% Java!",
-                                color = Mint,
+                                "Cam kết chạy 100% nhân máy Rust ARM64 (Pumpkin) — 0% Java",
+                                color = semanticColors.onSuccessContainer,
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.ExtraBold
                             )
                             Text(
                                 "Tuyệt đối KHÔNG tải Java, KHÔNG chạy máy ảo JVM. Hỗ trợ sẵn cả PC (TCP 25565) lẫn Điện thoại PE (UDP 19132).",
-                                color = Muted,
-                                fontSize = 10.5.sp,
-                                lineHeight = 14.sp
+                                color = semanticColors.onSuccessContainer.copy(alpha = 0.86f),
+                                fontSize = 12.sp,
+                                lineHeight = 16.sp
                             )
                         }
                         Spacer(Modifier.height(8.dp))
@@ -539,14 +542,15 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
+                                        .heightIn(min = 48.dp)
                                         .clip(RoundedCornerShape(10.dp))
                                         .background(
-                                            if (isSelProf) Color(0xFFEA580C).copy(alpha = 0.18f)
+                                            if (isSelProf) semanticColors.rustContainer
                                             else com.mineserve.mobile.ui.theme.FieldGray
                                         )
                                         .border(
                                             width = if (isSelProf) 1.4.dp else 1.dp,
-                                            color = if (isSelProf) Color(0xFFEA580C) else Color.Transparent,
+                                            color = if (isSelProf) semanticColors.rust else Color.Transparent,
                                             shape = RoundedCornerShape(10.dp)
                                         )
                                         .clickable {
@@ -558,15 +562,15 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
                                 ) {
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
-                                            (if (isSelProf) "✅ " else "") + prof.shortLabel,
-                                            fontSize = 12.5.sp,
+                                            prof.shortLabel,
+                                            fontSize = 13.sp,
                                             fontWeight = FontWeight.ExtraBold,
-                                            color = if (isSelProf) Color(0xFFEA580C) else MaterialTheme.colorScheme.onSurface
+                                            color = if (isSelProf) semanticColors.rust else MaterialTheme.colorScheme.onSurface
                                         )
                                         Text(
                                             prof.descriptionVi,
-                                            fontSize = 10.5.sp,
-                                            lineHeight = 14.sp,
+                                            fontSize = 12.sp,
+                                            lineHeight = 16.sp,
                                             color = Muted
                                         )
                                     }
@@ -577,6 +581,7 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
+                                .heightIn(min = 48.dp)
                                 .clip(McShape.Row)
                                 .background(com.mineserve.mobile.ui.theme.FieldGray)
                                 .padding(horizontal = 10.dp, vertical = 6.dp),
@@ -585,13 +590,13 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
                         ) {
                             Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
                                 Text(
-                                    "🌐 Hỗ trợ mọi bản PC 1.7.2 → 26.3 vào chung (WASM)",
-                                    fontSize = 11.5.sp,
+                                    "Hỗ trợ mọi bản PC 1.7.2 → 26.3 vào chung (WASM)",
+                                    fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold
                                 )
                                 Text(
                                     "Dùng Plugin WebAssembly chính thức của Pumpkin (0% Java)",
-                                    fontSize = 10.sp,
+                                    fontSize = 12.sp,
                                     color = Muted
                                 )
                             }
@@ -604,6 +609,7 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
+                                .heightIn(min = 48.dp)
                                 .clip(RoundedCornerShape(12.dp))
                                 .background(Indigo.copy(alpha = 0.12f))
                                 .border(1.2.dp, Indigo.copy(alpha = 0.45f), RoundedCornerShape(12.dp))
@@ -614,7 +620,7 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    "🎮 Phiên bản đang chọn: $displaySelectedVersion",
+                                    "Phiên bản đang chọn: $displaySelectedVersion",
                                     color = Indigo,
                                     fontSize = 13.sp,
                                     fontWeight = FontWeight.ExtraBold
@@ -622,13 +628,13 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
                                 Text(
                                     "Bấm vào đây để đổi sang phiên bản khác (1.8 → 1.21.11 / 26.x)",
                                     color = Muted,
-                                    fontSize = 10.5.sp
+                                    fontSize = 12.sp
                                 )
                             }
                             Text(
-                                "📋 Đổi bản ▾",
-                                color = Color.White,
-                                fontSize = 11.5.sp,
+                                "Đổi bản",
+                                color = MaterialTheme.colorScheme.onPrimary,
+                                fontSize = 12.sp,
                                 fontWeight = FontWeight.ExtraBold,
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(8.dp))
@@ -644,10 +650,10 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
                         verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         listOf(
-                            "survival" to "🌱 Sinh tồn",
-                            "creative" to "🎨 Sáng tạo",
-                            "adventure" to "🗺️ Phiêu lưu",
-                            "hardcore" to "💀 Siêu khó"
+                            "survival" to "Sinh tồn",
+                            "creative" to "Sáng tạo",
+                            "adventure" to "Phiêu lưu",
+                            "hardcore" to "Siêu khó"
                         ).forEach { (modeKey, modeLabel) ->
                             SegPill(
                                 text = modeLabel,
@@ -674,8 +680,8 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
                                 horizontalArrangement = Arrangement.SpaceBetween
                             ) {
                                 Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
-                                    Text("🔓 Cho phép tài khoản Cracked / Offline", fontSize = 11.5.sp, fontWeight = FontWeight.Bold)
-                                    Text("PojavLauncher, FCL, TLauncher vào được ngay", color = Muted, fontSize = 10.sp)
+                                    Text("Cho phép tài khoản Cracked / Offline", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                    Text("PojavLauncher, FCL, TLauncher vào được ngay", color = Muted, fontSize = 12.sp)
                                 }
                                 Switch(checked = flexibleCrackedMode, onCheckedChange = { flexibleCrackedMode = it })
                             }
@@ -687,12 +693,12 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
                                 ) {
                                     Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
                                         Text(
-                                            "📱💻 Chơi Chung PC + Điện thoại PE (GeyserMC)",
-                                            fontSize = 11.5.sp,
+                                            "Chơi chung PC + Điện thoại PE (GeyserMC)",
+                                            fontSize = 12.sp,
                                             fontWeight = FontWeight.Bold,
                                             color = if (flexibleCrossplayEnabled) Mint else MaterialTheme.colorScheme.onSurface
                                         )
-                                        Text("Tự động cài GeyserMC + Floodgate + ViaVersion", color = Muted, fontSize = 10.sp)
+                                        Text("Tự động cài GeyserMC + Floodgate + ViaVersion", color = Muted, fontSize = 12.sp)
                                     }
                                     Switch(
                                         checked = flexibleCrossplayEnabled,
@@ -727,9 +733,9 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
                         onValueChange = { customCoreName = it },
                         placeholder = {
                             Text(
-                                if (isRustSelected) "✏️ Đặt tên Server (Bỏ trống tự đặt: 🦀 Rust ${rustProfile.mcVersionLabel.substringBefore("•").trim()})"
-                                else "✏️ Đặt tên Server (Bỏ trống tự đặt theo ${config.selectedCore.displayName} $displaySelectedVersion)",
-                                fontSize = 11.5.sp
+                                if (isRustSelected) "Đặt tên Server (Bỏ trống tự đặt: Rust ${rustProfile.mcVersionLabel.substringBefore("•").trim()})"
+                                else "Đặt tên Server (Bỏ trống tự đặt theo ${config.selectedCore.displayName} $displaySelectedVersion)",
+                                fontSize = 12.sp
                             )
                         },
                         singleLine = true,
@@ -751,7 +757,7 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
                     if (liveTask.active || isDownloadingCore) {
                         Spacer(Modifier.height(10.dp))
                         val pct = if (liveTask.active) (liveTask.progress.coerceIn(0f, 1f) * 100).toInt() else downloadProgress.percent
-                        val titleStr = if (liveTask.active) liveTask.title else "⬇️ Đang tải ${config.selectedCore.displayName} (${downloadProgress.speedText})..."
+                        val titleStr = if (liveTask.active) liveTask.title else "Đang tải ${config.selectedCore.displayName} (${downloadProgress.speedText})..."
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -765,8 +771,8 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text(titleStr, fontSize = 11.5.sp, fontWeight = FontWeight.ExtraBold, color = Indigo, modifier = Modifier.weight(1f))
-                                Text("$pct%", fontSize = 11.5.sp, fontWeight = FontWeight.ExtraBold, color = Mint)
+                                Text(titleStr, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = Indigo, modifier = Modifier.weight(1f))
+                                Text("$pct%", fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = Mint)
                             }
                             LinearProgressIndicator(
                                 progress = { (pct / 100f).coerceIn(0f, 1f) },
@@ -805,18 +811,19 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
                         },
                         enabled = !liveTask.active && !isDownloadingCore && !serverState.isRunning && (!crossplayBlocked || isRustSelected),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = if (isRustSelected) Color(0xFFEA580C) else Mint
+                            containerColor = if (isRustSelected) semanticColors.rust else semanticColors.success,
+                            contentColor = if (isRustSelected) semanticColors.onRust else semanticColors.onSuccess
                         ),
-                        shape = RoundedCornerShape(12.dp),
+                        shape = McShape.Control,
                         modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp)
                     ) {
                         Text(
                             if (isRustSelected) {
-                                "🦀 TẠO SERVER RUST NGAY (${rustProfile.mcVersionLabel.substringBefore("•").trim()} • 0% JAVA)"
+                                "TẠO SERVER RUST NGAY (${rustProfile.mcVersionLabel.substringBefore("•").trim()} • 0% JAVA)"
                             } else {
-                                "⬇️ TẢI & TẠO SERVER ${config.selectedCore.displayName.uppercase()} ($displaySelectedVersion)"
+                                "TẢI & TẠO SERVER ${config.selectedCore.displayName.uppercase()} ($displaySelectedVersion)"
                             },
-                            color = Color.White,
+                            color = if (isRustSelected) semanticColors.onRust else semanticColors.onSuccess,
                             fontSize = 13.sp,
                             fontWeight = FontWeight.ExtraBold
                         )
@@ -826,12 +833,13 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
 
             item(key = "installed_cores") {
                 McCard(
-                    title = "✅ Máy chủ / Core đã tải & cài đặt (${config.installedCores.size})",
+                    title = "Máy chủ / Core đã tải & cài đặt (${config.installedCores.size})",
                     compact = true,
                     trailing = {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier
+                                .heightIn(min = 44.dp)
                                 .clickable { installedExpanded = !installedExpanded }
                                 .padding(horizontal = 8.dp, vertical = 8.dp)
                         ) {
@@ -841,12 +849,12 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
                                     else R.string.dl_installed_expand
                                 ),
                                 color = Muted,
-                                fontSize = 10.sp,
+                                fontSize = 12.sp,
                                 fontWeight = FontWeight.SemiBold
                             )
                             Icon(
-                                if (installedExpanded) Icons.Outlined.KeyboardArrowUp
-                                else Icons.Outlined.KeyboardArrowDown,
+                                if (installedExpanded) Icons.Rounded.KeyboardArrowUp
+                                else Icons.Rounded.KeyboardArrowDown,
                                 contentDescription = null,
                                 tint = Muted,
                                 modifier = Modifier.size(16.dp)
@@ -868,13 +876,13 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
                                     val isSelectedCore = core.name == config.activeCoreName
                                     val srvSizeMb = (storageMap[core.dirName]?.totalBytes ?: 0L) / (1024L * 1024L)
                                     val versionText = (if (core.core == ServerCore.Pumpkin) {
-                                        "🦀 Nhân Rust Thuần (0% Java) • ${core.version}"
+                                        "Nhân Rust Thuần (0% Java) • ${core.version}"
                                     } else {
-                                        "🧩 ${core.core.displayName} ${core.version}"
+                                        "${core.core.displayName} ${core.version}"
                                     }) +
                                         (if (core.core == ServerCore.PowerNukkitX) {
                                             " (" + stringResource(R.string.dl_supported_game, versionHints[core.version] ?: stringResource(R.string.dl_official_unknown)) + ")"
-                                        } else "") + " • 💾 ${srvSizeMb} MB\n📂 " + stringResource(R.string.dl_folder, core.dirName)
+                                        } else "") + " • ${srvSizeMb} MB\n" + stringResource(R.string.dl_folder, core.dirName)
                                     Column(
                                         modifier = Modifier
                                             .fillMaxWidth()
@@ -908,9 +916,9 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
                                                                 .padding(horizontal = 6.dp, vertical = 2.dp)
                                                         ) {
                                                             Text(
-                                                                "✅ Đang chọn",
+                                                                "Đang chọn",
                                                                 color = Mint,
-                                                                fontSize = 10.sp,
+                                                                fontSize = 12.sp,
                                                                 fontWeight = FontWeight.ExtraBold
                                                             )
                                                         }
@@ -920,8 +928,8 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
                                                 Text(
                                                     versionText,
                                                     color = Muted,
-                                                    fontSize = 11.sp,
-                                                    lineHeight = 15.sp
+                                                    fontSize = 12.sp,
+                                                    lineHeight = 16.sp
                                                 )
                                             }
                                         }
@@ -932,18 +940,18 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
                                             OutlinedButton(
                                                 onClick = {
                                                     vm.setActiveCore(core.name)
-                                                    scope.launch { snackbarHostState.showInstantSnackbar("✅ Đã chọn máy chủ: ${core.name}") }
+                                                    scope.launch { snackbarHostState.showInstantSnackbar("Đã chọn máy chủ: ${core.name}") }
                                                 },
                                                 enabled = !isSelectedCore && !serverState.isRunning,
                                                 shape = McShape.ControlCompact,
                                                 border = BorderStroke(1.dp, if (isSelectedCore) Mint else Indigo),
                                                 contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
-                                                modifier = Modifier.weight(1f)
+                                                modifier = Modifier.weight(1f).heightIn(min = 44.dp)
                                             ) {
                                                 Text(
-                                                    if (isSelectedCore) "✅ Đang dùng" else "🔄 Chọn SV",
+                                                    if (isSelectedCore) "Đang dùng" else "Chọn SV",
                                                     color = if (isSelectedCore) Mint else Indigo,
-                                                    fontSize = 11.sp,
+                                                    fontSize = 12.sp,
                                                     fontWeight = FontWeight.Bold
                                                 )
                                             }
@@ -952,12 +960,12 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
                                                 shape = McShape.ControlCompact,
                                                 border = BorderStroke(1.dp, Mint),
                                                 contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
-                                                modifier = Modifier.weight(1f)
+                                                modifier = Modifier.weight(1f).heightIn(min = 44.dp)
                                             ) {
                                                 Text(
                                                     stringResource(R.string.dl_core_verify),
                                                     color = Mint,
-                                                    fontSize = 11.sp,
+                                                    fontSize = 12.sp,
                                                     fontWeight = FontWeight.SemiBold
                                                 )
                                             }
@@ -967,12 +975,12 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
                                                 shape = McShape.ControlCompact,
                                                 border = BorderStroke(1.dp, Coral),
                                                 contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
-                                                modifier = Modifier.weight(0.75f)
+                                                modifier = Modifier.weight(0.75f).heightIn(min = 44.dp)
                                             ) {
                                                 Text(
                                                     stringResource(R.string.s339),
                                                     color = Coral,
-                                                    fontSize = 11.sp,
+                                                    fontSize = 12.sp,
                                                     fontWeight = FontWeight.SemiBold
                                                 )
                                             }
@@ -981,13 +989,13 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
                                 }
                             }
                             if (serverState.isRunning) {
-                                Text(stringResource(R.string.dl_core_delete_running), color = Coral, fontSize = 10.sp)
+                                Text(stringResource(R.string.dl_core_delete_running), color = Coral, fontSize = 12.sp)
                             }
                             Text(
                                 stringResource(R.string.s456),
                                 color = Muted,
-                                fontSize = 11.sp,
-                                lineHeight = 15.sp
+                                fontSize = 12.sp,
+                                lineHeight = 16.sp
                             )
                         }
                     }
@@ -995,7 +1003,7 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
             }
 
             item(key = "advanced_manual_toggle") {
-                McCard(title = "⚙️ Tùy Chọn Nâng Cao & Nhập Server Có Sẵn", compact = true) {
+                McCard(title = "Tùy chọn nâng cao & Nhập Server có sẵn", compact = true) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -1003,20 +1011,20 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
                         OutlinedButton(
                             onClick = { showImportDialog = true },
                             shape = McShape.ControlCompact,
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier.weight(1f).heightIn(min = 44.dp)
                         ) {
-                            Text("📥 Nhập ZIP / JAR / Modpack", color = Indigo, fontSize = 11.5.sp, fontWeight = FontWeight.Bold)
+                            Text("Nhập ZIP / JAR / Modpack", color = Indigo, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         }
                         OutlinedButton(
                             onClick = { showAdvancedManualCards = !showAdvancedManualCards },
                             shape = McShape.ControlCompact,
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier.weight(1f).heightIn(min = 44.dp)
                         ) {
                             Text(
-                                if (showAdvancedManualCards) "▲ Thu gọn bảng nâng cao"
-                                else "▼ Thêm Core khác (Purpur, Quilt...)",
+                                if (showAdvancedManualCards) "Thu gọn bảng nâng cao"
+                                else "Thêm Core khác (Purpur, Quilt...)",
                                 color = Indigo,
-                                fontSize = 11.5.sp,
+                                fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold
                             )
                         }
@@ -1031,20 +1039,21 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
                     compact = true,
                     trailing = {
                         Text(
-                            "📥 Nhập server",
+                            "Nhập server",
                             color = Indigo,
-                            fontSize = 10.sp,
+                            fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
                             modifier = Modifier
+                                .heightIn(min = 44.dp)
                                 .clickable { showImportDialog = true }
-                                .padding(horizontal = 8.dp, vertical = 8.dp)
+                                .padding(horizontal = 8.dp, vertical = 10.dp)
                         )
                     }
                 ) {
                     Text(
-                        "🖼️ Chọn phần mềm Server (Core) — linh hoạt ghép với bất kỳ phiên bản Minecraft nào ở bước tiếp theo:",
+                        "Chọn phần mềm Server (Core) — linh hoạt ghép với bất kỳ phiên bản Minecraft nào ở bước tiếp theo:",
                         color = Muted,
-                        fontSize = 11.sp
+                        fontSize = 12.sp
                     )
                     Spacer(Modifier.height(8.dp))
                     val featuredCores = remember {
@@ -1071,11 +1080,12 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
                                         if (isSelected) Indigo.copy(alpha = 0.22f)
                                         else com.mineserve.mobile.ui.theme.FieldGray
                                     )
+                                    .heightIn(min = 48.dp)
                                     .clickable {
                                         customCoreName = ""
                                         vm.selectCore(core)
                                         scope.launch {
-                                            snackbarHostState.showInstantSnackbar("✅ Đã chọn phần mềm Core: ${core.displayName}")
+                                            snackbarHostState.showInstantSnackbar("Đã chọn phần mềm Core: ${core.displayName}")
                                         }
                                     }
                                     .padding(10.dp),
@@ -1097,9 +1107,9 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
                                         )
                                         if (installedCount > 0) {
                                             Text(
-                                                "✅ Đã cài ($installedCount)",
+                                                "Đã cài ($installedCount)",
                                                 color = Mint,
-                                                fontSize = 10.sp,
+                                                fontSize = 12.sp,
                                                 fontWeight = FontWeight.Bold
                                             )
                                         }
@@ -1107,8 +1117,8 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
                                     Text(
                                         subtitleLabel,
                                         color = Muted,
-                                        fontSize = 10.5.sp,
-                                        lineHeight = 14.sp
+                                        fontSize = 12.sp,
+                                        lineHeight = 16.sp
                                     )
                                 }
                             }
@@ -1117,13 +1127,13 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
                     Spacer(Modifier.height(6.dp))
                     TextButton(
                         onClick = { showMoreCores = !showMoreCores },
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp)
                     ) {
                         Text(
-                            if (showMoreCores) "▲ Thu gọn các loại Core khác"
-                            else "▼ Hiện thêm 10 loại Core khác (Leaves, Leaf, Spigot, Quilt, Vanilla, PocketMine...)",
+                            if (showMoreCores) "Thu gọn các loại Core khác"
+                            else "Hiện thêm 10 loại Core khác (Leaves, Leaf, Spigot, Quilt, Vanilla, PocketMine...)",
                             color = Indigo,
-                            fontSize = 11.sp,
+                            fontSize = 12.sp,
                             fontWeight = FontWeight.SemiBold
                         )
                     }
@@ -1140,6 +1150,7 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                                     modifier = Modifier
+                                        .heightIn(min = 44.dp)
                                         .clip(McShape.Row)
                                         .background(
                                             when {
@@ -1153,7 +1164,7 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
                                             customCoreName = ""
                                             vm.selectCore(core)
                                             scope.launch {
-                                                snackbarHostState.showInstantSnackbar("✅ Đã chọn phần mềm Core: ${core.displayName}")
+                                                snackbarHostState.showInstantSnackbar("Đã chọn phần mềm Core: ${core.displayName}")
                                             }
                                         }
                                         .padding(horizontal = 10.dp, vertical = 6.dp)
@@ -1161,8 +1172,8 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
                                     com.mineserve.mobile.ui.CoreBrandLogo(core = core, size = 22.dp)
                                     Text(
                                         text = if (countForCore > 0) "${core.displayName} ($countForCore)" else core.displayName,
-                                        color = if (isSelCore) Color.White else MaterialTheme.colorScheme.onSurface,
-                                        fontSize = 11.sp,
+                                        color = if (isSelCore) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
+                                        fontSize = 12.sp,
                                         fontWeight = if (isSelCore) FontWeight.ExtraBold else FontWeight.SemiBold
                                     )
                                 }
@@ -1172,7 +1183,7 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
                     Spacer(Modifier.height(8.dp))
                     Text(
                         when (config.selectedCore) {
-                            ServerCore.Pumpkin -> "🦀 Nhân máy Rust ARM64 siêu nhẹ (~50MB RAM • 0% Java • Hỗ trợ sẵn PC + PE)"
+                            ServerCore.Pumpkin -> "Nhân máy Rust ARM64 siêu nhẹ (~50MB RAM • 0% Java • Hỗ trợ sẵn PC + PE)"
                             ServerCore.Paper -> stringResource(R.string.dl_desc_paper)
                             ServerCore.Purpur -> stringResource(R.string.dl_desc_purpur)
                             ServerCore.Leaves -> stringResource(R.string.dl_desc_leaves)
@@ -1192,7 +1203,7 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
                             ServerCore.Unknown -> stringResource(R.string.dl_desc_unknown)
                         },
                         color = Muted,
-                        fontSize = 11.sp
+                        fontSize = 12.sp
                     )
                     Spacer(Modifier.height(8.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -1212,7 +1223,7 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
                     Spacer(Modifier.height(8.dp))
                     OutlinedButton(
                         onClick = { showImportDialog = true },
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp),
                         shape = McShape.ControlCompact
                     ) { Text("Nhập server có sẵn (ZIP / JAR / Thư mục)", color = Indigo, fontSize = 12.sp) }
                 }
@@ -1224,6 +1235,7 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
+                            .heightIn(min = 48.dp)
                             .clip(McShape.Row)
                             .background(Indigo.copy(alpha = 0.09f))
                             .border(1.dp, Indigo.copy(alpha = 0.35f), McShape.Row)
@@ -1234,7 +1246,7 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
                     ) {
                         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             Text(
-                                if (usesCoreVersion) "📱 Đang chọn: $displaySelectedVersion" else "☕ Đang chọn: Minecraft ${config.mcVersion}",
+                                if (usesCoreVersion) "Đang chọn: $displaySelectedVersion" else "Đang chọn: Minecraft ${config.mcVersion}",
                                 color = Indigo,
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.ExtraBold
@@ -1242,7 +1254,7 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
                             Text(
                                 "Ấn vào khung này để mở bảng lướt chọn hoặc nhập tay bên dưới rồi ấn Cài luôn",
                                 color = Muted,
-                                fontSize = 10.5.sp
+                                fontSize = 12.sp
                             )
                         }
                         Row(
@@ -1250,23 +1262,21 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                "📋 Lướt chọn ▾",
+                                "Lướt chọn",
                                 color = Indigo,
-                                fontSize = 11.sp,
+                                fontSize = 12.sp,
                                 fontWeight = FontWeight.ExtraBold,
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(8.dp))
                                     .background(Indigo.copy(alpha = 0.15f))
                                     .padding(horizontal = 8.dp, vertical = 6.dp)
                             )
-                            Text(
-                                if (isDownloadingCore) "⏳..." else "⬇️ Cài luôn",
-                                color = Color.White,
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.ExtraBold,
+                            Box(
+                                contentAlignment = Alignment.Center,
                                 modifier = Modifier
+                                    .heightIn(min = 44.dp)
                                     .clip(RoundedCornerShape(8.dp))
-                                    .background(if (isDownloadingCore) Muted else Mint)
+                                    .background(if (isDownloadingCore) MaterialTheme.colorScheme.surfaceVariant else Mint)
                                     .clickable(enabled = !isDownloadingCore) {
                                         triggerQuickInstallForVersion(
                                             targetCore = config.selectedCore,
@@ -1274,8 +1284,15 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
                                             peLabel = selectedPeHint
                                         )
                                     }
-                                    .padding(horizontal = 9.dp, vertical = 6.dp)
-                            )
+                                    .padding(horizontal = 10.dp, vertical = 6.dp)
+                            ) {
+                                Text(
+                                    if (isDownloadingCore) "Đang tải..." else "Cài luôn",
+                                    color = if (isDownloadingCore) Muted else semanticColors.onSuccess,
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.ExtraBold
+                                )
+                            }
                         }
                     }
 
@@ -1295,24 +1312,26 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
                             onValueChange = { customVersion = it },
                             placeholder = {
                                 Text(
-                                    if (usesCoreVersion) "🔍 Nhập tìm hoặc gõ tay bản PE (VD: 1.21.132, 1.21.50, 1.20.81...)"
-                                    else "🔍 Nhập tìm hoặc gõ tay phiên bản (VD: 1.21.4, 1.20.1, 1.16.5...)",
-                                    fontSize = 11.5.sp
+                                    if (usesCoreVersion) "Nhập tìm hoặc gõ tay bản PE (VD: 1.21.132, 1.21.50, 1.20.81...)"
+                                    else "Nhập tìm hoặc gõ tay phiên bản (VD: 1.21.4, 1.20.1, 1.16.5...)",
+                                    fontSize = 12.sp
                                 )
                             },
                             modifier = Modifier.weight(1f),
                             singleLine = true,
                             trailingIcon = {
                                 if (customVersion.isNotEmpty()) {
-                                    Text(
-                                        "✕",
-                                        color = Muted,
-                                        fontSize = 13.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        modifier = Modifier
-                                            .clickable { customVersion = "" }
-                                            .padding(8.dp)
-                                    )
+                                    IconButton(
+                                        onClick = { customVersion = "" },
+                                        modifier = Modifier.size(44.dp)
+                                    ) {
+                                        Icon(
+                                            Icons.Rounded.Close,
+                                            contentDescription = "Xóa",
+                                            tint = Muted,
+                                            modifier = Modifier.size(18.dp)
+                                        )
+                                    }
                                 }
                             }
                         )
@@ -1330,13 +1349,14 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
+                                .heightIn(min = 48.dp)
                                 .clip(McShape.Row)
                                 .background(Mint.copy(alpha = 0.12f))
                                 .border(1.dp, Mint.copy(alpha = 0.38f), McShape.Row)
                                 .clickable {
                                     if (!customLooksValid && matchedBedrock == null) {
                                         scope.launch {
-                                            snackbarHostState.showInstantSnackbar("⚠️ Phiên bản '$trimmedSearch' chưa đúng định dạng (VD: 1.21.50, 1.20.1)")
+                                            snackbarHostState.showInstantSnackbar("Phiên bản '$trimmedSearch' chưa đúng định dạng (VD: 1.21.50, 1.20.1)")
                                         }
                                     } else if (matchedBedrock != null) {
                                         if (matchedBedrock.core == config.selectedCore) {
@@ -1345,12 +1365,12 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
                                             vm.selectCoreAndVersion(matchedBedrock.core, matchedBedrock.coreVersionKey)
                                         }
                                         scope.launch {
-                                            snackbarHostState.showInstantSnackbar("✅ Đã chọn PE ${matchedBedrock.peVersion}")
+                                            snackbarHostState.showInstantSnackbar("Đã chọn PE ${matchedBedrock.peVersion}")
                                         }
                                     } else {
                                         vm.setMcVersion(trimmedSearch)
                                         scope.launch {
-                                            snackbarHostState.showInstantSnackbar("✅ Đã chọn phiên bản: $trimmedSearch")
+                                            snackbarHostState.showInstantSnackbar("Đã chọn phiên bản: $trimmedSearch")
                                         }
                                     }
                                 }
@@ -1360,8 +1380,8 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    if (matchedBedrock != null) "🎯 Khớp chính xác: PE ${matchedBedrock.peVersion} (${matchedBedrock.core.displayName})"
-                                    else "✨ Phiên bản nhập tay: $trimmedSearch",
+                                    if (matchedBedrock != null) "Khớp chính xác: PE ${matchedBedrock.peVersion} (${matchedBedrock.core.displayName})"
+                                    else "Phiên bản nhập tay: $trimmedSearch",
                                     color = Mint,
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.ExtraBold
@@ -1369,32 +1389,30 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
                                 Text(
                                     "Ấn để chọn hoặc bấm nút bên phải để tải & cài đặt ngay",
                                     color = Muted,
-                                    fontSize = 10.sp
+                                    fontSize = 12.sp
                                 )
                             }
                             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Text(
-                                    "✓ Chọn",
+                                    "Chọn",
                                     color = Indigo,
-                                    fontSize = 11.sp,
+                                    fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold,
                                     modifier = Modifier
                                         .clip(RoundedCornerShape(8.dp))
                                         .background(Indigo.copy(alpha = 0.14f))
                                         .padding(horizontal = 8.dp, vertical = 5.dp)
                                 )
-                                Text(
-                                    if (isDownloadingCore) "⏳..." else "⬇️ Cài luôn",
-                                    color = Color.White,
-                                    fontSize = 11.sp,
-                                    fontWeight = FontWeight.ExtraBold,
+                                Box(
+                                    contentAlignment = Alignment.Center,
                                     modifier = Modifier
+                                        .heightIn(min = 44.dp)
                                         .clip(RoundedCornerShape(8.dp))
-                                        .background(if (isDownloadingCore) Muted else Mint)
+                                        .background(if (isDownloadingCore) MaterialTheme.colorScheme.surfaceVariant else Mint)
                                         .clickable(enabled = !isDownloadingCore) {
                                             if (!customLooksValid && matchedBedrock == null) {
                                                 scope.launch {
-                                                    snackbarHostState.showInstantSnackbar("⚠️ Phiên bản '$trimmedSearch' không hợp lệ! Ví dụ: 1.21.50, 1.20.1")
+                                                    snackbarHostState.showInstantSnackbar("Phiên bản '$trimmedSearch' không hợp lệ. Ví dụ: 1.21.50, 1.20.1")
                                                 }
                                             } else if (matchedBedrock != null) {
                                                 triggerQuickInstallForVersion(
@@ -1410,8 +1428,15 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
                                                 )
                                             }
                                         }
-                                        .padding(horizontal = 9.dp, vertical = 5.dp)
-                                )
+                                        .padding(horizontal = 10.dp, vertical = 5.dp)
+                                ) {
+                                    Text(
+                                        if (isDownloadingCore) "Đang tải..." else "Cài luôn",
+                                        color = if (isDownloadingCore) Muted else semanticColors.onSuccess,
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.ExtraBold
+                                    )
+                                }
                             }
                         }
                     }
@@ -1441,20 +1466,20 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
                             val count126 = unifiedBedrockEntries.count { it.peVersion.startsWith("1.26.") || it.peVersion.startsWith("26.") }
                             listOf(
                                 "all" to "Tất cả (${unifiedBedrockEntries.size})",
-                                "only_selected" to "🔹 Riêng ${config.selectedCore.displayName} ($countNative)",
-                                "1.21" to "🌟 PE 1.21.x ($count121)",
-                                "1.20" to "⚡ PE 1.20.x ($count120)",
-                                "1.16_19" to "🛡️ PE 1.19.x ($count119)",
-                                "26" to "🚀 PE 1.26 / 26.x ($count126)"
+                                "only_selected" to "Riêng ${config.selectedCore.displayName} ($countNative)",
+                                "1.21" to "PE 1.21.x ($count121)",
+                                "1.20" to "PE 1.20.x ($count120)",
+                                "1.16_19" to "PE 1.19.x ($count119)",
+                                "26" to "PE 1.26 / 26.x ($count126)"
                             )
                         } else {
                             listOf(
                                 "all" to "Tất cả (${availableVersions.size})",
-                                "1.21" to "🌟 1.21.x",
-                                "1.20" to "⚡ 1.20.x",
-                                "1.16_19" to "🛡️ 1.16–1.19",
-                                "legacy" to "🏛️ 1.7–1.15",
-                                "26" to "🚀 26.x"
+                                "1.21" to "1.21.x",
+                                "1.20" to "1.20.x",
+                                "1.16_19" to "1.16–1.19",
+                                "legacy" to "1.7–1.15",
+                                "26" to "26.x"
                             )
                         }
                         FlowRow(
@@ -1496,9 +1521,9 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
                                 }
                             }
                             Text(
-                                "📋 Danh sách lướt chọn (${filteredBedrockEntries.size} phiên bản Bedrock / PE) — chạm để chọn hoặc bấm「⬇️ Cài luôn」:",
+                                "Danh sách lướt chọn (${filteredBedrockEntries.size} phiên bản Bedrock / PE) — chạm để chọn hoặc bấm「Cài luôn」:",
                                 color = Muted,
-                                fontSize = 10.5.sp,
+                                fontSize = 12.sp,
                                 fontWeight = FontWeight.SemiBold
                             )
                             Spacer(Modifier.height(6.dp))
@@ -1537,16 +1562,17 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
                                                     else -> MaterialTheme.colorScheme.surface
                                                 }
                                             )
+                                            .heightIn(min = 48.dp)
                                             .clickable {
                                                 if (entry.core == config.selectedCore) {
                                                     vm.setMcVersion(entry.coreVersionKey)
                                                     scope.launch {
-                                                        snackbarHostState.showInstantSnackbar("✅ Đã chọn Minecraft PE ${entry.peVersion} ($coreShort $cleanCoreVer)")
+                                                        snackbarHostState.showInstantSnackbar("Đã chọn Minecraft PE ${entry.peVersion} ($coreShort $cleanCoreVer)")
                                                     }
                                                 } else {
                                                     vm.selectCoreAndVersion(entry.core, entry.coreVersionKey)
                                                     scope.launch {
-                                                        snackbarHostState.showInstantSnackbar("✅ Đã chọn PE ${entry.peVersion} (Tự chuyển sang ${entry.core.displayName} $cleanCoreVer)")
+                                                        snackbarHostState.showInstantSnackbar("Đã chọn PE ${entry.peVersion} (Tự chuyển sang ${entry.core.displayName} $cleanCoreVer)")
                                                     }
                                                 }
                                             }
@@ -1556,17 +1582,17 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
                                     ) {
                                         Column(modifier = Modifier.weight(1f)) {
                                             Text(
-                                                if (verInstalled) "✅ Minecraft PE ${entry.peVersion} (Đã tải)"
-                                                else "📱 Minecraft PE ${entry.peVersion}",
+                                                if (verInstalled) "Minecraft PE ${entry.peVersion} (Đã tải)"
+                                                else "Minecraft PE ${entry.peVersion}",
                                                 color = if (isVerSelected) Indigo else if (verInstalled) Mint else MaterialTheme.colorScheme.onSurface,
                                                 fontSize = 12.5.sp,
                                                 fontWeight = FontWeight.ExtraBold
                                             )
                                             Text(
-                                                if (entry.isNativeToSelected) "📦 $coreShort • Core $cleanCoreVer"
-                                                else "🔄 Tự chuyển sang $coreShort • Core $cleanCoreVer",
+                                                if (entry.isNativeToSelected) "$coreShort • Core $cleanCoreVer"
+                                                else "Tự chuyển sang $coreShort • Core $cleanCoreVer",
                                                 color = if (isVerSelected) Indigo else if (entry.isNativeToSelected) Muted else Coral,
-                                                fontSize = 10.sp,
+                                                fontSize = 12.sp,
                                                 fontWeight = FontWeight.SemiBold
                                             )
                                         }
@@ -1578,24 +1604,18 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
                                                 Text(
                                                     "Đang chọn",
                                                     color = Indigo,
-                                                    fontSize = 10.sp,
+                                                    fontSize = 12.sp,
                                                     fontWeight = FontWeight.Bold
                                                 )
                                             }
-                                            Text(
-                                                when {
-                                                    isDownloadingCore -> "⏳..."
-                                                    verInstalled -> "➕ Cài thêm"
-                                                    else -> "⬇️ Cài luôn"
-                                                },
-                                                color = Color.White,
-                                                fontSize = 11.sp,
-                                                fontWeight = FontWeight.ExtraBold,
+                                            Box(
+                                                contentAlignment = Alignment.Center,
                                                 modifier = Modifier
+                                                    .heightIn(min = 44.dp)
                                                     .clip(RoundedCornerShape(8.dp))
                                                     .background(
                                                         when {
-                                                            isDownloadingCore -> Muted
+                                                            isDownloadingCore -> MaterialTheme.colorScheme.surfaceVariant
                                                             verInstalled -> Indigo
                                                             else -> Mint
                                                         }
@@ -1607,8 +1627,23 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
                                                             peLabel = entry.peVersion
                                                         )
                                                     }
-                                                    .padding(horizontal = 9.dp, vertical = 6.dp)
-                                            )
+                                                    .padding(horizontal = 10.dp, vertical = 6.dp)
+                                            ) {
+                                                Text(
+                                                    when {
+                                                        isDownloadingCore -> "Đang tải..."
+                                                        verInstalled -> "Cài thêm"
+                                                        else -> "Cài luôn"
+                                                    },
+                                                    color = when {
+                                                        isDownloadingCore -> Muted
+                                                        verInstalled -> MaterialTheme.colorScheme.onPrimary
+                                                        else -> semanticColors.onSuccess
+                                                    },
+                                                    fontSize = 12.sp,
+                                                    fontWeight = FontWeight.ExtraBold
+                                                )
+                                            }
                                         }
                                     }
                                 }
@@ -1639,16 +1674,16 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
                             }
                             if (filteredVersions.isEmpty()) {
                                 Text(
-                                    "Không có sẵn trong danh sách — bạn có thể bấm「⬇️ Cài luôn」ở dòng phiên bản nhập tay phía trên.",
+                                    "Không có sẵn trong danh sách — bạn có thể bấm「Cài luôn」ở dòng phiên bản nhập tay phía trên.",
                                     color = Coral,
-                                    fontSize = 11.5.sp,
+                                    fontSize = 12.sp,
                                     fontWeight = FontWeight.SemiBold
                                 )
                             } else {
                                 Text(
-                                    "📋 Danh sách lướt chọn (${filteredVersions.size} phiên bản ${config.selectedCore.displayName}) — chạm để chọn hoặc bấm「⬇️ Cài luôn」:",
+                                    "Danh sách lướt chọn (${filteredVersions.size} phiên bản ${config.selectedCore.displayName}) — chạm để chọn hoặc bấm「Cài luôn」:",
                                     color = Muted,
-                                    fontSize = 10.5.sp,
+                                    fontSize = 12.sp,
                                     fontWeight = FontWeight.SemiBold
                                 )
                                 Spacer(Modifier.height(6.dp))
@@ -1669,16 +1704,16 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
                                         val verInstalled = ver in installedVersionsForSelectedCore
                                         val isVerSelected = config.mcVersion == ver
                                         val verTag = when {
-                                            ver.startsWith("26.") -> "🚀 Thế hệ 26 • Java 25/21"
-                                            ver.startsWith("1.21.11") || ver.startsWith("1.21.4") -> "🌟 Mới nhất • Java 21"
-                                            ver.startsWith("1.21") -> "🛡️ Ổn định • Java 21"
-                                            ver.startsWith("1.20.5") || ver.startsWith("1.20.6") -> "⚡ Nhanh • Java 21"
-                                            ver.startsWith("1.20.1") -> "🧩 Nhiều Mod • Java 17"
-                                            ver.startsWith("1.20") -> "⚡ Mượt • Java 17/21"
-                                            ver.startsWith("1.17") || ver.startsWith("1.18") || ver.startsWith("1.19") -> "☕ Java 17"
-                                            ver.startsWith("1.16.5") -> "🪶 Nhẹ máy • Java 17/11/8"
-                                            ver.startsWith("1.12.2") || ver.startsWith("1.8") || ver.startsWith("1.7") -> "🏛️ Cổ điển • Java 8/11"
-                                            else -> "☕ Minecraft $ver"
+                                            ver.startsWith("26.") -> "Thế hệ 26 • Java 25/21"
+                                            ver.startsWith("1.21.11") || ver.startsWith("1.21.4") -> "Mới nhất • Java 21"
+                                            ver.startsWith("1.21") -> "Ổn định • Java 21"
+                                            ver.startsWith("1.20.5") || ver.startsWith("1.20.6") -> "Nhanh • Java 21"
+                                            ver.startsWith("1.20.1") -> "Nhiều Mod • Java 17"
+                                            ver.startsWith("1.20") -> "Mượt • Java 17/21"
+                                            ver.startsWith("1.17") || ver.startsWith("1.18") || ver.startsWith("1.19") -> "Java 17"
+                                            ver.startsWith("1.16.5") -> "Nhẹ máy • Java 17/11/8"
+                                            ver.startsWith("1.12.2") || ver.startsWith("1.8") || ver.startsWith("1.7") -> "Cổ điển • Java 8/11"
+                                            else -> "Minecraft $ver"
                                         }
                                         Row(
                                             modifier = Modifier
@@ -1691,10 +1726,11 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
                                                         else -> MaterialTheme.colorScheme.surface
                                                     }
                                                 )
+                                                .heightIn(min = 48.dp)
                                                 .clickable {
                                                     vm.setMcVersion(ver)
                                                     scope.launch {
-                                                        snackbarHostState.showInstantSnackbar("✅ Đã chọn phiên bản Minecraft $ver")
+                                                        snackbarHostState.showInstantSnackbar("Đã chọn phiên bản Minecraft $ver")
                                                     }
                                                 }
                                                 .padding(horizontal = 10.dp, vertical = 8.dp),
@@ -1703,7 +1739,7 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
                                         ) {
                                             Column(modifier = Modifier.weight(1f)) {
                                                 Text(
-                                                    if (verInstalled) "✅ Minecraft $ver (Đã tải)" else "📦 Minecraft $ver",
+                                                    if (verInstalled) "Minecraft $ver (Đã tải)" else "Minecraft $ver",
                                                     color = if (isVerSelected) Indigo else if (verInstalled) Mint else MaterialTheme.colorScheme.onSurface,
                                                     fontSize = 12.5.sp,
                                                     fontWeight = FontWeight.ExtraBold
@@ -1711,7 +1747,7 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
                                                 Text(
                                                     "${config.selectedCore.displayName} • $verTag",
                                                     color = if (isVerSelected) Indigo else Muted,
-                                                    fontSize = 10.sp,
+                                                    fontSize = 12.sp,
                                                     fontWeight = FontWeight.SemiBold
                                                 )
                                             }
@@ -1723,24 +1759,18 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
                                                     Text(
                                                         "Đang chọn",
                                                         color = Indigo,
-                                                        fontSize = 10.sp,
+                                                        fontSize = 12.sp,
                                                         fontWeight = FontWeight.Bold
                                                     )
                                                 }
-                                                Text(
-                                                    when {
-                                                        isDownloadingCore -> "⏳..."
-                                                        verInstalled -> "➕ Cài thêm"
-                                                        else -> "⬇️ Cài luôn"
-                                                    },
-                                                    color = Color.White,
-                                                    fontSize = 11.sp,
-                                                    fontWeight = FontWeight.ExtraBold,
+                                                Box(
+                                                    contentAlignment = Alignment.Center,
                                                     modifier = Modifier
+                                                        .heightIn(min = 44.dp)
                                                         .clip(RoundedCornerShape(8.dp))
                                                         .background(
                                                             when {
-                                                                isDownloadingCore -> Muted
+                                                                isDownloadingCore -> MaterialTheme.colorScheme.surfaceVariant
                                                                 verInstalled -> Indigo
                                                                 else -> Mint
                                                             }
@@ -1752,8 +1782,23 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
                                                                 peLabel = null
                                                             )
                                                         }
-                                                        .padding(horizontal = 9.dp, vertical = 6.dp)
-                                                )
+                                                        .padding(horizontal = 10.dp, vertical = 6.dp)
+                                                ) {
+                                                    Text(
+                                                        when {
+                                                            isDownloadingCore -> "Đang tải..."
+                                                            verInstalled -> "Cài thêm"
+                                                            else -> "Cài luôn"
+                                                        },
+                                                        color = when {
+                                                            isDownloadingCore -> Muted
+                                                            verInstalled -> MaterialTheme.colorScheme.onPrimary
+                                                            else -> semanticColors.onSuccess
+                                                        },
+                                                        fontSize = 12.sp,
+                                                        fontWeight = FontWeight.ExtraBold
+                                                    )
+                                                }
                                             }
                                         }
                                     }
@@ -1773,7 +1818,7 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
                         Text(
                             stringResource(R.string.dl_supported_game_colon, selectedPeHint ?: stringResource(R.string.dl_unknown_official)),
                             color = if (selectedPeHint == null) Muted else Coral,
-                            fontSize = 10.sp
+                            fontSize = 12.sp
                         )
                     }
                     InstallerJavaNotice(
@@ -1789,7 +1834,8 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
                         Spacer(Modifier.height(10.dp))
                         Text(
                             stringResource(R.string.dl_pnx_protocol_hint),
-                            color = Coral, fontSize = 11.sp
+                            color = Coral,
+                            fontSize = 12.sp
                         )
                     }
                 }
@@ -1811,35 +1857,47 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
                             Text(
                                 "${downloadProgress.speedText} · ${downloadProgress.percent}%  ",
                                 color = Indigo,
-                                fontSize = 11.sp,
+                                fontSize = 12.sp,
                                 fontWeight = FontWeight.SemiBold,
                                 modifier = Modifier.weight(1f)
                             )
                         } else {
                             Box(
                                 modifier = Modifier
-                                    .size(14.dp)
+                                    .size(22.dp)
                                     .clip(McShape.Small)
                                     .background(Indigo.copy(alpha = 0.15f)),
                                 contentAlignment = Alignment.Center
                             ) {
-                                Text("↓", color = Indigo, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                Icon(
+                                    Icons.Rounded.Download,
+                                    contentDescription = null,
+                                    tint = Indigo,
+                                    modifier = Modifier.size(16.dp)
+                                )
                             }
                             Spacer(Modifier.size(8.dp))
                             Text(
                                 stringResource(R.string.s480),
                                 color = Muted,
-                                fontSize = 11.sp,
+                                fontSize = 12.sp,
                                 modifier = Modifier.weight(1f)
                             )
                         }
-                        Text(
-                            stringResource(R.string.s403),
-                            color = Indigo,
-                            fontSize = 10.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            modifier = Modifier.clickable { onShowDownloadHelp() }
-                        )
+                        Box(
+                            contentAlignment = Alignment.Center,
+                            modifier = Modifier
+                                .heightIn(min = 44.dp)
+                                .clickable { onShowDownloadHelp() }
+                                .padding(horizontal = 6.dp)
+                        ) {
+                            Text(
+                                stringResource(R.string.s403),
+                                color = Indigo,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
                     }
                     Spacer(Modifier.height(8.dp))
 
@@ -1855,13 +1913,13 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
                                 stringResource(R.string.dl_preparing, config.selectedCore.displayName, displaySelectedVersion)
                             } else stringResource(R.string.s482, config.selectedCore.displayName, config.mcVersion),
                             color = Muted,
-                            fontSize = 11.sp
+                            fontSize = 12.sp
                         )
                         if (config.selectedCore == ServerCore.PowerNukkitX) {
                             Text(
                                 stringResource(R.string.dl_pnx_udp_hint),
                                 color = Coral,
-                                fontSize = 11.sp,
+                                fontSize = 12.sp,
                                 fontWeight = FontWeight.SemiBold
                             )
                         }
@@ -1876,20 +1934,20 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
                             verticalArrangement = Arrangement.spacedBy(2.dp)
                         ) {
                             Text(
-                                "⚙️ Cấu hình tự động áp dụng: $gamemodeLabelVi • ${if (flexibleCrackedMode) "Cracked/Offline: BẬT" else "Chỉ Bản quyền"}",
+                                "Cấu hình tự động áp dụng: $gamemodeLabelVi • ${if (flexibleCrackedMode) "Cracked/Offline: BẬT" else "Chỉ Bản quyền"}",
                                 color = Indigo,
-                                fontSize = 11.sp,
+                                fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold
                             )
                             if (flexibleCrossplayEnabled && !config.selectedCore.isBedrock) {
                                 Text(
                                     when {
-                                        crossplayCheck == null -> "📱💻 Đang kiểm tra GeyserMC cho Java ${config.mcVersion}..."
-                                        crossplayCheck.supported -> "📱💻 Tự cài GeyserMC + Floodgate + ViaVersion + ViaBackwards • PC: Java ${config.mcVersion} • PE: ${crossplayCheck.bedrockRangeText}"
-                                        else -> "❌ Không tạo được server chơi chung với Java ${config.mcVersion}: ${crossplayCheck.suggestion ?: crossplayCheck.headline}"
+                                        crossplayCheck == null -> "Đang kiểm tra GeyserMC cho Java ${config.mcVersion}..."
+                                        crossplayCheck.supported -> "Tự cài GeyserMC + Floodgate + ViaVersion + ViaBackwards • PC: Java ${config.mcVersion} • PE: ${crossplayCheck.bedrockRangeText}"
+                                        else -> "Không tạo được server chơi chung với Java ${config.mcVersion}: ${crossplayCheck.suggestion ?: crossplayCheck.headline}"
                                     },
                                     color = if (crossplayCheck?.supported == false) Coral else Mint,
-                                    fontSize = 10.5.sp,
+                                    fontSize = 12.sp,
                                     fontWeight = FontWeight.SemiBold
                                 )
                             }
@@ -1926,18 +1984,18 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
                                 verticalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 Text(
-                                    "✅ ĐÃ TẢI & CÀI ĐẶT SẴN SÀNG: ${firstExisting.name}",
+                                    "ĐÃ TẢI & CÀI ĐẶT SẴN SÀNG: ${firstExisting.name}",
                                     color = Mint,
                                     fontSize = 13.sp,
                                     fontWeight = FontWeight.ExtraBold
                                 )
                                 Text(
-                                    "Máy chủ ${config.selectedCore.displayName} $displaySelectedVersion (💾 ${existingSizeMb} MB) đã có sẵn trên máy!" +
-                                        if (flexibleCrossplayEnabled && !config.selectedCore.isBedrock) "\n📱 Khi bấm nút bên dưới, ứng dụng sẽ tự động cài thêm GeyserMC + Floodgate + ViaVersion + ViaBackwards vào ${firstExisting.name} để cả PE và PC chơi chung!"
+                                    "Máy chủ ${config.selectedCore.displayName} $displaySelectedVersion (${existingSizeMb} MB) đã có sẵn trên máy." +
+                                        if (flexibleCrossplayEnabled && !config.selectedCore.isBedrock) "\nKhi bấm nút bên dưới, ứng dụng sẽ tự động cài thêm GeyserMC + Floodgate + ViaVersion + ViaBackwards vào ${firstExisting.name} để cả PE và PC chơi chung."
                                         else " Bạn có thể khởi động ngay mà không cần tải lại:",
                                     color = MaterialTheme.colorScheme.onSurface,
-                                    fontSize = 11.sp,
-                                    lineHeight = 15.sp
+                                    fontSize = 12.sp,
+                                    lineHeight = 16.sp
                                 )
                                 Button(
                                     onClick = {
@@ -1948,17 +2006,17 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
                                         onBack?.invoke()
                                     },
                                     enabled = !crossplayBlocked,
-                                    colors = ButtonDefaults.buttonColors(containerColor = Mint),
+                                    colors = ButtonDefaults.buttonColors(containerColor = Mint, contentColor = semanticColors.onSuccess),
                                     shape = McShape.Control,
-                                    modifier = Modifier.fillMaxWidth()
+                                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                                 ) {
                                     Text(
                                         if (flexibleCrossplayEnabled && !config.selectedCore.isBedrock) {
-                                            "📱 CÀI GEYSER (PC+PE) & CHỌN SERVER「${firstExisting.name}」"
+                                            "CÀI GEYSER (PC+PE) & CHỌN SERVER「${firstExisting.name}」"
                                         } else {
-                                            "🚀 VÀO MỤC KHỞI ĐỘNG SERVER「${firstExisting.name}」NGAY"
+                                            "VÀO MỤC KHỞI ĐỘNG SERVER「${firstExisting.name}」NGAY"
                                         },
-                                        color = Color.White,
+                                        color = semanticColors.onSuccess,
                                         fontSize = 12.sp,
                                         fontWeight = FontWeight.ExtraBold
                                     )
@@ -1975,17 +2033,17 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
                                             onBack?.invoke()
                                         },
                                         enabled = !crossplayBlocked,
-                                        colors = ButtonDefaults.buttonColors(containerColor = Indigo),
+                                        colors = ButtonDefaults.buttonColors(containerColor = Indigo, contentColor = MaterialTheme.colorScheme.onPrimary),
                                         shape = McShape.Control,
-                                        modifier = Modifier.fillMaxWidth()
+                                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                                     ) {
                                         Text(
                                             if (flexibleCrossplayEnabled && !config.selectedCore.isBedrock) {
-                                                "▶️ CÀI GEYSER (PC+PE) & BẬT「${firstExisting.name}」LUÔN"
+                                                "CÀI GEYSER (PC+PE) & BẬT「${firstExisting.name}」LUÔN"
                                             } else {
-                                                "▶️ CHỌN & BẬT SERVER「${firstExisting.name}」LUÔN"
+                                                "CHỌN & BẬT SERVER「${firstExisting.name}」LUÔN"
                                             },
-                                            color = Color.White,
+                                            color = MaterialTheme.colorScheme.onPrimary,
                                             fontSize = 12.sp,
                                             fontWeight = FontWeight.Bold
                                         )
@@ -1998,12 +2056,12 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
                                     },
                                     shape = McShape.ControlCompact,
                                     border = BorderStroke(1.dp, Indigo),
-                                    modifier = Modifier.fillMaxWidth()
+                                    modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp)
                                 ) {
                                     Text(
-                                        "➕ Tôi muốn tạo thêm 1 Server thứ ${existingSameCoreVer.size + 1} (Cùng phiên bản $displaySelectedVersion)",
+                                        "Tôi muốn tạo thêm 1 Server thứ ${existingSameCoreVer.size + 1} (Cùng phiên bản $displaySelectedVersion)",
                                         color = Indigo,
-                                        fontSize = 11.sp,
+                                        fontSize = 12.sp,
                                         fontWeight = FontWeight.SemiBold
                                     )
                                 }
@@ -2016,18 +2074,21 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Text(
-                                        "➕ Đang tạo thêm Server mới chạy ${config.selectedCore.displayName} $displaySelectedVersion",
+                                        "Đang tạo thêm Server mới chạy ${config.selectedCore.displayName} $displaySelectedVersion",
                                         color = Mint,
-                                        fontSize = 11.sp,
+                                        fontSize = 12.sp,
                                         fontWeight = FontWeight.Bold,
                                         modifier = Modifier.weight(1f)
                                     )
-                                    TextButton(onClick = { wantsAdditionalServer = false; customCoreName = "" }) {
-                                        Text("Dùng SV đã tải", color = Indigo, fontSize = 11.sp)
+                                    TextButton(
+                                        onClick = { wantsAdditionalServer = false; customCoreName = "" },
+                                        modifier = Modifier.heightIn(min = 44.dp)
+                                    ) {
+                                        Text("Dùng SV đã tải", color = Indigo, fontSize = 12.sp)
                                     }
                                 }
                             }
-                            Text(stringResource(R.string.s483), color = Muted, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                            Text(stringResource(R.string.s483), color = Muted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                             Spacer(Modifier.height(4.dp))
                             OutlinedTextField(
                                 value = customCoreName,
@@ -2050,27 +2111,28 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
                                 enabled = !isDownloadingCore && effectiveCoreName.isNotBlank() && !exactNameExists && !crossplayBlocked,
                                 colors = ButtonDefaults.buttonColors(
                                     containerColor = if (exactNameExists) Mint else Indigo,
+                                    contentColor = MaterialTheme.colorScheme.onPrimary,
                                     disabledContainerColor = if (exactNameExists) Mint.copy(alpha = 0.16f) else IndigoSoft
                                 ),
                                 shape = McShape.Control,
-                                modifier = Modifier.fillMaxWidth()
+                                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                             ) {
                                 if (isDownloadingCore) {
                                     CircularProgressIndicator(
                                         modifier = Modifier.size(18.dp),
-                                        color = Color.White,
+                                        color = MaterialTheme.colorScheme.onPrimary,
                                         strokeWidth = 2.dp
                                     )
                                     Spacer(Modifier.size(8.dp))
                                 }
                                 Text(
                                     when {
-                                        isDownloadingCore -> "⏳ Đang tải (${downloadProgress.percent}% • ${downloadProgress.speedText})..."
-                                        exactNameExists -> "✅ Tên「$effectiveCoreName」đã tồn tại (Hãy nhập tên khác)"
-                                        existingSameCoreVer.isNotEmpty() -> "➕ Tải & Tạo thêm máy chủ mới「$effectiveCoreName」"
-                                        else -> "⬇️ Bắt đầu tải & Tạo Server「$effectiveCoreName」"
+                                        isDownloadingCore -> "Đang tải (${downloadProgress.percent}% • ${downloadProgress.speedText})..."
+                                        exactNameExists -> "Tên「$effectiveCoreName」đã tồn tại (Hãy nhập tên khác)"
+                                        existingSameCoreVer.isNotEmpty() -> "Tải & Tạo thêm máy chủ mới「$effectiveCoreName」"
+                                        else -> "Bắt đầu tải & Tạo Server「$effectiveCoreName」"
                                     },
-                                    color = if (exactNameExists && !isDownloadingCore) Mint else Color.White,
+                                    color = if (exactNameExists && !isDownloadingCore) Mint else MaterialTheme.colorScheme.onPrimary,
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold
                                 )
@@ -2083,13 +2145,13 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
                         }
                         if (isDownloadingCore || downloadLines.isNotEmpty()) {
                             Spacer(Modifier.height(12.dp))
-                            Text(stringResource(R.string.s487), color = Muted, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                            Text(stringResource(R.string.s487), color = Muted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                             Spacer(Modifier.height(4.dp))
                             downloadLines.takeLast(8).forEach { line ->
                                 Text(
                                     com.mineserve.mobile.ui.TerminalLogTranslator.translate(line),
                                     color = Muted.copy(alpha = 0.85f),
-                                    fontSize = 10.sp
+                                    fontSize = 12.sp
                                 )
                             }
                         }
@@ -2110,10 +2172,11 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
                     (Regex("^\\d+(\\.\\d+)+.*$").matches(trimmedModal) || trimmedModal in availableVersions)
                 AlertDialog(
                     onDismissRequest = { showVersionPickerModal = false },
+                    shape = McShape.Dialog,
                     title = {
                         Text(
-                            if (usesCoreVersion) "📱 Lướt chọn & Cài nhanh Minecraft PE / Bedrock"
-                            else "☕ Lướt chọn & Cài nhanh Minecraft (${config.selectedCore.displayName})",
+                            if (usesCoreVersion) "Lướt chọn & Cài nhanh Minecraft PE / Bedrock"
+                            else "Lướt chọn & Cài nhanh Minecraft (${config.selectedCore.displayName})",
                             fontSize = 15.sp,
                             fontWeight = FontWeight.ExtraBold
                         )
@@ -2128,24 +2191,26 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
                                 onValueChange = { modalSearch = it },
                                 placeholder = {
                                     Text(
-                                        if (usesCoreVersion) "🔍 Nhập tìm hoặc gõ tay (VD: 1.21.132, 1.21.50, 1.20.81...)"
-                                        else "🔍 Nhập tìm hoặc gõ tay (VD: 1.21.4, 1.20.1, 1.16.5...)",
-                                        fontSize = 11.5.sp
+                                        if (usesCoreVersion) "Nhập tìm hoặc gõ tay (VD: 1.21.132, 1.21.50, 1.20.81...)"
+                                        else "Nhập tìm hoặc gõ tay (VD: 1.21.4, 1.20.1, 1.16.5...)",
+                                        fontSize = 12.sp
                                     )
                                 },
                                 singleLine = true,
                                 modifier = Modifier.fillMaxWidth(),
                                 trailingIcon = {
                                     if (modalSearch.isNotEmpty()) {
-                                        Text(
-                                            "✕",
-                                            color = Muted,
-                                            fontSize = 13.sp,
-                                            fontWeight = FontWeight.Bold,
-                                            modifier = Modifier
-                                                .clickable { modalSearch = "" }
-                                                .padding(8.dp)
-                                        )
+                                        IconButton(
+                                            onClick = { modalSearch = "" },
+                                            modifier = Modifier.size(44.dp)
+                                        ) {
+                                            Icon(
+                                                Icons.Rounded.Close,
+                                                contentDescription = "Xóa",
+                                                tint = Muted,
+                                                modifier = Modifier.size(18.dp)
+                                            )
+                                        }
                                     }
                                 }
                             )
@@ -2159,6 +2224,7 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
+                                        .heightIn(min = 48.dp)
                                         .clip(RoundedCornerShape(10.dp))
                                         .background(Mint.copy(alpha = 0.14f))
                                         .border(1.dp, Mint.copy(alpha = 0.40f), RoundedCornerShape(10.dp))
@@ -2181,8 +2247,8 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
                                 ) {
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
-                                            if (matchedBedrock != null) "🎯 PE ${matchedBedrock.peVersion} (${matchedBedrock.core.displayName})"
-                                            else "✨ Phiên bản nhập tay: $trimmedModal",
+                                            if (matchedBedrock != null) "PE ${matchedBedrock.peVersion} (${matchedBedrock.core.displayName})"
+                                            else "Phiên bản nhập tay: $trimmedModal",
                                             color = Mint,
                                             fontSize = 12.sp,
                                             fontWeight = FontWeight.ExtraBold
@@ -2190,28 +2256,26 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
                                         Text(
                                             "Chạm để chọn hoặc bấm nút bên phải để tải & cài luôn",
                                             color = Muted,
-                                            fontSize = 10.sp
+                                            fontSize = 12.sp
                                         )
                                     }
                                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                                         Text(
-                                            "✓ Chọn",
+                                            "Chọn",
                                             color = Indigo,
-                                            fontSize = 10.5.sp,
+                                            fontSize = 12.sp,
                                             fontWeight = FontWeight.Bold,
                                             modifier = Modifier
                                                 .clip(RoundedCornerShape(8.dp))
                                                 .background(Indigo.copy(alpha = 0.14f))
                                                 .padding(horizontal = 7.dp, vertical = 5.dp)
                                         )
-                                        Text(
-                                            if (isDownloadingCore) "⏳..." else "⬇️ Cài luôn",
-                                            color = Color.White,
-                                            fontSize = 10.5.sp,
-                                            fontWeight = FontWeight.ExtraBold,
+                                        Box(
+                                            contentAlignment = Alignment.Center,
                                             modifier = Modifier
+                                                .heightIn(min = 44.dp)
                                                 .clip(RoundedCornerShape(8.dp))
-                                                .background(if (isDownloadingCore) Muted else Mint)
+                                                .background(if (isDownloadingCore) MaterialTheme.colorScheme.surfaceVariant else Mint)
                                                 .clickable(enabled = !isDownloadingCore) {
                                                     if (matchedBedrock != null) {
                                                         showVersionPickerModal = false
@@ -2229,12 +2293,19 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
                                                         )
                                                     } else {
                                                         scope.launch {
-                                                            snackbarHostState.showInstantSnackbar("⚠️ Phiên bản '$trimmedModal' không hợp lệ! Ví dụ: 1.21.50, 1.20.1")
+                                                            snackbarHostState.showInstantSnackbar("Phiên bản '$trimmedModal' không hợp lệ. Ví dụ: 1.21.50, 1.20.1")
                                                         }
                                                     }
                                                 }
                                                 .padding(horizontal = 8.dp, vertical = 5.dp)
-                                        )
+                                        ) {
+                                            Text(
+                                                if (isDownloadingCore) "Đang tải..." else "Cài luôn",
+                                                color = if (isDownloadingCore) Muted else semanticColors.onSuccess,
+                                                fontSize = 12.sp,
+                                                fontWeight = FontWeight.ExtraBold
+                                            )
+                                        }
                                     }
                                 }
                             }
@@ -2249,9 +2320,9 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
                                     }
                                 }
                                 Text(
-                                    "📋 Có ${modalBedrockList.size} phiên bản Bedrock / PE — lướt chọn hoặc bấm「⬇️ Cài luôn」:",
+                                    "Có ${modalBedrockList.size} phiên bản Bedrock / PE — lướt chọn hoặc bấm「Cài luôn」:",
                                     color = Muted,
-                                    fontSize = 10.5.sp,
+                                    fontSize = 12.sp,
                                     fontWeight = FontWeight.SemiBold
                                 )
                                 LazyColumn(
@@ -2271,6 +2342,7 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
                                         Row(
                                             modifier = Modifier
                                                 .fillMaxWidth()
+                                                .heightIn(min = 48.dp)
                                                 .clip(RoundedCornerShape(10.dp))
                                                 .background(
                                                     when {
@@ -2287,7 +2359,7 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
                                                     }
                                                     showVersionPickerModal = false
                                                     scope.launch {
-                                                        snackbarHostState.showInstantSnackbar("✅ Đã chọn Minecraft PE ${entry.peVersion} (${entry.core.displayName} $cleanCoreVer)")
+                                                        snackbarHostState.showInstantSnackbar("Đã chọn Minecraft PE ${entry.peVersion} (${entry.core.displayName} $cleanCoreVer)")
                                                     }
                                                 }
                                                 .padding(horizontal = 10.dp, vertical = 8.dp),
@@ -2296,8 +2368,8 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
                                         ) {
                                             Column(modifier = Modifier.weight(1f)) {
                                                 Text(
-                                                    if (verInstalled) "✅ PE ${entry.peVersion} (Đã tải)"
-                                                    else "📱 PE ${entry.peVersion}",
+                                                    if (verInstalled) "PE ${entry.peVersion} (Đã tải)"
+                                                    else "PE ${entry.peVersion}",
                                                     color = if (isVerSelected) Indigo else if (verInstalled) Mint else MaterialTheme.colorScheme.onSurface,
                                                     fontSize = 12.5.sp,
                                                     fontWeight = FontWeight.ExtraBold
@@ -2305,7 +2377,7 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
                                                 Text(
                                                     "${entry.core.displayName} • Core $cleanCoreVer",
                                                     color = Muted,
-                                                    fontSize = 10.sp
+                                                    fontSize = 12.sp
                                                 )
                                             }
                                             Row(
@@ -2313,27 +2385,21 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
                                                 verticalAlignment = Alignment.CenterVertically
                                             ) {
                                                 Text(
-                                                    "✓ Chọn",
+                                                    "Chọn",
                                                     color = Indigo,
-                                                    fontSize = 10.5.sp,
+                                                    fontSize = 12.sp,
                                                     fontWeight = FontWeight.Bold,
                                                     modifier = Modifier
                                                         .clip(RoundedCornerShape(8.dp))
                                                         .background(Indigo.copy(alpha = 0.14f))
                                                         .padding(horizontal = 7.dp, vertical = 5.dp)
                                                 )
-                                                Text(
-                                                    when {
-                                                        isDownloadingCore -> "⏳..."
-                                                        verInstalled -> "➕ Cài thêm"
-                                                        else -> "⬇️ Cài luôn"
-                                                    },
-                                                    color = Color.White,
-                                                    fontSize = 10.5.sp,
-                                                    fontWeight = FontWeight.ExtraBold,
+                                                Box(
+                                                    contentAlignment = Alignment.Center,
                                                     modifier = Modifier
+                                                        .heightIn(min = 44.dp)
                                                         .clip(RoundedCornerShape(8.dp))
-                                                        .background(if (isDownloadingCore) Muted else Mint)
+                                                        .background(if (isDownloadingCore) MaterialTheme.colorScheme.surfaceVariant else Mint)
                                                         .clickable(enabled = !isDownloadingCore) {
                                                             showVersionPickerModal = false
                                                             triggerQuickInstallForVersion(
@@ -2343,7 +2409,18 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
                                                             )
                                                         }
                                                         .padding(horizontal = 8.dp, vertical = 5.dp)
-                                                )
+                                                ) {
+                                                    Text(
+                                                        when {
+                                                            isDownloadingCore -> "Đang tải..."
+                                                            verInstalled -> "Cài thêm"
+                                                            else -> "Cài luôn"
+                                                        },
+                                                        color = if (isDownloadingCore) Muted else semanticColors.onSuccess,
+                                                        fontSize = 12.sp,
+                                                        fontWeight = FontWeight.ExtraBold
+                                                    )
+                                                }
                                             }
                                         }
                                     }
@@ -2354,9 +2431,9 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
                                     else availableVersions.filter { it.contains(trimmedModal, ignoreCase = true) }
                                 }
                                 Text(
-                                    "📋 Có ${modalJavaList.size} phiên bản ${config.selectedCore.displayName} — lướt chọn hoặc bấm「⬇️ Cài luôn」:",
+                                    "Có ${modalJavaList.size} phiên bản ${config.selectedCore.displayName} — lướt chọn hoặc bấm「Cài luôn」:",
                                     color = Muted,
-                                    fontSize = 10.5.sp,
+                                    fontSize = 12.sp,
                                     fontWeight = FontWeight.SemiBold
                                 )
                                 LazyColumn(
@@ -2374,6 +2451,7 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
                                         Row(
                                             modifier = Modifier
                                                 .fillMaxWidth()
+                                                .heightIn(min = 48.dp)
                                                 .clip(RoundedCornerShape(10.dp))
                                                 .background(
                                                     when {
@@ -2386,7 +2464,7 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
                                                     vm.setMcVersion(ver)
                                                     showVersionPickerModal = false
                                                     scope.launch {
-                                                        snackbarHostState.showInstantSnackbar("✅ Đã chọn phiên bản Minecraft $ver")
+                                                        snackbarHostState.showInstantSnackbar("Đã chọn phiên bản Minecraft $ver")
                                                     }
                                                 }
                                                 .padding(horizontal = 10.dp, vertical = 8.dp),
@@ -2395,7 +2473,7 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
                                         ) {
                                             Column(modifier = Modifier.weight(1f)) {
                                                 Text(
-                                                    if (verInstalled) "✅ Minecraft $ver (Đã tải)" else "📦 Minecraft $ver",
+                                                    if (verInstalled) "Minecraft $ver (Đã tải)" else "Minecraft $ver",
                                                     color = if (isVerSelected) Indigo else if (verInstalled) Mint else MaterialTheme.colorScheme.onSurface,
                                                     fontSize = 12.5.sp,
                                                     fontWeight = FontWeight.ExtraBold
@@ -2403,7 +2481,7 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
                                                 Text(
                                                     config.selectedCore.displayName,
                                                     color = Muted,
-                                                    fontSize = 10.sp
+                                                    fontSize = 12.sp
                                                 )
                                             }
                                             Row(
@@ -2411,27 +2489,21 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
                                                 verticalAlignment = Alignment.CenterVertically
                                             ) {
                                                 Text(
-                                                    "✓ Chọn",
+                                                    "Chọn",
                                                     color = Indigo,
-                                                    fontSize = 10.5.sp,
+                                                    fontSize = 12.sp,
                                                     fontWeight = FontWeight.Bold,
                                                     modifier = Modifier
                                                         .clip(RoundedCornerShape(8.dp))
                                                         .background(Indigo.copy(alpha = 0.14f))
                                                         .padding(horizontal = 7.dp, vertical = 5.dp)
                                                 )
-                                                Text(
-                                                    when {
-                                                        isDownloadingCore -> "⏳..."
-                                                        verInstalled -> "➕ Cài thêm"
-                                                        else -> "⬇️ Cài luôn"
-                                                    },
-                                                    color = Color.White,
-                                                    fontSize = 10.5.sp,
-                                                    fontWeight = FontWeight.ExtraBold,
+                                                Box(
+                                                    contentAlignment = Alignment.Center,
                                                     modifier = Modifier
+                                                        .heightIn(min = 44.dp)
                                                         .clip(RoundedCornerShape(8.dp))
-                                                        .background(if (isDownloadingCore) Muted else Mint)
+                                                        .background(if (isDownloadingCore) MaterialTheme.colorScheme.surfaceVariant else Mint)
                                                         .clickable(enabled = !isDownloadingCore) {
                                                             showVersionPickerModal = false
                                                             triggerQuickInstallForVersion(
@@ -2441,7 +2513,18 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
                                                             )
                                                         }
                                                         .padding(horizontal = 8.dp, vertical = 5.dp)
-                                                )
+                                                ) {
+                                                    Text(
+                                                        when {
+                                                            isDownloadingCore -> "Đang tải..."
+                                                            verInstalled -> "Cài thêm"
+                                                            else -> "Cài luôn"
+                                                        },
+                                                        color = if (isDownloadingCore) Muted else semanticColors.onSuccess,
+                                                        fontSize = 12.sp,
+                                                        fontWeight = FontWeight.ExtraBold
+                                                    )
+                                                }
                                             }
                                         }
                                     }
@@ -2460,6 +2543,7 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
             pendingDeleteCore?.let { core ->
                 AlertDialog(
                     onDismissRequest = { pendingDeleteCore = null },
+                    shape = McShape.Dialog,
                     title = { Text(stringResource(R.string.dl_core_delete_title), fontWeight = FontWeight.Bold) },
                     text = {
                         Text(
@@ -2483,16 +2567,17 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
             if (showImportDialog) {
                 AlertDialog(
                     onDismissRequest = { if (!importingServer) { showImportDialog = false; pendingImport = null } },
+                    shape = McShape.Dialog,
                     title = { Text("Nhập server có sẵn") },
                     text = {
                         Column {
                             Text("Chọn nguồn nhập: Thư mục (sao chép toàn bộ thư mục server), Tệp nén (ZIP/TAR), Tệp JAR core, hoặc gói Modpack (.mrpack / ZIP có overrides).", color = Muted, fontSize = 12.sp)
                             Spacer(Modifier.height(8.dp))
-                            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                OutlinedButton(onClick = { folderImportLauncher.launch(null) }, enabled = !importingServer, shape = McShape.ControlCompact) { Text("Thư mục", fontSize = 11.sp) }
-                                OutlinedButton(onClick = { archiveImportLauncher.launch(arrayOf("application/zip", "application/gzip", "application/x-tar", "application/octet-stream")) }, enabled = !importingServer, shape = McShape.ControlCompact) { Text("Tệp nén", fontSize = 11.sp) }
-                                OutlinedButton(onClick = { jarImportLauncher.launch(arrayOf("application/java-archive", "application/octet-stream")) }, enabled = !importingServer, shape = McShape.ControlCompact) { Text("Tệp JAR", fontSize = 11.sp) }
-                                OutlinedButton(onClick = { modpackImportLauncher.launch(arrayOf("application/octet-stream", "application/zip")) }, enabled = !importingServer, shape = McShape.ControlCompact) { Text("Modpack", fontSize = 11.sp) }
+                            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                OutlinedButton(onClick = { folderImportLauncher.launch(null) }, enabled = !importingServer, shape = McShape.ControlCompact, modifier = Modifier.heightIn(min = 44.dp)) { Text("Thư mục", fontSize = 12.sp) }
+                                OutlinedButton(onClick = { archiveImportLauncher.launch(arrayOf("application/zip", "application/gzip", "application/x-tar", "application/octet-stream")) }, enabled = !importingServer, shape = McShape.ControlCompact, modifier = Modifier.heightIn(min = 44.dp)) { Text("Tệp nén", fontSize = 12.sp) }
+                                OutlinedButton(onClick = { jarImportLauncher.launch(arrayOf("application/java-archive", "application/octet-stream")) }, enabled = !importingServer, shape = McShape.ControlCompact, modifier = Modifier.heightIn(min = 44.dp)) { Text("Tệp JAR", fontSize = 12.sp) }
+                                OutlinedButton(onClick = { modpackImportLauncher.launch(arrayOf("application/octet-stream", "application/zip")) }, enabled = !importingServer, shape = McShape.ControlCompact, modifier = Modifier.heightIn(min = 44.dp)) { Text("Modpack", fontSize = 12.sp) }
                             }
                             if (pendingImport != null) {
                                 Spacer(Modifier.height(8.dp))
@@ -2501,7 +2586,7 @@ fun DownloadScreen(vm: McViewModel, onShowDownloadHelp: () -> Unit = {}, onBack:
                             if (importingServer) {
                                 Spacer(Modifier.height(10.dp))
                                 LinearProgressIndicator(progress = { importProgress ?: 0f }, modifier = Modifier.fillMaxWidth())
-                                Text("Đang nhập ${((importProgress ?: 0f) * 100).toInt()}%", color = Muted, fontSize = 11.sp)
+                                Text("Đang nhập ${((importProgress ?: 0f) * 100).toInt()}%", color = Muted, fontSize = 12.sp)
                             }
                         }
                     },
@@ -2638,6 +2723,7 @@ private fun InstallerJavaNotice(
     isServerRunning: Boolean
 ) {
     val requirement = installerJavaRequirement(core, minecraftVersion) ?: return
+    val semanticColors = MaterialTheme.mineHostColors
     var showJavaGuide by rememberSaveable { mutableStateOf(false) }
 
     val targetRuntime = JavaRuntime(requirement.preferredVendor, requirement.recommendedJava)
@@ -2668,7 +2754,7 @@ private fun InstallerJavaNotice(
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Text(
-                "☕ Môi trường Java cho ${core.displayName} $minecraftVersion",
+                "Môi trường Java cho ${core.displayName} $minecraftVersion",
                 color = when {
                     isCurrentlyCompatible -> Mint
                     matchingInstalledRuntime != null -> Indigo
@@ -2680,16 +2766,16 @@ private fun InstallerJavaNotice(
             )
             Text(
                 when {
-                    isCurrentlyCompatible -> "✅ Đã sẵn sàng (${selectedJavaRuntime.version.displayName})"
-                    matchingInstalledRuntime != null -> "⚠️ Cần chuyển sang ${matchingInstalledRuntime.version.displayName}"
-                    else -> "❌ Chưa cài ${requirement.recommendedJava.displayName}"
+                    isCurrentlyCompatible -> "Đã sẵn sàng (${selectedJavaRuntime.version.displayName})"
+                    matchingInstalledRuntime != null -> "Cần chuyển sang ${matchingInstalledRuntime.version.displayName}"
+                    else -> "Chưa cài ${requirement.recommendedJava.displayName}"
                 },
                 color = when {
                     isCurrentlyCompatible -> Mint
                     matchingInstalledRuntime != null -> Indigo
                     else -> Coral
                 },
-                fontSize = 10.5.sp,
+                fontSize = 12.sp,
                 fontWeight = FontWeight.ExtraBold
             )
         }
@@ -2697,8 +2783,8 @@ private fun InstallerJavaNotice(
         Text(
             requirement.reasonTextVi,
             color = MaterialTheme.colorScheme.onSurface,
-            fontSize = 11.sp,
-            lineHeight = 15.sp
+            fontSize = 12.sp,
+            lineHeight = 16.sp
         )
 
         if (javaOperation != null) {
@@ -2714,7 +2800,7 @@ private fun InstallerJavaNotice(
                 Text(
                     javaOperation,
                     color = Indigo,
-                    fontSize = 11.sp,
+                    fontSize = 12.sp,
                     fontWeight = FontWeight.Bold
                 )
             }
@@ -2725,14 +2811,14 @@ private fun InstallerJavaNotice(
                 Button(
                     onClick = { vm.setJavaRuntime(matchingInstalledRuntime) },
                     enabled = !busy && !isServerRunning,
-                    colors = ButtonDefaults.buttonColors(containerColor = Indigo),
+                    colors = ButtonDefaults.buttonColors(containerColor = Indigo, contentColor = MaterialTheme.colorScheme.onPrimary),
                     shape = McShape.ControlCompact,
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                 ) {
                     Text(
-                        "🔄 Chuyển sang dùng ${matchingInstalledRuntime.displayName} (Đã cài sẵn) ngay",
-                        color = Color.White,
-                        fontSize = 11.5.sp,
+                        "Chuyển sang dùng ${matchingInstalledRuntime.displayName} (Đã cài sẵn) ngay",
+                        color = MaterialTheme.colorScheme.onPrimary,
+                        fontSize = 12.sp,
                         fontWeight = FontWeight.ExtraBold
                     )
                 }
@@ -2740,28 +2826,43 @@ private fun InstallerJavaNotice(
                 Button(
                     onClick = { vm.installJava(targetRuntime) },
                     enabled = !busy && !isServerRunning,
-                    colors = ButtonDefaults.buttonColors(containerColor = Coral),
+                    colors = ButtonDefaults.buttonColors(containerColor = Coral, contentColor = MaterialTheme.colorScheme.onError),
                     shape = McShape.ControlCompact,
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                 ) {
                     Text(
-                        "⚡ Tự động tải & cài đặt ${targetRuntime.displayName} ngay (1 chạm)",
-                        color = Color.White,
-                        fontSize = 11.5.sp,
+                        "Tự động tải & cài đặt ${targetRuntime.displayName} ngay (1 chạm)",
+                        color = MaterialTheme.colorScheme.onError,
+                        fontSize = 12.sp,
                         fontWeight = FontWeight.ExtraBold
                     )
                 }
             }
         }
 
-        Text(
-            if (showJavaGuide) "▲ Ẩn hướng dẫn cài & chọn môi trường Java"
-            else "▼ 📖 Xem hướng dẫn chọn Java (Java 8 / 17 / 21 / 25) & tự cài đặt 1 chạm",
-            color = Indigo,
-            fontSize = 11.sp,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.clickable { showJavaGuide = !showJavaGuide }
-        )
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 44.dp)
+                .clickable { showJavaGuide = !showJavaGuide }
+                .padding(vertical = 6.dp)
+        ) {
+            Text(
+                if (showJavaGuide) "Ẩn hướng dẫn cài & chọn môi trường Java"
+                else "Xem hướng dẫn chọn Java (Java 8 / 17 / 21 / 25) & tự cài đặt 1 chạm",
+                color = Indigo,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.weight(1f)
+            )
+            Icon(
+                if (showJavaGuide) Icons.Rounded.KeyboardArrowUp else Icons.Rounded.KeyboardArrowDown,
+                contentDescription = null,
+                tint = Indigo,
+                modifier = Modifier.size(18.dp)
+            )
+        }
 
         androidx.compose.animation.AnimatedVisibility(visible = showJavaGuide) {
             Column(
@@ -2774,20 +2875,20 @@ private fun InstallerJavaNotice(
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 Text(
-                    "📌 Bảng tra cứu nhanh Phiên bản Minecraft ↔ Môi trường Java:",
+                    "Bảng tra cứu nhanh Phiên bản Minecraft ↔ Môi trường Java:",
                     fontWeight = FontWeight.ExtraBold,
-                    fontSize = 11.5.sp,
+                    fontSize = 12.sp,
                     color = Indigo
                 )
-                Text("• 🌟 Minecraft 1.20.5 → 1.21.11: Bắt buộc dùng Java 21 (hoặc Java 25).", fontSize = 10.5.sp, color = Muted)
-                Text("• 🚀 Minecraft 26.1 / 26.2+: Dùng Java 25 (hoặc Java 21).", fontSize = 10.5.sp, color = Muted)
-                Text("• ⚡ Minecraft 1.17 → 1.20.4 (1.20.1, 1.19.4, 1.18.2): Dùng Java 17.", fontSize = 10.5.sp, color = Muted)
-                Text("• 🏛️ Minecraft 1.7.10 → 1.16.5 (1.16.5, 1.12.2, 1.8.8): Dùng Java 11 hoặc Java 8 (Forge 1.12.2 bắt buộc Java 8).", fontSize = 10.5.sp, color = Muted)
+                Text("• Minecraft 1.20.5 → 1.21.11: Bắt buộc dùng Java 21 (hoặc Java 25).", fontSize = 12.sp, color = Muted)
+                Text("• Minecraft 26.1 / 26.2+: Dùng Java 25 (hoặc Java 21).", fontSize = 12.sp, color = Muted)
+                Text("• Minecraft 1.17 → 1.20.4 (1.20.1, 1.19.4, 1.18.2): Dùng Java 17.", fontSize = 12.sp, color = Muted)
+                Text("• Minecraft 1.7.10 → 1.16.5 (1.16.5, 1.12.2, 1.8.8): Dùng Java 11 hoặc Java 8 (Forge 1.12.2 bắt buộc Java 8).", fontSize = 12.sp, color = Muted)
 
                 Text(
-                    "🛠️ Cài đặt nhanh các bản Java phổ biến ngay tại đây:",
+                    "Cài đặt nhanh các bản Java phổ biến ngay tại đây:",
                     fontWeight = FontWeight.Bold,
-                    fontSize = 11.sp,
+                    fontSize = 12.sp,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 FlowRow(
@@ -2810,16 +2911,17 @@ private fun InstallerJavaNotice(
                             enabled = !busy && !isServerRunning,
                             shape = McShape.ControlCompact,
                             border = BorderStroke(1.dp, if (isSel) Mint else if (isInst) Indigo else Coral),
-                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
+                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+                            modifier = Modifier.heightIn(min = 44.dp)
                         ) {
                             Text(
                                 when {
-                                    isSel -> "✅ Đang dùng: $label"
-                                    isInst -> "🔄 Chọn: $label"
-                                    else -> "⬇️ Tải $label"
+                                    isSel -> "Đang dùng: $label"
+                                    isInst -> "Chọn: $label"
+                                    else -> "Tải $label"
                                 },
                                 color = if (isSel) Mint else if (isInst) Indigo else Coral,
-                                fontSize = 10.5.sp,
+                                fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold
                             )
                         }

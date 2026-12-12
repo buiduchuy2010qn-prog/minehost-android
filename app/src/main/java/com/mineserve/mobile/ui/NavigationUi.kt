@@ -4,6 +4,8 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.BorderStroke
@@ -12,6 +14,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -62,7 +65,9 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.mineserve.mobile.ui.theme.LiveStatusDot
+import com.mineserve.mobile.ui.theme.LocalReducedMotion
 import com.mineserve.mobile.ui.theme.McCodeStyle
+import com.mineserve.mobile.ui.theme.McIcon
 import com.mineserve.mobile.ui.theme.McMotion
 import com.mineserve.mobile.ui.theme.McShape
 import com.mineserve.mobile.ui.theme.mineHostColors
@@ -82,6 +87,8 @@ internal val mineHostMainTabs = listOf(
 internal fun MineHostBottomBar(selected: McTab?, onSelect: (McTab) -> Unit) {
     val largeLabels = LocalDensity.current.fontScale > 1.3f
     val haptic = LocalHapticFeedback.current
+    val reducedMotion = LocalReducedMotion.current
+    val animMs = if (reducedMotion) 0 else McMotion.FastMs
     Surface(color = MaterialTheme.colorScheme.surface) {
         Column {
             HorizontalDivider(
@@ -100,17 +107,17 @@ internal fun MineHostBottomBar(selected: McTab?, onSelect: (McTab) -> Unit) {
                     val active = selected == destination
                     val indicatorColor by animateColorAsState(
                         targetValue = if (active) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
-                        animationSpec = tween(McMotion.FastMs),
+                        animationSpec = tween(animMs),
                         label = "nav_pill_bg"
                     )
                     val iconTint by animateColorAsState(
                         targetValue = if (active) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
-                        animationSpec = tween(McMotion.FastMs),
+                        animationSpec = tween(animMs),
                         label = "nav_icon_tint"
                     )
                     val labelColor by animateColorAsState(
                         targetValue = if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                        animationSpec = tween(McMotion.FastMs),
+                        animationSpec = tween(animMs),
                         label = "nav_label_tint"
                     )
                     Column(
@@ -135,7 +142,11 @@ internal fun MineHostBottomBar(selected: McTab?, onSelect: (McTab) -> Unit) {
                             modifier = Modifier
                                 .size(width = 56.dp, height = 30.dp)
                                 .clip(CircleShape)
-                                .background(indicatorColor),
+                                .background(indicatorColor)
+                                .then(
+                                    if (active) Modifier.border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.28f), CircleShape)
+                                    else Modifier
+                                ),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
@@ -240,6 +251,7 @@ internal fun MineHostNavigation(
     content: @Composable () -> Unit
 ) {
     val semanticColors = MaterialTheme.mineHostColors
+    val reducedMotion = LocalReducedMotion.current
     var menuOpen by rememberSaveable { mutableStateOf(false) }
     var searchQuery by rememberSaveable { mutableStateOf("") }
     val menuVisibility = remember { MutableTransitionState(false) }
@@ -258,35 +270,31 @@ internal fun MineHostNavigation(
                 .background(MaterialTheme.colorScheme.background)
                 .statusBarsPadding()
         ) {
-            Column(Modifier.fillMaxWidth()) {
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 56.dp)
-                        .padding(start = 16.dp, end = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Text(
-                        title,
-                        style = MaterialTheme.typography.titleLarge,
-                        color = MaterialTheme.colorScheme.onBackground,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                val fontScale = LocalDensity.current.fontScale
+                val stackLivePill = !liveStatusPillText.isNullOrBlank() && (
+                    fontScale >= 1.2f || (maxWidth < 380.dp && title.length > 8)
+                )
+                @Composable
+                fun LiveStatusPill() {
+                    val pillText = liveStatusPillText?.takeIf { it.isNotBlank() } ?: return
+                    val (pillBg, pillFg, pulsing) = when (liveStatusState) {
+                        2 -> Triple(semanticColors.successContainer, semanticColors.success, true)
+                        1 -> Triple(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.primary, true)
+                        3 -> Triple(semanticColors.warningContainer, semanticColors.warning, true)
+                        else -> Triple(MaterialTheme.colorScheme.surfaceContainer, MaterialTheme.colorScheme.onSurfaceVariant, false)
+                    }
+                    Box(
                         modifier = Modifier
-                            .weight(1f)
-                            .padding(vertical = 10.dp)
-                    )
-                    if (!liveStatusPillText.isNullOrBlank()) {
-                        val (pillBg, pillFg, pulsing) = when (liveStatusState) {
-                            2 -> Triple(semanticColors.successContainer, semanticColors.success, true)
-                            1 -> Triple(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.primary, true)
-                            3 -> Triple(semanticColors.warningContainer, semanticColors.warning, true)
-                            else -> Triple(MaterialTheme.colorScheme.surfaceContainer, MaterialTheme.colorScheme.onSurfaceVariant, false)
-                        }
+                            .heightIn(min = McIcon.Touch)
+                            .clip(CircleShape)
+                            .then(
+                                if (onLiveStatusClick != null) Modifier.clickable(onClick = onLiveStatusClick)
+                                else Modifier
+                            ),
+                        contentAlignment = Alignment.Center
+                    ) {
                         Surface(
-                            onClick = { onLiveStatusClick?.invoke() },
-                            enabled = onLiveStatusClick != null,
                             shape = CircleShape,
                             color = pillBg,
                             border = BorderStroke(
@@ -302,7 +310,7 @@ internal fun MineHostNavigation(
                             ) {
                                 LiveStatusDot(color = pillFg, active = pulsing, size = 6.dp)
                                 Text(
-                                    liveStatusPillText,
+                                    pillText,
                                     style = McCodeStyle.copy(
                                         fontSize = MaterialTheme.typography.labelMedium.fontSize,
                                         lineHeight = MaterialTheme.typography.labelMedium.lineHeight
@@ -313,24 +321,58 @@ internal fun MineHostNavigation(
                             }
                         }
                     }
-                    Surface(
-                        shape = CircleShape,
-                        color = MaterialTheme.colorScheme.surfaceContainer,
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f))
+                }
+                Column(Modifier.fillMaxWidth()) {
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 56.dp)
+                            .padding(start = 16.dp, end = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        IconButton(onClick = { menuOpen = true }, modifier = Modifier.size(44.dp)) {
-                            Icon(
-                                Icons.Rounded.Menu,
-                                contentDescription = "Mở danh mục",
-                                tint = MaterialTheme.colorScheme.onSurface
-                            )
+                        Text(
+                            title,
+                            style = MaterialTheme.typography.titleLarge,
+                            color = MaterialTheme.colorScheme.onBackground,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier
+                                .weight(1f)
+                                .padding(vertical = 10.dp)
+                        )
+                        if (!stackLivePill) {
+                            LiveStatusPill()
+                        }
+                        Surface(
+                            shape = CircleShape,
+                            color = MaterialTheme.colorScheme.surfaceContainer,
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f))
+                        ) {
+                            IconButton(onClick = { menuOpen = true }, modifier = Modifier.size(McIcon.Touch)) {
+                                Icon(
+                                    Icons.Rounded.Menu,
+                                    contentDescription = "Mở danh mục",
+                                    tint = MaterialTheme.colorScheme.onSurface
+                                )
+                            }
                         }
                     }
+                    if (stackLivePill) {
+                        Row(
+                            Modifier
+                                .fillMaxWidth()
+                                .padding(start = 16.dp, end = 16.dp, bottom = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            LiveStatusPill()
+                        }
+                    }
+                    HorizontalDivider(
+                        thickness = 0.5.dp,
+                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
+                    )
                 }
-                HorizontalDivider(
-                    thickness = 0.5.dp,
-                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
-                )
             }
             Box(Modifier.weight(1f)) { content() }
         }
@@ -356,14 +398,14 @@ internal fun MineHostNavigation(
                 AnimatedVisibility(
                     visibleState = menuVisibility,
                     modifier = Modifier.align(Alignment.CenterEnd),
-                    enter = slideInHorizontally(tween(McMotion.NormalMs, easing = McMotion.StandardEasing)) { it },
-                    exit = slideOutHorizontally(tween(McMotion.FastMs, easing = McMotion.StandardEasing)) { it }
+                    enter = if (reducedMotion) fadeIn(tween(80)) else slideInHorizontally(tween(McMotion.NormalMs, easing = McMotion.StandardEasing)) { it },
+                    exit = if (reducedMotion) fadeOut(tween(80)) else slideOutHorizontally(tween(McMotion.FastMs, easing = McMotion.StandardEasing)) { it }
                 ) {
                     Surface(
-                        onClick = {},
                         modifier = Modifier
                             .width(panelWidth)
                             .fillMaxHeight()
+                            .pointerInput(Unit) {}
                             .border(
                                 1.dp,
                                 MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f),
@@ -611,13 +653,13 @@ private fun DrawerQuickButton(
 ) {
     Surface(
         onClick = onClick,
-        modifier = modifier,
+        modifier = modifier.heightIn(min = McIcon.Touch),
         shape = RoundedCornerShape(10.dp),
         color = MaterialTheme.colorScheme.surfaceContainer,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f))
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 9.dp),
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {

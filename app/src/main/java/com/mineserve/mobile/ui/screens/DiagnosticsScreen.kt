@@ -11,15 +11,16 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -49,6 +50,7 @@ import com.mineserve.mobile.ui.theme.Indigo
 import com.mineserve.mobile.ui.theme.McShape
 import com.mineserve.mobile.ui.theme.Mint
 import com.mineserve.mobile.ui.theme.Muted
+import com.mineserve.mobile.ui.theme.mineHostColors
 
 @Composable
 fun DiagnosticsScreen(vm: McViewModel, onBack: () -> Unit) {
@@ -82,40 +84,52 @@ fun DiagnosticsScreen(vm: McViewModel, onBack: () -> Unit) {
                     OutlinedButton(
                         onClick = { vm.runDiagnostics() },
                         enabled = !isDiagnosing && !isRepairing,
-                        modifier = Modifier.weight(1f), shape = McShape.ControlCompact
+                        modifier = Modifier.weight(1f).heightIn(min = 48.dp), shape = McShape.Control
                     ) { Text(stringResource(R.string.diag_rerun), color = Indigo, fontSize = 12.sp) }
                     Button(
                         onClick = { vm.safeRepairRuntime() },
                         enabled = !isDiagnosing && !isRepairing,
-                        modifier = Modifier.weight(1f), shape = McShape.ControlCompact,
-                        colors = ButtonDefaults.buttonColors(containerColor = Indigo)
+                        modifier = Modifier.weight(1f).heightIn(min = 48.dp), shape = McShape.Control,
+                        colors = ButtonDefaults.buttonColors(containerColor = Indigo, contentColor = MaterialTheme.colorScheme.onPrimary)
                     ) {
                         if (isRepairing) {
-                            CircularProgressIndicator(Modifier.size(15.dp), color = Color.White, strokeWidth = 2.dp)
+                            CircularProgressIndicator(Modifier.size(15.dp), color = MaterialTheme.colorScheme.onPrimary, strokeWidth = 2.dp)
                             Spacer(Modifier.size(6.dp))
                         }
-                        Text(if (isRepairing) stringResource(R.string.diag_repairing_btn) else stringResource(R.string.diag_repair_btn), color = Color.White, fontSize = 12.sp)
+                        Text(if (isRepairing) stringResource(R.string.diag_repairing_btn) else stringResource(R.string.diag_repair_btn), fontSize = 12.sp)
                     }
                 }
                 Spacer(Modifier.height(8.dp))
-                Text(stringResource(R.string.diag_repair_hint), color = Muted, fontSize = 10.sp)
+                Text(stringResource(R.string.diag_repair_hint), color = Muted, fontSize = 12.sp)
             }
             McCard(title = stringResource(R.string.diag_crash_title), compact = true) {
                 var crashLog by remember { mutableStateOf(vm.appCrashLog()) }
                 LaunchedEffect(Unit) { crashLog = vm.appCrashLog() }
                 if (crashLog == null) {
-                    Text(stringResource(R.string.diag_crash_empty), color = Muted, fontSize = 11.sp)
+                    Text(stringResource(R.string.diag_crash_empty), color = Muted, fontSize = 12.sp)
                 } else {
                     var expanded by remember { mutableStateOf(false) }
                     val preview = if (expanded) crashLog!! else crashLog!!.lines().takeLast(6).joinToString("\n")
-                    Text(preview, color = Color(0xFFE8E8E8), fontSize = 10.sp, fontFamily = FontFamily.Monospace, lineHeight = 14.sp)
+                    val semantic = MaterialTheme.mineHostColors
+                    Text(
+                        preview,
+                        color = semantic.terminalText,
+                        fontSize = 12.sp,
+                        fontFamily = FontFamily.Monospace,
+                        lineHeight = 16.sp,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(McShape.Control)
+                            .background(semantic.terminalSurface)
+                            .padding(10.dp)
+                    )
                     Spacer(Modifier.height(4.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        TextButton(onClick = { expanded = !expanded }) {
-                            Text(if (expanded) stringResource(R.string.diag_crash_collapse) else stringResource(R.string.diag_crash_expand), color = Indigo, fontSize = 11.sp)
+                        TextButton(onClick = { expanded = !expanded }, modifier = Modifier.heightIn(min = 44.dp)) {
+                            Text(if (expanded) stringResource(R.string.diag_crash_collapse) else stringResource(R.string.diag_crash_expand), color = Indigo, fontSize = 12.sp)
                         }
-                        TextButton(onClick = { vm.clearAppCrashLog(); crashLog = null }) {
-                            Text(stringResource(R.string.diag_crash_clear), color = Coral, fontSize = 11.sp)
+                        TextButton(onClick = { vm.clearAppCrashLog(); crashLog = null }, modifier = Modifier.heightIn(min = 44.dp)) {
+                            Text(stringResource(R.string.diag_crash_clear), color = Coral, fontSize = 12.sp)
                         }
                     }
                 }
@@ -139,10 +153,10 @@ private fun DiagnosticCheckCard(check: DiagnosticCheck) {
             Spacer(Modifier.size(8.dp).clip(CircleShape).background(color))
             Spacer(Modifier.size(8.dp))
             Column(Modifier.weight(1f)) {
-                Text(check.detail, color = Muted, fontSize = 11.sp)
+                Text(check.detail, color = Muted, fontSize = 12.sp)
                 if (check.repairable) {
                     Spacer(Modifier.height(4.dp))
-                    Text(stringResource(R.string.diag_repairable_hint), color = Indigo, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.diag_repairable_hint), color = Indigo, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                 }
             }
         }

@@ -67,14 +67,14 @@ fun WidgetSettingsScreen(onBack: () -> Unit) {
             McCard(title = stringResource(R.string.widget_settings_add_title)) {
                 Text(stringResource(R.string.widget_settings_add_steps), fontSize = 12.sp, color = Muted)
                 Spacer(Modifier.height(8.dp))
-                Text(stringResource(R.string.widget_settings_scope_hint), fontSize = 11.sp, color = Muted)
+                Text(stringResource(R.string.widget_settings_scope_hint), fontSize = 12.sp, color = Muted)
             }
 
             McCard(title = stringResource(R.string.widget_settings_behavior_title)) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(stringResource(R.string.widget_settings_actions), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                        Text(stringResource(R.string.widget_settings_actions_hint), fontSize = 11.sp, color = Muted)
+                        Text(stringResource(R.string.widget_settings_actions_hint), fontSize = 12.sp, color = Muted)
                     }
                     Switch(
                         checked = actionsEnabled,
@@ -99,7 +99,7 @@ fun WidgetSettingsScreen(onBack: () -> Unit) {
                 }
                 if (refreshed) {
                     Spacer(Modifier.height(4.dp))
-                    Text(stringResource(R.string.widget_settings_refresh_done), fontSize = 11.sp, color = Muted)
+                    Text(stringResource(R.string.widget_settings_refresh_done), fontSize = 12.sp, color = Muted)
                 }
             }
         }
@@ -111,8 +111,8 @@ private fun WidgetTypeRow(title: Int, size: Int, description: Int) {
     Column(Modifier.padding(bottom = 9.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Text(stringResource(title), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-            Text(stringResource(size), fontSize = 11.sp, color = Indigo)
+            Text(stringResource(size), fontSize = 12.sp, color = Indigo)
         }
-        Text(stringResource(description), fontSize = 11.sp, color = Muted)
+        Text(stringResource(description), fontSize = 12.sp, color = Muted)
     }
 }

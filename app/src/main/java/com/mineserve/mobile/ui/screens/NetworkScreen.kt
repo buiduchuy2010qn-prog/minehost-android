@@ -18,28 +18,28 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.OpenInNew
-import androidx.compose.material.icons.outlined.ContentCopy
-import androidx.compose.material.icons.outlined.DataUsage
-import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material.icons.outlined.ExpandLess
-import androidx.compose.material.icons.outlined.ExpandMore
-import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.outlined.Lan
-import androidx.compose.material.icons.outlined.Link
-import androidx.compose.material.icons.outlined.OpenInFull
-import androidx.compose.material.icons.outlined.PlayArrow
-import androidx.compose.material.icons.outlined.Public
-import androidx.compose.material.icons.outlined.Refresh
-import androidx.compose.material.icons.outlined.Stop
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
+import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.material.icons.rounded.DataUsage
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.ExpandLess
+import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Lan
+import androidx.compose.material.icons.rounded.Link
+import androidx.compose.material.icons.rounded.OpenInFull
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Public
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -99,6 +99,7 @@ import com.mineserve.mobile.ui.StatusPill
 import com.mineserve.mobile.ui.SwipeableInstantSnackbarHost
 import com.mineserve.mobile.ui.VirtualLanEndpoint
 import com.mineserve.mobile.ui.WarnNote
+import com.mineserve.mobile.ui.components.stripLeadingDecorEmoji
 import com.mineserve.mobile.ui.showInstantSnackbar
 import com.mineserve.mobile.ui.theme.Coral
 import com.mineserve.mobile.ui.theme.FieldBg
@@ -110,6 +111,7 @@ import com.mineserve.mobile.ui.theme.Mint
 import com.mineserve.mobile.ui.theme.MintSoft
 import com.mineserve.mobile.ui.theme.Muted
 import com.mineserve.mobile.ui.theme.TrackBg
+import com.mineserve.mobile.ui.theme.mineHostColors
 import kotlinx.coroutines.flow.collectLatest
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -222,21 +224,21 @@ fun NetworkScreen(
                 TunnelLogPreview(consoleLines, frpState, stunState, playitState)
 
                 // Thu gọn các đường hầm kỹ thuật phức tạp (FRP / STUN) vào mục nâng cao để giao diện gọn đẹp
-                McCard(title = "⚙️ Đường hầm nâng cao (Tự cấu hình FRP / STUN P2P)") {
+                McCard(title = "Đường hầm nâng cao (Tự cấu hình FRP / STUN P2P)") {
                     Text(
                         "Dành cho người dùng nâng cao có máy chủ FRP riêng hoặc muốn dùng kết nối P2P STUN truyền thống. Nếu dùng Playit.gg ở trên thì KHÔNG cần bật mục này.",
                         color = Muted,
-                        fontSize = 11.sp,
-                        lineHeight = 15.sp
+                        fontSize = 12.sp,
+                        lineHeight = 16.sp
                     )
                     Spacer(Modifier.height(8.dp))
                     OutlinedButton(
                         onClick = { showAdvancedTunnels = !showAdvancedTunnels },
-                        shape = RoundedCornerShape(10.dp),
-                        modifier = Modifier.fillMaxWidth()
+                        shape = McShape.Control,
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                     ) {
                         Icon(
-                            if (showAdvancedTunnels) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
+                            if (showAdvancedTunnels) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
                             contentDescription = null,
                             tint = Indigo,
                             modifier = Modifier.size(16.dp)
@@ -293,11 +295,11 @@ private fun NetworkModeAndPrivacyCard(
     onSelectMode: (PlayConnectionMode) -> Unit,
     onToggleMask: () -> Unit
 ) {
-    McCard(title = "🎮 Chọn Chế Độ Chơi (Cùng Mạng vs. Kết Nối Mọi Nơi)") {
+    McCard(title = "Chọn Chế Độ Chơi (Cùng Mạng vs. Kết Nối Mọi Nơi)") {
         Text(
             "Chọn đúng nhu cầu của bạn để hệ thống tự động tối ưu giao diện và kết nối:",
             color = Muted,
-            fontSize = 11.sp
+            fontSize = 12.sp
         )
         Spacer(Modifier.height(10.dp))
 
@@ -312,17 +314,17 @@ private fun NetworkModeAndPrivacyCard(
             Column(
                 modifier = Modifier
                     .weight(1f)
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(McShape.Card)
                     .background(if (isSame) MintSoft else FieldBg)
                     .border(
                         BorderStroke(if (isSame) 2.dp else 1.dp, if (isSame) Mint else TrackBg),
-                        RoundedCornerShape(12.dp)
+                        McShape.Card
                     )
                     .clickable { onSelectMode(PlayConnectionMode.SameNetwork) }
                     .padding(12.dp)
             ) {
                 Text(
-                    "🏠 Chơi Cùng Mạng",
+                    "Chơi Cùng Mạng",
                     color = if (isSame) Mint else MaterialTheme.colorScheme.onSurface,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Bold
@@ -331,8 +333,8 @@ private fun NetworkModeAndPrivacyCard(
                 Text(
                     "Chung Wi-Fi hoặc 1 máy bật Phát 4G Hotspot cho máy kia bắt. Siêu mượt, ping 1ms.",
                     color = Muted,
-                    fontSize = 10.sp,
-                    lineHeight = 14.sp
+                    fontSize = 12.sp,
+                    lineHeight = 16.sp
                 )
             }
 
@@ -340,17 +342,17 @@ private fun NetworkModeAndPrivacyCard(
             Column(
                 modifier = Modifier
                     .weight(1f)
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(McShape.Card)
                     .background(if (isEverywhere) IndigoSoft else FieldBg)
                     .border(
                         BorderStroke(if (isEverywhere) 2.dp else 1.dp, if (isEverywhere) Indigo else TrackBg),
-                        RoundedCornerShape(12.dp)
+                        McShape.Card
                     )
                     .clickable { onSelectMode(PlayConnectionMode.Everywhere) }
                     .padding(12.dp)
             ) {
                 Text(
-                    "🌍 Kết Nối Mọi Nơi",
+                    "Kết Nối Mọi Nơi",
                     color = if (isEverywhere) Indigo else MaterialTheme.colorScheme.onSurface,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Bold
@@ -359,8 +361,8 @@ private fun NetworkModeAndPrivacyCard(
                 Text(
                     "Bạn bè ở xa dùng 4G/5G hoặc Wi-Fi khác nhà đều vào được từ bất kỳ đâu.",
                     color = Muted,
-                    fontSize = 10.sp,
-                    lineHeight = 14.sp
+                    fontSize = 12.sp,
+                    lineHeight = 16.sp
                 )
             }
         }
@@ -371,7 +373,7 @@ private fun NetworkModeAndPrivacyCard(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(10.dp))
+                .clip(McShape.Control)
                 .background(MintSoft.copy(alpha = 0.65f))
                 .padding(10.dp)
         ) {
@@ -381,7 +383,7 @@ private fun NetworkModeAndPrivacyCard(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(
-                    "🛡️ Bảo vệ 100% — KHÔNG lộ IP mạng nhà / 4G!",
+                    "Bảo vệ 100% — KHÔNG lộ IP mạng nhà / 4G!",
                     color = Mint,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Bold,
@@ -389,14 +391,14 @@ private fun NetworkModeAndPrivacyCard(
                 )
                 OutlinedButton(
                     onClick = onToggleMask,
-                    shape = RoundedCornerShape(8.dp),
-                    contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 2.dp),
-                    modifier = Modifier.height(28.dp)
+                    shape = McShape.ControlCompact,
+                    contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                    modifier = Modifier.heightIn(min = 44.dp)
                 ) {
                     Text(
-                        if (maskAddress) "👁️ Hiện địa chỉ" else "🙈 Che địa chỉ",
+                        if (maskAddress) "Hiện địa chỉ" else "Che địa chỉ",
                         color = Indigo,
-                        fontSize = 10.sp,
+                        fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold
                     )
                 }
@@ -409,8 +411,8 @@ private fun NetworkModeAndPrivacyCard(
                     "Chế độ Cùng Mạng chỉ dùng địa chỉ nội bộ (192.168.x.x) bên trong cục Wi-Fi hoặc Hotspot của bạn, người ngoài Internet hoàn toàn không thể truy cập được."
                 },
                 color = MaterialTheme.colorScheme.onSurface,
-                fontSize = 10.sp,
-                lineHeight = 14.sp
+                fontSize = 12.sp,
+                lineHeight = 16.sp
             )
         }
     }
@@ -447,7 +449,8 @@ private fun PlayitEverywhereCard(
         PlayitStage.Idle -> Muted
     }
 
-    McCard(title = "🌍 Chơi Mọi Nơi Qua 4G / Khác Wi-Fi (Playit.gg Tích Hợp)") {
+    val semantic = MaterialTheme.mineHostColors
+    McCard(title = "Chơi Mọi Nơi Qua 4G / Khác Wi-Fi (Playit.gg Tích Hợp)") {
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (isBusy) {
                 CircularProgressIndicator(modifier = Modifier.size(14.dp), strokeWidth = 2.dp, color = statusColor)
@@ -460,9 +463,9 @@ private fun PlayitEverywhereCard(
                 )
             }
             Spacer(Modifier.size(8.dp))
-            StatusPill(playitState.statusText, statusColor)
+            StatusPill(stripLeadingDecorEmoji(playitState.statusText), statusColor)
             Spacer(Modifier.size(6.dp))
-            Text("· Cổng đích $serverPort", color = Muted, fontSize = 11.sp)
+            Text("· Cổng đích $serverPort", color = Muted, fontSize = 12.sp)
         }
 
         Spacer(Modifier.height(8.dp))
@@ -472,7 +475,7 @@ private fun PlayitEverywhereCard(
 
         if (!serverRunning && !isRunning) {
             Spacer(Modifier.height(8.dp))
-            WarnNote("💡 Lưu ý: Hãy bật máy chủ Minecraft (ở trang Tổng quan hoặc Quản lý) để người chơi kết nối vào được sau khi mở đường hầm.")
+            WarnNote("Lưu ý: Hãy bật máy chủ Minecraft (ở trang Tổng quan hoặc Quản lý) để người chơi kết nối vào được sau khi mở đường hầm.")
         }
 
         // Bước kích hoạt 1 lần trên trình duyệt khi chưa có Secret Key
@@ -481,12 +484,12 @@ private fun PlayitEverywhereCard(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(McShape.Card)
                     .background(IndigoSoft)
                     .padding(12.dp)
             ) {
                 Text(
-                    "🔗 Kích hoạt 1 chạm (Chỉ cần làm 1 lần đầu tiên)",
+                    "Kích hoạt 1 chạm (Chỉ cần làm 1 lần đầu tiên)",
                     color = Indigo,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Bold
@@ -497,7 +500,7 @@ private fun PlayitEverywhereCard(
                         "2. Trên web hiện ra, bấm 'Continue' / 'Add Agent' (có thể chọn Guest miễn phí, không cần tạo tài khoản).\n" +
                         "3. Quay lại ứng dụng MineHost — hệ thống sẽ tự động nhận khóa và tạo địa chỉ server cho bạn!",
                     color = MaterialTheme.colorScheme.onSurface,
-                    fontSize = 11.sp,
+                    fontSize = 12.sp,
                     lineHeight = 16.sp
                 )
                 Spacer(Modifier.height(8.dp))
@@ -508,19 +511,20 @@ private fun PlayitEverywhereCard(
                                 context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(playitState.claimUrl)))
                             }
                         },
-                        colors = ButtonDefaults.buttonColors(containerColor = Indigo),
-                        shape = RoundedCornerShape(10.dp),
-                        modifier = Modifier.weight(1f)
+                        colors = ButtonDefaults.buttonColors(containerColor = Indigo, contentColor = MaterialTheme.colorScheme.onPrimary),
+                        shape = McShape.Control,
+                        modifier = Modifier.weight(1f).heightIn(min = 48.dp)
                     ) {
-                        Icon(Icons.AutoMirrored.Outlined.OpenInNew, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
+                        Icon(Icons.AutoMirrored.Rounded.OpenInNew, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.size(6.dp))
-                        Text("Mở trang kích hoạt", color = Color.White, fontSize = 12.sp)
+                        Text("Mở trang kích hoạt", fontSize = 12.sp)
                     }
                     OutlinedButton(
                         onClick = { vm.copyPublicUrl(context, playitState.claimUrl) },
-                        shape = RoundedCornerShape(10.dp)
+                        shape = McShape.Control,
+                        modifier = Modifier.heightIn(min = 48.dp)
                     ) {
-                        Icon(Icons.Outlined.ContentCopy, contentDescription = null, tint = Indigo, modifier = Modifier.size(16.dp))
+                        Icon(Icons.Rounded.ContentCopy, contentDescription = null, tint = Indigo, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.size(4.dp))
                         Text("Copy link", color = Indigo, fontSize = 12.sp)
                     }
@@ -530,7 +534,7 @@ private fun PlayitEverywhereCard(
 
         if (playitState.errorMessage.isNotBlank()) {
             Spacer(Modifier.height(10.dp))
-            WarnNote(playitState.errorMessage)
+            WarnNote(stripLeadingDecorEmoji(playitState.errorMessage))
         }
 
         // Hiển thị Địa chỉ Công khai để gửi cho bạn bè (Cả dạng Chữ và dạng Toàn Số)
@@ -538,10 +542,10 @@ private fun PlayitEverywhereCard(
         if (playitState.publicAddress.isNotBlank()) {
             Spacer(Modifier.height(12.dp))
             Text(
-                if (isRunning) "✅ Địa chỉ công khai (Ẩn 100% IP nhà — Gửi cho bạn bè dùng 4G / Wi-Fi bất kỳ):"
-                else "📌 Địa chỉ Playit.gg gần nhất của bạn (Hãy bấm Bật kết nối để hoạt động):",
+                if (isRunning) "Địa chỉ công khai (Ẩn 100% IP nhà — Gửi cho bạn bè dùng 4G / Wi-Fi bất kỳ):"
+                else "Địa chỉ Playit.gg gần nhất của bạn (Hãy bấm Bật kết nối để hoạt động):",
                 color = if (isRunning) Mint else Muted,
-                fontSize = 11.sp,
+                fontSize = 12.sp,
                 fontWeight = FontWeight.SemiBold
             )
             Spacer(Modifier.height(6.dp))
@@ -549,7 +553,7 @@ private fun PlayitEverywhereCard(
                 label = "Địa chỉ Chữ (Playit.gg Domain)",
                 value = PlayitTunnelController.maskEndpointForDisplay(playitState.publicAddress, maskAddress),
                 onCopy = { vm.copyPublicUrl(context, playitState.publicAddress) },
-                icon = Icons.Outlined.Public,
+                icon = Icons.Rounded.Public,
                 accent = if (isRunning) Mint else Indigo,
                 containerColor = if (isRunning) MintSoft else IndigoSoft,
                 borderColor = if (isRunning) Mint else Indigo
@@ -558,10 +562,10 @@ private fun PlayitEverywhereCard(
             if (!numericAddr.isNullOrBlank()) {
                 Spacer(Modifier.height(6.dp))
                 AddressCopyRow(
-                    label = "🔢 Địa chỉ IP Toàn Số Playit (Không lộ IP mạng hay máy)",
+                    label = "Địa chỉ IP Toàn Số Playit (Không lộ IP mạng hay máy)",
                     value = PlayitTunnelController.maskEndpointForDisplay(numericAddr, maskAddress),
                     onCopy = { vm.copyPublicUrl(context, numericAddr) },
-                    icon = Icons.Outlined.Lan,
+                    icon = Icons.Rounded.Lan,
                     accent = Mint,
                     containerColor = MintSoft,
                     borderColor = Mint
@@ -572,7 +576,7 @@ private fun PlayitEverywhereCard(
         if (isRunning) {
             Spacer(Modifier.height(10.dp))
             StatLine(
-                Icons.Outlined.Link,
+                Icons.Rounded.Link,
                 "Đang có ${playitState.activeConnections} kết nối người chơi qua đường hầm Playit.gg"
             )
         }
@@ -581,19 +585,19 @@ private fun PlayitEverywhereCard(
         if (!serverRunning && !isRunning && !isBusy) {
             Button(
                 onClick = { vm.startServerWithMode(PlayConnectionMode.Everywhere) },
-                colors = ButtonDefaults.buttonColors(containerColor = Mint),
-                shape = RoundedCornerShape(12.dp),
-                modifier = Modifier.fillMaxWidth()
+                colors = ButtonDefaults.buttonColors(containerColor = semantic.success, contentColor = semantic.onSuccess),
+                shape = McShape.Control,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
             ) {
-                Icon(Icons.Outlined.PlayArrow, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
+                Icon(Icons.Rounded.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.size(6.dp))
-                Text("🚀 Bật Cả Máy Chủ + Kết Nối Mọi Nơi (1 Chạm)", color = Color.White, fontWeight = FontWeight.Bold)
+                Text("Bật Cả Máy Chủ + Kết Nối Mọi Nơi (1 Chạm)", fontWeight = FontWeight.Bold)
             }
             Spacer(Modifier.height(8.dp))
         }
         TunnelActionRow(
-            startText = if (playitState.hasSavedSecret) "🌐 Chỉ bật đường hầm" else "🌐 Kích hoạt Playit",
-            stopText = "⏹️ Dừng Playit.gg",
+            startText = if (playitState.hasSavedSecret) "Chỉ bật đường hầm" else "Kích hoạt Playit",
+            stopText = "Dừng Playit.gg",
             startEnabled = !isRunning && !isBusy,
             stopEnabled = isRunning || isBusy,
             onStart = { vm.startPlayitTunnel() },
@@ -606,20 +610,20 @@ private fun PlayitEverywhereCard(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            TextButton(onClick = { showHowItWorks = !showHowItWorks }) {
+            TextButton(onClick = { showHowItWorks = !showHowItWorks }, modifier = Modifier.heightIn(min = 44.dp)) {
                 Icon(
-                    if (showHowItWorks) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
+                    if (showHowItWorks) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
                     contentDescription = null,
                     tint = Indigo,
                     modifier = Modifier.size(16.dp)
                 )
                 Spacer(Modifier.size(4.dp))
-                Text("Hướng dẫn bạn bè vào server", color = Indigo, fontSize = 11.sp)
+                Text("Hướng dẫn bạn bè vào server", color = Indigo, fontSize = 12.sp)
             }
-            TextButton(onClick = { showSecretEditor = !showSecretEditor }) {
-                Icon(Icons.Outlined.Edit, contentDescription = null, tint = Muted, modifier = Modifier.size(14.dp))
+            TextButton(onClick = { showSecretEditor = !showSecretEditor }, modifier = Modifier.heightIn(min = 44.dp)) {
+                Icon(Icons.Rounded.Edit, contentDescription = null, tint = Muted, modifier = Modifier.size(14.dp))
                 Spacer(Modifier.size(4.dp))
-                Text("Quản lý khóa Agent", color = Muted, fontSize = 11.sp)
+                Text("Quản lý khóa Agent", color = Muted, fontSize = 12.sp)
             }
         }
 
@@ -627,15 +631,15 @@ private fun PlayitEverywhereCard(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(10.dp))
+                    .clip(McShape.Control)
                     .background(FieldBg)
                     .padding(10.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                Text("📖 Cách để bạn bè ở xa (dùng 4G hoặc Wi-Fi khác) vào chơi:", fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                Text("• Bước 1: Bạn khởi động máy chủ Minecraft ở trang Tổng quan/Quản lý (nếu bạn bè dùng tài khoản Cracked/Offline, nhớ tắt chế độ Bản quyền online-mode=false).", color = Muted, fontSize = 11.sp, lineHeight = 15.sp)
-                Text("• Bước 2: Bấm '🚀 Bật kết nối Mọi Nơi' ở trên. Sao chép địa chỉ công khai (ví dụ: xxx.gl.joinmc.link).", color = Muted, fontSize = 11.sp, lineHeight = 15.sp)
-                Text("• Bước 3: Bạn bè mở Minecraft (trên điện thoại 4G/Wi-Fi hoặc PC) -> Chơi nhiều người (Multiplayer) -> Kết nối trực tiếp / Thêm máy chủ -> Dán địa chỉ đó vào là vào chơi ngay!", color = Muted, fontSize = 11.sp, lineHeight = 15.sp)
+                Text("Cách để bạn bè ở xa (dùng 4G hoặc Wi-Fi khác) vào chơi:", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Text("• Bước 1: Bạn khởi động máy chủ Minecraft ở trang Tổng quan/Quản lý (nếu bạn bè dùng tài khoản Cracked/Offline, nhớ tắt chế độ Bản quyền online-mode=false).", color = Muted, fontSize = 12.sp, lineHeight = 16.sp)
+                Text("• Bước 2: Bấm 'Bật kết nối Mọi Nơi' ở trên. Sao chép địa chỉ công khai (ví dụ: xxx.gl.joinmc.link).", color = Muted, fontSize = 12.sp, lineHeight = 16.sp)
+                Text("• Bước 3: Bạn bè mở Minecraft (trên điện thoại 4G/Wi-Fi hoặc PC) -> Chơi nhiều người (Multiplayer) -> Kết nối trực tiếp / Thêm máy chủ -> Dán địa chỉ đó vào là vào chơi ngay!", color = Muted, fontSize = 12.sp, lineHeight = 16.sp)
             }
         }
 
@@ -644,16 +648,16 @@ private fun PlayitEverywhereCard(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(10.dp))
+                    .clip(McShape.Control)
                     .background(FieldBg)
                     .padding(10.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Text("🔑 Nhập Agent Secret Key thủ công hoặc đặt lại liên kết:", fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                Text("Nhập Agent Secret Key thủ công hoặc đặt lại liên kết:", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                 OutlinedTextField(
                     value = manualSecretInput,
                     onValueChange = { manualSecretInput = it },
-                    placeholder = { Text("Dán Agent Secret Key (hex) nếu đã có sẵn...", fontSize = 11.sp) },
+                    placeholder = { Text("Dán Agent Secret Key (hex) nếu đã có sẵn...", fontSize = 12.sp) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -665,11 +669,11 @@ private fun PlayitEverywhereCard(
                             showSecretEditor = false
                         },
                         enabled = manualSecretInput.trim().length >= 24,
-                        colors = ButtonDefaults.buttonColors(containerColor = Indigo),
-                        shape = RoundedCornerShape(8.dp),
-                        modifier = Modifier.weight(1f)
+                        colors = ButtonDefaults.buttonColors(containerColor = Indigo, contentColor = MaterialTheme.colorScheme.onPrimary),
+                        shape = McShape.Control,
+                        modifier = Modifier.weight(1f).heightIn(min = 48.dp)
                     ) {
-                        Text("Lưu & Kết nối", color = Color.White, fontSize = 11.sp)
+                        Text("Lưu & Kết nối", fontSize = 12.sp)
                     }
                     if (playitState.hasSavedSecret) {
                         OutlinedButton(
@@ -677,9 +681,10 @@ private fun PlayitEverywhereCard(
                                 vm.resetPlayitSecretKey()
                                 showSecretEditor = false
                             },
-                            shape = RoundedCornerShape(8.dp)
+                            shape = McShape.Control,
+                            modifier = Modifier.heightIn(min = 48.dp)
                         ) {
-                            Text("Xóa khóa cũ", color = Coral, fontSize = 11.sp)
+                            Text("Xóa khóa cũ", color = Coral, fontSize = 12.sp)
                         }
                     }
                 }
@@ -699,20 +704,20 @@ private fun VirtualLanCard(
 ) {
     var expanded by remember { mutableStateOf(false) }
 
-    McCard(title = "⚡ Mạng LAN Ảo P2P (ZeroTier / Tailscale — Ping cực thấp cho Map Mod)") {
+    McCard(title = "Mạng LAN Ảo P2P (ZeroTier / Tailscale — Ping cực thấp cho Map Mod)") {
         Text(
             "Nếu bạn host Map có nhiều Mod nặng và muốn đường truyền trực tiếp giữa các máy tại Việt Nam (ping 15–30ms, dùng được cả 4G lẫn Wi-Fi, bảo mật mã hóa đầu-cuối không lộ IP nhà), hãy bật ZeroTier One hoặc Tailscale.",
             color = Muted,
-            fontSize = 11.sp,
+            fontSize = 12.sp,
             lineHeight = 16.sp
         )
         Spacer(Modifier.height(10.dp))
 
         if (endpoints.isNotEmpty()) {
             Text(
-                "✅ Đã phát hiện địa chỉ Mạng LAN Ảo đang bật trên máy của bạn:",
+                "Đã phát hiện địa chỉ Mạng LAN Ảo đang bật trên máy của bạn:",
                 color = Mint,
-                fontSize = 11.sp,
+                fontSize = 12.sp,
                 fontWeight = FontWeight.SemiBold
             )
             Spacer(Modifier.height(6.dp))
@@ -722,7 +727,7 @@ private fun VirtualLanCard(
                     label = "${ep.providerLabel} (${ep.interfaceName})",
                     value = PlayitTunnelController.maskEndpointForDisplay(fullAddr, maskAddress),
                     onCopy = { onCopy(fullAddr) },
-                    icon = Icons.Outlined.Lan,
+                    icon = Icons.Rounded.Lan,
                     accent = Mint,
                     containerColor = MintSoft,
                     borderColor = Mint
@@ -737,20 +742,20 @@ private fun VirtualLanCard(
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(
                 onClick = onRefresh,
-                shape = RoundedCornerShape(10.dp),
-                modifier = Modifier.weight(1f)
+                shape = McShape.Control,
+                modifier = Modifier.weight(1f).heightIn(min = 48.dp)
             ) {
-                Icon(Icons.Outlined.Refresh, contentDescription = null, tint = Indigo, modifier = Modifier.size(16.dp))
+                Icon(Icons.Rounded.Refresh, contentDescription = null, tint = Indigo, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.size(6.dp))
                 Text("Quét lại IP Mạng Ảo", color = Indigo, fontSize = 12.sp)
             }
             OutlinedButton(
                 onClick = { expanded = !expanded },
-                shape = RoundedCornerShape(10.dp),
-                modifier = Modifier.weight(1f)
+                shape = McShape.Control,
+                modifier = Modifier.weight(1f).heightIn(min = 48.dp)
             ) {
                 Icon(
-                    if (expanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
+                    if (expanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
                     contentDescription = null,
                     tint = Indigo,
                     modifier = Modifier.size(16.dp)
@@ -765,25 +770,25 @@ private fun VirtualLanCard(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(10.dp))
+                    .clip(McShape.Control)
                     .background(FieldBg)
                     .padding(10.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                Text("📖 Hướng dẫn chơi qua 4G / Khác Wi-Fi bằng ZeroTier One hoặc Tailscale:", fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                Text("1. Cả bạn và bạn bè tải ứng dụng 'ZeroTier One' hoặc 'Tailscale' (miễn phí trên CH Play / App Store / PC).", color = Muted, fontSize = 11.sp, lineHeight = 15.sp)
-                Text("2. Cùng tham gia 1 phòng mạng ảo (Network ID 16 số của ZeroTier hoặc đăng nhập chung nhóm Tailscale) và gạt công tắc BẬT.", color = Muted, fontSize = 11.sp, lineHeight = 15.sp)
-                Text("3. Bấm nút 'Quét lại IP Mạng Ảo' ở trên -> Sao chép địa chỉ IP:Port hiện ra gửi cho bạn bè nhập vào Minecraft là vào thẳng!", color = Muted, fontSize = 11.sp, lineHeight = 15.sp)
+                Text("Hướng dẫn chơi qua 4G / Khác Wi-Fi bằng ZeroTier One hoặc Tailscale:", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Text("1. Cả bạn và bạn bè tải ứng dụng 'ZeroTier One' hoặc 'Tailscale' (miễn phí trên CH Play / App Store / PC).", color = Muted, fontSize = 12.sp, lineHeight = 16.sp)
+                Text("2. Cùng tham gia 1 phòng mạng ảo (Network ID 16 số của ZeroTier hoặc đăng nhập chung nhóm Tailscale) và gạt công tắc BẬT.", color = Muted, fontSize = 12.sp, lineHeight = 16.sp)
+                Text("3. Bấm nút 'Quét lại IP Mạng Ảo' ở trên -> Sao chép địa chỉ IP:Port hiện ra gửi cho bạn bè nhập vào Minecraft là vào thẳng!", color = Muted, fontSize = 12.sp, lineHeight = 16.sp)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     TextButton(onClick = {
                         runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://my.zerotier.com/"))) }
-                    }) {
-                        Text("🌐 Mở ZeroTier Central", color = Indigo, fontSize = 11.sp)
+                    }, modifier = Modifier.heightIn(min = 44.dp)) {
+                        Text("Mở ZeroTier Central", color = Indigo, fontSize = 12.sp)
                     }
                     TextButton(onClick = {
                         runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://tailscale.com/download"))) }
-                    }) {
-                        Text("🌐 Tải Tailscale", color = Indigo, fontSize = 11.sp)
+                    }, modifier = Modifier.heightIn(min = 44.dp)) {
+                        Text("Tải Tailscale", color = Indigo, fontSize = 12.sp)
                     }
                 }
             }
@@ -818,9 +823,9 @@ private fun TunnelStatusHeader(status: TunnelStatus, typeLabel: String?) {
         StatusPill(text, color)
         if (!typeLabel.isNullOrBlank()) {
             Spacer(Modifier.size(6.dp))
-            Text("·", color = Muted, fontSize = 11.sp)
+            Text("·", color = Muted, fontSize = 12.sp)
             Spacer(Modifier.size(6.dp))
-            Text(typeLabel, color = Muted, fontSize = 11.sp)
+            Text(typeLabel, color = Muted, fontSize = 12.sp)
         }
     }
 }
@@ -840,28 +845,30 @@ private fun TunnelActionRow(
             enabled = startEnabled,
             colors = ButtonDefaults.buttonColors(
                 containerColor = Indigo,
+                contentColor = MaterialTheme.colorScheme.onPrimary,
                 disabledContainerColor = TrackBg
             ),
-            shape = RoundedCornerShape(12.dp),
-            modifier = Modifier.weight(1f)
+            shape = McShape.Control,
+            modifier = Modifier.weight(1f).heightIn(min = 48.dp)
         ) {
-            Icon(Icons.Outlined.PlayArrow, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
+            Icon(Icons.Rounded.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(Modifier.size(6.dp))
-            Text(startText, color = Color.White)
+            Text(startText)
         }
         Button(
             onClick = onStop,
             enabled = stopEnabled,
             colors = ButtonDefaults.buttonColors(
-                containerColor = Muted,
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                contentColor = MaterialTheme.colorScheme.onSurface,
                 disabledContainerColor = TrackBg
             ),
-            shape = RoundedCornerShape(12.dp),
-            modifier = Modifier.weight(1f)
+            shape = McShape.Control,
+            modifier = Modifier.weight(1f).heightIn(min = 48.dp)
         ) {
-            Icon(Icons.Outlined.Stop, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
+            Icon(Icons.Rounded.Stop, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(Modifier.size(6.dp))
-            Text(stopText, color = Color.White)
+            Text(stopText)
         }
     }
 }
@@ -916,7 +923,8 @@ private fun LocalAddressCard(
     val connectionCheckStatus by vm.connectionCheckStatus.collectAsState()
     val connectionCheckRunning by vm.connectionCheckRunning.collectAsState()
 
-    McCard(title = "🏠 Địa chỉ Chơi Cùng Mạng (Wi-Fi / Phát 4G Hotspot) & Localhost") {
+    val semantic = MaterialTheme.mineHostColors
+    McCard(title = "Địa chỉ Chơi Cùng Mạng (Wi-Fi / Phát 4G Hotspot) & Localhost") {
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
@@ -929,18 +937,18 @@ private fun LocalAddressCard(
             if (!serverRunning) {
                 Button(
                     onClick = { vm.startServerWithMode(PlayConnectionMode.SameNetwork) },
-                    colors = ButtonDefaults.buttonColors(containerColor = Mint),
-                    shape = RoundedCornerShape(10.dp),
-                    contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 4.dp),
-                    modifier = Modifier.height(32.dp)
+                    colors = ButtonDefaults.buttonColors(containerColor = semantic.success, contentColor = semantic.onSuccess),
+                    shape = McShape.Control,
+                    contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                    modifier = Modifier.heightIn(min = 44.dp)
                 ) {
-                    Text("▶️ Bật máy chủ Cùng Mạng", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    Text("Bật máy chủ Cùng Mạng", fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 }
             }
         }
         Spacer(Modifier.height(12.dp))
 
-        Text("1️⃣ Địa chỉ LAN dành cho bạn bè bắt chung Wi-Fi hoặc 4G Hotspot của bạn:", color = Mint, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+        Text("1. Địa chỉ LAN dành cho bạn bè bắt chung Wi-Fi hoặc 4G Hotspot của bạn:", color = Mint, fontSize = 12.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(6.dp))
         val hasValidLan = lanIp != "--" && lanIp.isNotBlank()
         val lanAddressDisplay = if (hasValidLan) {
@@ -952,7 +960,7 @@ private fun LocalAddressCard(
             label = "${stringResource(R.string.s592)} • $lanInterfaceLabel",
             value = lanAddressDisplay,
             onCopy = { vm.copyServerAddress(context) },
-            icon = Icons.Outlined.Lan,
+            icon = Icons.Rounded.Lan,
             accent = if (hasValidLan) Mint else Coral,
             containerColor = if (hasValidLan) MintSoft else FieldBg
         )
@@ -962,17 +970,17 @@ private fun LocalAddressCard(
                 buildString {
                     append("Giao diện: $lanInterfaceLabel • Cập nhật lúc: $lanLastUpdated\n")
                     if (!serverRunning && hasValidLan) {
-                        append("⚠️ Đã có IP LAN nhưng Server đang dừng — Hãy bật Server trước khi kết nối.")
+                        append("Đã có IP LAN nhưng Server đang dừng — Hãy bật Server trước khi kết nối.")
                     } else {
                         append(stringResource(R.string.s594))
                     }
                 },
-                color = Muted, fontSize = 10.sp,
+                color = Muted, fontSize = 12.sp,
                 modifier = Modifier.weight(1f)
             )
-            IconButton(onClick = { vm.refreshLanIp(notifyOnChange = true) }, modifier = Modifier.size(McIcon.TouchCompact)) {
+            IconButton(onClick = { vm.refreshLanIp(notifyOnChange = true) }, modifier = Modifier.size(McIcon.Touch)) {
                 Icon(
-                    Icons.Outlined.Refresh,
+                    Icons.Rounded.Refresh,
                     contentDescription = stringResource(R.string.s591),
                     tint = Indigo,
                     modifier = Modifier.size(McIcon.Inline)
@@ -981,12 +989,12 @@ private fun LocalAddressCard(
         }
         if (vpnActiveWarning) {
             Spacer(Modifier.height(6.dp))
-            WarnNote("⚠️ Phát hiện VPN đang bật trên điện thoại: VPN có thể chuyển hướng lưu lượng và làm bạn bè trong cùng Wi-Fi không kết nối được vào địa chỉ LAN.")
+            WarnNote("Phát hiện VPN đang bật trên điện thoại: VPN có thể chuyển hướng lưu lượng và làm bạn bè trong cùng Wi-Fi không kết nối được vào địa chỉ LAN.")
         }
 
         Spacer(Modifier.height(12.dp))
 
-        Text("2️⃣ Địa chỉ Localhost dành riêng cho chính chiếc điện thoại này:", color = Indigo, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+        Text("2. Địa chỉ Localhost dành riêng cho chính chiếc điện thoại này:", color = Indigo, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
         Spacer(Modifier.height(6.dp))
         AddressCopyRow(
             label = stringResource(R.string.s588),
@@ -997,31 +1005,31 @@ private fun LocalAddressCard(
         Text(
             "Chỉ dùng 127.0.0.1:$serverPort khi bạn mở Minecraft ngay trên chính chiếc điện thoại đang chạy MineHost này. Bạn bè trên máy khác KHÔNG dùng địa chỉ này.",
             color = Muted,
-            fontSize = 10.sp
+            fontSize = 12.sp
         )
 
         Spacer(Modifier.height(10.dp))
         OutlinedButton(
             onClick = { vm.checkConnectionReachability() },
             enabled = !connectionCheckRunning,
-            shape = RoundedCornerShape(10.dp),
-            modifier = Modifier.fillMaxWidth()
+            shape = McShape.Control,
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
         ) {
             Text(
-                if (connectionCheckRunning) "⏳ Đang kiểm tra khả năng kết nối..."
-                else "🩺 Kiểm tra kết nối thực tế (Localhost / LAN / Playit.gg)",
+                if (connectionCheckRunning) "Đang kiểm tra khả năng kết nối..."
+                else "Kiểm tra kết nối thực tế (Localhost / LAN / Playit.gg)",
                 color = Indigo,
-                fontSize = 11.sp,
+                fontSize = 12.sp,
                 fontWeight = FontWeight.SemiBold
             )
         }
         connectionCheckStatus?.let { statusReport ->
             Spacer(Modifier.height(8.dp))
-            HintNote(statusReport)
+            HintNote(stripLeadingDecorEmoji(statusReport))
         }
 
         Spacer(Modifier.height(8.dp))
-        HintNote("📶 Cách chơi bằng 4G không cần Wi-Fi khi ngồi gần nhau:\n• Bước 1: Mở 'Điểm truy cập cá nhân' (Phát Wi-Fi từ 4G) trên điện thoại cho các máy khác kết nối vào.\n• Bước 2: Bấm nút 🔄 Làm mới ở trên để lấy địa chỉ LAN nội bộ (192.168.x.x) gửi cho bạn bè — tốc độ cực nhanh, không tốn dung lượng trung gian và tuyệt đối không lộ IP ra ngoài!")
+        HintNote("Cách chơi bằng 4G không cần Wi-Fi khi ngồi gần nhau:\n• Bước 1: Mở 'Điểm truy cập cá nhân' (Phát Wi-Fi từ 4G) trên điện thoại cho các máy khác kết nối vào.\n• Bước 2: Bấm nút Làm mới ở trên để lấy địa chỉ LAN nội bộ (192.168.x.x) gửi cho bạn bè — tốc độ cực nhanh, không tốn dung lượng trung gian và tuyệt đối không lộ IP ra ngoài!")
     }
 }
 
@@ -1049,10 +1057,10 @@ private fun FrpCard(
             Spacer(Modifier.height(8.dp))
             OutlinedButton(
                 onClick = { onOpenEditor(null) },
-                shape = RoundedCornerShape(10.dp),
-                modifier = Modifier.fillMaxWidth()
+                shape = McShape.Control,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
             ) {
-                Icon(Icons.Outlined.Edit, contentDescription = null, tint = Indigo, modifier = Modifier.size(16.dp))
+                Icon(Icons.Rounded.Edit, contentDescription = null, tint = Indigo, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.size(6.dp))
                 Text(stringResource(R.string.net_frp_create), color = Indigo, fontSize = 12.sp)
             }
@@ -1060,7 +1068,8 @@ private fun FrpCard(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(12.dp))
+                    .heightIn(min = 48.dp)
+                    .clip(McShape.Card)
                     .background(FieldBg)
                     .clickable { showPicker = true }
                     .padding(horizontal = 12.dp, vertical = 10.dp),
@@ -1069,7 +1078,7 @@ private fun FrpCard(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         stringResource(R.string.net_frp_profile_label),
-                        color = Muted, fontSize = 10.sp, fontWeight = FontWeight.SemiBold
+                        color = Muted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold
                     )
                     Spacer(Modifier.height(2.dp))
                     Text(
@@ -1079,7 +1088,7 @@ private fun FrpCard(
                     )
                 }
                 Icon(
-                    Icons.Outlined.ExpandMore,
+                    Icons.Rounded.ExpandMore,
                     contentDescription = stringResource(R.string.net_frp_switch_hint),
                     tint = Indigo,
                     modifier = Modifier.size(18.dp)
@@ -1152,6 +1161,7 @@ private fun FrpProfilePickerDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        shape = McShape.Dialog,
         title = { Text(stringResource(R.string.net_frp_dialog_title), fontSize = 16.sp, fontWeight = FontWeight.SemiBold) },
         text = {
             Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
@@ -1160,7 +1170,8 @@ private fun FrpProfilePickerDialog(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(10.dp))
+                            .heightIn(min = 48.dp)
+                            .clip(McShape.Control)
                             .background(if (selected) IndigoSoft else Color.Transparent)
                             .clickable {
                                 vm.setActiveFrpProfile(p.id)
@@ -1182,19 +1193,19 @@ private fun FrpProfilePickerDialog(
                             Text(
                                 if (p.tunnelLabel.isBlank()) p.kind.displayName
                                 else "${p.kind.displayName} · ${p.tunnelLabel}",
-                                color = Muted, fontSize = 10.sp, maxLines = 2
+                                color = Muted, fontSize = 12.sp, maxLines = 2
                             )
                         }
-                        IconButton(onClick = { onOpenEditor(p.id) }, modifier = Modifier.size(McIcon.TouchCompact)) {
+                        IconButton(onClick = { onOpenEditor(p.id) }, modifier = Modifier.size(McIcon.Touch)) {
                             Icon(
-                                Icons.Outlined.Edit,
+                                Icons.Rounded.Edit,
                                 contentDescription = stringResource(R.string.net_frp_dialog_edit),
                                 tint = Indigo, modifier = Modifier.size(McIcon.Inline)
                             )
                         }
-                        IconButton(onClick = { pendingDelete = p }, modifier = Modifier.size(McIcon.TouchCompact)) {
+                        IconButton(onClick = { pendingDelete = p }, modifier = Modifier.size(McIcon.Touch)) {
                             Icon(
-                                Icons.Outlined.Delete,
+                                Icons.Rounded.Delete,
                                 contentDescription = stringResource(R.string.net_frp_dialog_delete),
                                 tint = Coral, modifier = Modifier.size(McIcon.Inline)
                             )
@@ -1204,23 +1215,24 @@ private fun FrpProfilePickerDialog(
                 Spacer(Modifier.height(8.dp))
                 OutlinedButton(
                     onClick = { onOpenEditor(null) },
-                    shape = RoundedCornerShape(10.dp),
-                    modifier = Modifier.fillMaxWidth()
+                    shape = McShape.Control,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                 ) {
-                    Icon(Icons.Outlined.Edit, contentDescription = null, tint = Indigo, modifier = Modifier.size(16.dp))
+                    Icon(Icons.Rounded.Edit, contentDescription = null, tint = Indigo, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.size(6.dp))
                     Text(stringResource(R.string.net_frp_create), color = Indigo, fontSize = 12.sp)
                 }
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.s402)) }
+            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 44.dp)) { Text(stringResource(R.string.s402)) }
         }
     )
 
     pendingDelete?.let { target ->
         AlertDialog(
             onDismissRequest = { pendingDelete = null },
+            shape = McShape.Dialog,
             title = { Text(stringResource(R.string.net_frp_delete_title), fontSize = 16.sp, fontWeight = FontWeight.SemiBold) },
             text = { Text(stringResource(R.string.net_frp_delete_message, target.name), fontSize = 13.sp) },
             confirmButton = {
@@ -1230,12 +1242,13 @@ private fun FrpProfilePickerDialog(
                         pendingDelete = null
                         if (vm.config.value.frpProfiles.isEmpty()) onDismiss()
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = Coral),
-                    shape = McShape.Control
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error, contentColor = MaterialTheme.colorScheme.onError),
+                    shape = McShape.Control,
+                    modifier = Modifier.heightIn(min = 44.dp)
                 ) { Text(stringResource(R.string.net_frp_dialog_delete)) }
             },
             dismissButton = {
-                TextButton(onClick = { pendingDelete = null }) { Text(stringResource(R.string.s402)) }
+                TextButton(onClick = { pendingDelete = null }, modifier = Modifier.heightIn(min = 44.dp)) { Text(stringResource(R.string.s402)) }
             }
         )
     }
@@ -1258,7 +1271,7 @@ private fun StunCard(
     McCard(title = stringResource(R.string.stun_card_title)) {
         TunnelStatusHeader(stunState.status, null)
         Spacer(Modifier.height(10.dp))
-        WarnNote("⚠️ Lưu ý bảo mật IP: Khác với Playit.gg (ẩn IP nhà 100% qua đám mây), tính năng STUN đục lỗ NAT trực tiếp nên địa chỉ tạo ra sẽ chứa IP WAN thật của mạng nhà bạn. Chỉ nên gửi địa chỉ STUN cho bạn bè thân thiết, hoặc dùng Playit.gg ở trên để ẩn IP tuyệt đối!")
+        WarnNote("Lưu ý bảo mật IP: Khác với Playit.gg (ẩn IP nhà 100% qua đám mây), tính năng STUN đục lỗ NAT trực tiếp nên địa chỉ tạo ra sẽ chứa IP WAN thật của mạng nhà bạn. Chỉ nên gửi địa chỉ STUN cho bạn bè thân thiết, hoặc dùng Playit.gg ở trên để ẩn IP tuyệt đối!")
 
         TunnelPreconditionNotes(stunState, serverRunning)
 
@@ -1276,28 +1289,28 @@ private fun StunCard(
             Text(
                 if (diagnostics.portStable) stringResource(R.string.stun_card_address_hint)
                 else stringResource(R.string.stun_card_address_drift, diagnostics.addressChanges),
-                color = Muted, fontSize = 10.sp
+                color = Muted, fontSize = 12.sp
             )
         } else if (stunState.status != TunnelStatus.Failed) {
             Spacer(Modifier.height(10.dp))
-            Text(stringResource(R.string.net_stun_idle_hint), color = Muted, fontSize = 11.sp)
+            Text(stringResource(R.string.net_stun_idle_hint), color = Muted, fontSize = 12.sp)
         }
 
         if (stunState.status == TunnelStatus.Running) {
             Spacer(Modifier.height(12.dp))
             StatLine(
-                Icons.Outlined.Link,
+                Icons.Rounded.Link,
                 stringResource(R.string.stun_stat_conn, diagnostics.activeConnections)
             )
             if (diagnostics.idleTimeouts > 0) {
                 StatLine(
-                    Icons.Outlined.Info,
+                    Icons.Rounded.Info,
                     stringResource(R.string.stun_stat_idle, diagnostics.idleTimeouts)
                 )
             }
             if (diagnostics.limitRejects > 0) {
                 StatLine(
-                    Icons.Outlined.DataUsage,
+                    Icons.Rounded.DataUsage,
                     stringResource(R.string.stun_stat_limit, diagnostics.limitRejects)
                 )
             }
@@ -1317,10 +1330,10 @@ private fun StunCard(
         Spacer(Modifier.height(4.dp))
         TextButton(
             onClick = { showAdvanced = !showAdvanced },
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp)
         ) {
             Icon(
-                if (showAdvanced) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
+                if (showAdvanced) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
                 contentDescription = null, tint = Indigo, modifier = Modifier.size(16.dp)
             )
             Spacer(Modifier.size(6.dp))
@@ -1349,7 +1362,7 @@ private fun StunConfigSection(vm: McViewModel, config: McConfig) {
     val serverPort by vm.serverPort.collectAsState()
     val followLocalPort = config.stunLocalPort <= 0
     Column {
-        Text(stringResource(R.string.stun_target_port), color = Muted, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+        Text(stringResource(R.string.stun_target_port), color = Muted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
         Spacer(Modifier.height(6.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Checkbox(
@@ -1378,7 +1391,7 @@ private fun StunConfigSection(vm: McViewModel, config: McConfig) {
         }
 
         Spacer(Modifier.height(12.dp))
-        Text(stringResource(R.string.stun_keepalive), color = Muted, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+        Text(stringResource(R.string.stun_keepalive), color = Muted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
         Spacer(Modifier.height(6.dp))
         DebouncedTextField(
             value = config.stunKeepAliveSeconds.toString(),
@@ -1394,7 +1407,7 @@ private fun StunConfigSection(vm: McViewModel, config: McConfig) {
         HintNote(stringResource(R.string.stun_keepalive_hint))
 
         Spacer(Modifier.height(12.dp))
-        Text(stringResource(R.string.stun_max_conn), color = Muted, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+        Text(stringResource(R.string.stun_max_conn), color = Muted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
         Spacer(Modifier.height(6.dp))
         DebouncedTextField(
             value = config.stunMaxConnections.toString(),
@@ -1426,7 +1439,7 @@ private fun StunConfigSection(vm: McViewModel, config: McConfig) {
         }
 
         Spacer(Modifier.height(12.dp))
-        Text(stringResource(R.string.stun_servers), color = Muted, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+        Text(stringResource(R.string.stun_servers), color = Muted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
         Spacer(Modifier.height(6.dp))
         DebouncedTextField(
             value = config.stunServers,
@@ -1464,12 +1477,12 @@ private fun TunnelLogPreview(
 
     McCard(title = stringResource(R.string.net_section_log)) {
         if (tunnelLogs.isEmpty()) {
-            Text(stringResource(R.string.net_log_empty), color = Muted, fontSize = 11.sp)
+            Text(stringResource(R.string.net_log_empty), color = Muted, fontSize = 12.sp)
         } else {
             tunnelLogs.takeLast(8).forEach { line ->
                 Text(
                     line,
-                    fontSize = 10.sp,
+                    fontSize = 12.sp,
                     fontFamily = FontFamily.Monospace,
                     color = Muted,
                     maxLines = 1,
@@ -1482,11 +1495,11 @@ private fun TunnelLogPreview(
             Spacer(Modifier.height(8.dp))
             OutlinedButton(
                 onClick = { showFullLog = true },
-                shape = RoundedCornerShape(10.dp),
-                modifier = Modifier.fillMaxWidth()
+                shape = McShape.Control,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
             ) {
                 Icon(
-                    Icons.Outlined.OpenInFull,
+                    Icons.Rounded.OpenInFull,
                     contentDescription = null,
                     tint = Indigo,
                     modifier = Modifier.size(16.dp)
@@ -1503,12 +1516,12 @@ private fun TunnelLogPreview(
         Spacer(Modifier.height(12.dp))
         Text(
             stringResource(R.string.net_log_connection),
-            color = Muted, fontSize = 11.sp, fontWeight = FontWeight.SemiBold
+            color = Muted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold
         )
         Spacer(Modifier.height(6.dp))
         if (activeConnCount != null) {
             StatLine(
-                Icons.Outlined.Link,
+                Icons.Rounded.Link,
                 stringResource(R.string.net_stats_connections, activeConnCount)
             )
             Spacer(Modifier.height(6.dp))
@@ -1519,6 +1532,7 @@ private fun TunnelLogPreview(
     if (showFullLog) {
         AlertDialog(
             onDismissRequest = { showFullLog = false },
+            shape = McShape.Dialog,
             title = {
                 Text(stringResource(R.string.s618, tunnelLogs.size), fontWeight = FontWeight.Bold)
             },
@@ -1534,7 +1548,7 @@ private fun TunnelLogPreview(
                         tunnelLogs.forEach { line ->
                             Text(
                                 line,
-                                fontSize = 10.sp,
+                                fontSize = 12.sp,
                                 fontFamily = FontFamily.Monospace,
                                 color = Muted,
                                 modifier = Modifier
@@ -1546,7 +1560,7 @@ private fun TunnelLogPreview(
                 }
             },
             confirmButton = {
-                Button(onClick = { showFullLog = false }, shape = McShape.Control) {
+                Button(onClick = { showFullLog = false }, shape = McShape.Control, modifier = Modifier.heightIn(min = 48.dp)) {
                     Text(stringResource(R.string.s620))
                 }
             }
@@ -1571,14 +1585,15 @@ private fun FreeFrpPlatformsCard(context: Context) {
     McCard(title = stringResource(R.string.s654)) {
         Text(
             stringResource(R.string.s655),
-            color = Muted, fontSize = 10.sp, lineHeight = 14.sp
+            color = Muted, fontSize = 12.sp, lineHeight = 16.sp
         )
         Spacer(Modifier.height(10.dp))
         freeFrpPlatforms.forEach { p ->
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(10.dp))
+                    .heightIn(min = 48.dp)
+                    .clip(McShape.Control)
                     .background(IndigoSoft)
                     .clickable {
                         try {
@@ -1591,13 +1606,13 @@ private fun FreeFrpPlatformsCard(context: Context) {
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(p.name, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                    Text(p.url, color = Indigo, fontSize = 10.sp)
+                    Text(p.url, color = Indigo, fontSize = 12.sp)
                 }
                 Icon(
-                    Icons.AutoMirrored.Outlined.OpenInNew,
+                    Icons.AutoMirrored.Rounded.OpenInNew,
                     contentDescription = stringResource(R.string.s656),
                     tint = Indigo,
-                    modifier = Modifier.size(14.dp)
+                    modifier = Modifier.size(16.dp)
                 )
             }
             Spacer(Modifier.height(6.dp))
@@ -1613,6 +1628,7 @@ private fun NetworkGuide() {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .heightIn(min = 48.dp)
                 .clickable { expanded = !expanded }
                 .padding(vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically
@@ -1623,7 +1639,7 @@ private fun NetworkGuide() {
                 modifier = Modifier.weight(1f)
             )
             Icon(
-                if (expanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
+                if (expanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
                 contentDescription = null,
                 tint = Indigo
             )
@@ -1633,7 +1649,7 @@ private fun NetworkGuide() {
             Column {
                 Text(
                     stringResource(R.string.net_guide_intro),
-                    color = Muted, fontSize = 11.sp, lineHeight = 16.sp
+                    color = Muted, fontSize = 12.sp, lineHeight = 16.sp
                 )
                 Spacer(Modifier.height(10.dp))
                 GuideStep("1", stringResource(R.string.net_guide_frp_t), stringResource(R.string.net_guide_frp_d))
@@ -1661,13 +1677,13 @@ private fun GuideStep(step: String, title: String, description: String) {
                 .background(Indigo),
             contentAlignment = Alignment.Center
         ) {
-            Text(step, color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            Text(step, color = MaterialTheme.colorScheme.onPrimary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
         }
         Spacer(Modifier.size(10.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(title, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
             Spacer(Modifier.height(2.dp))
-            Text(description, color = Muted, fontSize = 11.sp, lineHeight = 16.sp)
+            Text(description, color = Muted, fontSize = 12.sp, lineHeight = 16.sp)
         }
     }
 }

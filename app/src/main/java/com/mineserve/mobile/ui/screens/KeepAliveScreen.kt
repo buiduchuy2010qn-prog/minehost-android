@@ -20,18 +20,13 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
@@ -47,7 +42,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -58,6 +52,7 @@ import com.mineserve.mobile.ui.McCard
 import com.mineserve.mobile.ui.McViewModel
 import com.mineserve.mobile.ui.theme.Coral
 import com.mineserve.mobile.ui.theme.Indigo
+import com.mineserve.mobile.ui.theme.McShape
 import com.mineserve.mobile.ui.theme.Mint
 import com.mineserve.mobile.ui.theme.Muted
 import kotlinx.coroutines.delay
@@ -123,10 +118,10 @@ fun KeepAliveScreen(vm: McViewModel, onBack: () -> Unit) {
                             vm.startKeepAliveService()
                         },
                         enabled = !serviceBusy,
-                        colors = ButtonDefaults.buttonColors(containerColor = Indigo),
-                        shape = RoundedCornerShape(10.dp),
-                        modifier = Modifier.weight(1f)
-                    ) { Text(stringResource(R.string.s546), color = Color.White, fontSize = 12.sp) }
+                        colors = ButtonDefaults.buttonColors(containerColor = Indigo, contentColor = MaterialTheme.colorScheme.onPrimary),
+                        shape = McShape.Control,
+                        modifier = Modifier.weight(1f).heightIn(min = 48.dp)
+                    ) { Text(stringResource(R.string.s546), fontSize = 12.sp) }
                     OutlinedButton(
                         onClick = {
                             serviceBusy = true
@@ -134,8 +129,8 @@ fun KeepAliveScreen(vm: McViewModel, onBack: () -> Unit) {
                             vm.stopKeepAliveService()
                         },
                         enabled = !serviceBusy,
-                        shape = RoundedCornerShape(10.dp),
-                        modifier = Modifier.weight(1f)
+                        shape = McShape.Control,
+                        modifier = Modifier.weight(1f).heightIn(min = 48.dp)
                     ) { Text(stringResource(R.string.s547), color = Coral, fontSize = 12.sp) }
                 }
             }
@@ -186,30 +181,30 @@ fun KeepAliveScreen(vm: McViewModel, onBack: () -> Unit) {
 
             // 厂商系统优化：电池优化豁免 + 自启动引导
             McCard(title = stringResource(R.string.ui_battery_title)) {
-                Text(stringResource(R.string.ui_battery_hint), color = Muted, fontSize = 11.sp)
+                Text(stringResource(R.string.ui_battery_hint), color = Muted, fontSize = 12.sp)
                 Spacer(Modifier.height(8.dp))
                 Button(
                     onClick = {
                         Toast.makeText(context, context.getString(R.string.ui_battery_btn), Toast.LENGTH_SHORT).show()
                         requestIgnoreBatteryOptimizations(context)
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = Indigo),
-                    shape = RoundedCornerShape(10.dp),
-                    modifier = Modifier.fillMaxWidth()
-                ) { Text(stringResource(R.string.ui_battery_btn), color = Color.White, fontSize = 12.sp) }
+                    colors = ButtonDefaults.buttonColors(containerColor = Indigo, contentColor = MaterialTheme.colorScheme.onPrimary),
+                    shape = McShape.Control,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                ) { Text(stringResource(R.string.ui_battery_btn), fontSize = 12.sp) }
             }
             McCard(title = stringResource(R.string.ui_autostart_title)) {
-                Text(stringResource(R.string.ui_autostart_hint), color = Muted, fontSize = 11.sp)
+                Text(stringResource(R.string.ui_autostart_hint), color = Muted, fontSize = 12.sp)
                 Spacer(Modifier.height(8.dp))
                 Button(
                     onClick = {
                         Toast.makeText(context, context.getString(R.string.ui_autostart_btn), Toast.LENGTH_SHORT).show()
                         openManufacturerAutostart(context)
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = Indigo),
-                    shape = RoundedCornerShape(10.dp),
-                    modifier = Modifier.fillMaxWidth()
-                ) { Text(stringResource(R.string.ui_autostart_btn), color = Color.White, fontSize = 12.sp) }
+                    colors = ButtonDefaults.buttonColors(containerColor = Indigo, contentColor = MaterialTheme.colorScheme.onPrimary),
+                    shape = McShape.Control,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                ) { Text(stringResource(R.string.ui_autostart_btn), fontSize = 12.sp) }
             }
 
             // 说明
@@ -218,7 +213,7 @@ fun KeepAliveScreen(vm: McViewModel, onBack: () -> Unit) {
                     stringResource(R.string.ka_bg_hint) +
                         stringResource(R.string.s556),
                     color = Muted,
-                    fontSize = 11.sp,
+                    fontSize = 12.sp,
                     lineHeight = 17.sp
                 )
             }
@@ -234,12 +229,12 @@ private fun KeepAliveToggle(
     onChange: (Boolean) -> Unit
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(title, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-            Text(subtitle, color = Muted, fontSize = 10.sp, lineHeight = 14.sp)
+            Text(subtitle, color = Muted, fontSize = 12.sp, lineHeight = 16.sp)
         }
         Switch(checked = checked, onCheckedChange = onChange)
     }

@@ -24,6 +24,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
+import com.mineserve.mobile.ui.theme.LocalReducedMotion
 import com.mineserve.mobile.ui.theme.McMotion
 
 /** Expand a tool without running it; saved drafts survive collapsing the section. */
@@ -36,11 +37,12 @@ internal fun HostDisclosure(
     content: @Composable ColumnScope.() -> Unit
 ) {
     if (!visible) return
+    val reducedMotion = LocalReducedMotion.current
     var expanded by rememberSaveable { mutableStateOf(initiallyExpanded) }
     val savedContent = rememberSaveableStateHolder()
     val chevronRotation by animateFloatAsState(
         targetValue = if (expanded) 180f else 0f,
-        animationSpec = tween(durationMillis = McMotion.NormalMs, easing = McMotion.StandardEasing),
+        animationSpec = tween(durationMillis = if (reducedMotion) 0 else McMotion.NormalMs, easing = McMotion.StandardEasing),
         label = "disclosure_chevron"
     )
     Surface(
@@ -70,8 +72,8 @@ internal fun HostDisclosure(
             }
             AnimatedVisibility(
                 visible = expanded,
-                enter = expandVertically(tween(McMotion.NormalMs, easing = McMotion.StandardEasing)) + fadeIn(tween(McMotion.FastMs)),
-                exit = shrinkVertically(tween(McMotion.FastMs, easing = McMotion.StandardEasing)) + fadeOut(tween(110))
+                enter = if (reducedMotion) fadeIn(tween(80)) else expandVertically(tween(McMotion.NormalMs, easing = McMotion.StandardEasing)) + fadeIn(tween(McMotion.FastMs)),
+                exit = if (reducedMotion) fadeOut(tween(80)) else shrinkVertically(tween(McMotion.FastMs, easing = McMotion.StandardEasing)) + fadeOut(tween(110))
             ) {
                 Column {
                     HorizontalDivider(

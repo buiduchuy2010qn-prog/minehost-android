@@ -15,14 +15,11 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -64,6 +61,7 @@ import com.mineserve.mobile.ui.theme.Indigo
 import com.mineserve.mobile.ui.theme.IndigoSoft
 import com.mineserve.mobile.ui.theme.Mint
 import com.mineserve.mobile.ui.theme.Muted
+import com.mineserve.mobile.ui.theme.mineHostColors
 import kotlin.math.roundToInt
 
 private enum class PropGroup(val labelRes: Int) { Basic(R.string.s841), Advanced(R.string.s842) }
@@ -182,7 +180,7 @@ private fun ViewDistanceBoosterCard(
     val isSecureOff = props["enforce-secure-profile"]?.trim()?.equals("false", ignoreCase = true) == true
     val blocks = currentView * 16
 
-    McCard(title = if (showSimulationDistance) "🔭 Kết nối & cấu hình nhẹ 6 / 4 chunk" else "🔭 Kết nối & tầm nhìn nhẹ 6 chunk") {
+    McCard(title = if (showSimulationDistance) "Kết nối & cấu hình nhẹ 6 / 4 chunk" else "Kết nối & tầm nhìn nhẹ 6 chunk") {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -190,20 +188,20 @@ private fun ViewDistanceBoosterCard(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    "🔐 Chế độ tài khoản (Sửa lỗi 'Phiên chơi không hợp lệ'):",
-                    fontSize = 12.sp,
+                    "Chế độ tài khoản (Sửa lỗi 'Phiên chơi không hợp lệ'):",
+                    fontSize = 12.5.sp,
                     fontWeight = FontWeight.Bold
                 )
                 Text(
-                    if (isCracked && isSecureOff) "✅ Đã cho phép mọi tài khoản (Cracked / TLauncher / FCL & Bản quyền)"
-                    else "⚠️ Đang bật Bản quyền (online-mode=true) — Máy Cracked sẽ bị báo lỗi 'Phiên chơi không hợp lệ'",
+                    if (isCracked && isSecureOff) "Đã cho phép mọi tài khoản (Cracked / TLauncher / FCL & Bản quyền)"
+                    else "Đang bật Bản quyền (online-mode=true) — Máy Cracked sẽ bị báo lỗi 'Phiên chơi không hợp lệ'",
                     color = if (isCracked && isSecureOff) Mint else Coral,
-                    fontSize = 10.sp,
-                    lineHeight = 14.sp
+                    fontSize = 12.sp,
+                    lineHeight = 16.sp
                 )
             }
             SegPill(
-                text = if (isCracked && isSecureOff) "🔓 Đang bật Cracked" else "🛠️ Bật Cracked ngay",
+                text = if (isCracked && isSecureOff) "Đang bật Cracked" else "Bật Cracked ngay",
                 selected = isCracked && isSecureOff,
                 onClick = {
                     val enableCracked = !(isCracked && isSecureOff)
@@ -298,22 +296,21 @@ private fun ViewDistanceBoosterCard(
 
         Spacer(Modifier.height(8.dp))
         HintNote(
-            if (showSimulationDistance) "💡 Cấu hình nhẹ: tầm nhìn 6 chunk, mô phỏng 4 chunk. Nút bên dưới áp dụng 6/4; cấu hình đang lưu chỉ đổi khi bạn xác nhận. CPU, nhiệt độ, người chơi và mod vẫn ảnh hưởng TPS. World nhập từ Paper/Spigot có thể có cấu hình chunk riêng trong spigot.yml." else "💡 Áp dụng tầm nhìn 6 chunk. Core này không có mục mô phỏng Java. CPU, nhiệt độ, người chơi và plugin vẫn ảnh hưởng độ mượt."
+            if (showSimulationDistance) "Cấu hình nhẹ: tầm nhìn 6 chunk, mô phỏng 4 chunk. Nút bên dưới áp dụng 6/4; cấu hình đang lưu chỉ đổi khi bạn xác nhận. CPU, nhiệt độ, người chơi và mod vẫn ảnh hưởng TPS. World nhập từ Paper/Spigot có thể có cấu hình chunk riêng trong spigot.yml." else "Áp dụng tầm nhìn 6 chunk. Core này không có mục mô phỏng Java. CPU, nhiệt độ, người chơi và plugin vẫn ảnh hưởng độ mượt."
         )
         Spacer(Modifier.height(10.dp))
         Button(
             onClick = {
                 onApplyImmediately(JavaServerPerformance.VIEW_DISTANCE, if (showSimulationDistance) JavaServerPerformance.SIMULATION_DISTANCE else null)
             },
-            colors = ButtonDefaults.buttonColors(containerColor = Indigo),
+            colors = ButtonDefaults.buttonColors(containerColor = Indigo, contentColor = MaterialTheme.colorScheme.onPrimary),
             shape = McShape.Control,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
         ) {
             Text(
-                if (showSimulationDistance) "⚡ Áp dụng cấu hình nhẹ 6 / 4 chunk" else "⚡ Áp dụng tầm nhìn 6 chunk",
-                color = Color.White,
+                if (showSimulationDistance) "Áp dụng cấu hình nhẹ 6 / 4 chunk" else "Áp dụng tầm nhìn 6 chunk",
                 fontWeight = FontWeight.SemiBold,
-                fontSize = 12.sp
+                fontSize = 12.5.sp
             )
         }
     }
@@ -359,7 +356,7 @@ fun JavaPropertiesScreen(vm: McViewModel, onBack: () -> Unit, showBackBar: Boole
                 Text(
                     stringResource(R.string.s998, activeCore?.name ?: stringResource(R.string.s999)),
                     color = Muted,
-                    fontSize = 10.sp,
+                    fontSize = 12.sp,
                     modifier = Modifier.padding(horizontal = McSpacing.Page)
                 )
                 Spacer(Modifier.height(12.dp))
@@ -388,17 +385,17 @@ fun JavaPropertiesScreen(vm: McViewModel, onBack: () -> Unit, showBackBar: Boole
             Text(
                 stringResource(R.string.s998, activeCore?.name ?: stringResource(R.string.s999)),
                 color = Muted,
-                fontSize = 10.sp,
+                fontSize = 12.sp,
                 modifier = Modifier.padding(horizontal = McSpacing.Page)
             )
             Spacer(Modifier.height(8.dp))
 
             if (rustStatus.isNativeRustEnabled) {
-                McCard(title = "🦀 Đồng bộ cấu hình Nhân Rust Thuần (pumpkin.toml)", compact = true) {
+                McCard(title = "Đồng bộ cấu hình Nhân Rust Thuần (pumpkin.toml)", compact = true) {
                     Text(
                         "Tệp cấu hình pumpkin.toml được tự động đồng bộ từ các khóa chính trong server.properties gồm: server-port, level-name, max-players và view-distance. Một số khóa đặc thù Java có thể chưa áp dụng trên Nhân Rust Thuần.",
                         color = Indigo,
-                        fontSize = 11.5.sp,
+                        fontSize = 12.sp,
                         lineHeight = 16.sp,
                         fontWeight = FontWeight.SemiBold
                     )
@@ -443,10 +440,10 @@ fun JavaPropertiesScreen(vm: McViewModel, onBack: () -> Unit, showBackBar: Boole
                 val unknownKeys = props.keys.filter { it !in knownKeys }
                 if (unknownKeys.isNotEmpty()) {
                     Spacer(Modifier.height(4.dp))
-                    Text(stringResource(R.string.s1000), color = Muted, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.s1000), color = Muted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.height(4.dp))
                     unknownKeys.forEach { key ->
-                        Text(key, color = Muted, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
+                        Text(key, color = Muted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                         Spacer(Modifier.height(4.dp))
                         DebouncedTextField(
                             value = props[key] ?: "",
@@ -462,6 +459,7 @@ fun JavaPropertiesScreen(vm: McViewModel, onBack: () -> Unit, showBackBar: Boole
         }
 
         val isSaved = props.isNotEmpty() && props == loaded
+        val semantic = MaterialTheme.mineHostColors
         Button(
             onClick = {
                 if (serverState.isRunning) {
@@ -470,15 +468,18 @@ fun JavaPropertiesScreen(vm: McViewModel, onBack: () -> Unit, showBackBar: Boole
                     vm.saveServerProperties(props)
                 }
             },
-            colors = ButtonDefaults.buttonColors(containerColor = if (isSaved) Mint else Indigo),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = if (isSaved) semantic.success else Indigo,
+                contentColor = if (isSaved) semantic.onSuccess else MaterialTheme.colorScheme.onPrimary
+            ),
             shape = McShape.Control,
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = McSpacing.Page, vertical = 12.dp)
+                .heightIn(min = 48.dp)
         ) {
             Text(
-                if (isSaved) "✅ Đã lưu cấu hình (Chạm để lưu lại)" else "💾 " + stringResource(R.string.s328),
-                color = Color.White,
+                if (isSaved) "Đã lưu cấu hình (Chạm để lưu lại)" else stringResource(R.string.s328),
                 fontWeight = FontWeight.Bold
             )
         }
@@ -487,16 +488,20 @@ fun JavaPropertiesScreen(vm: McViewModel, onBack: () -> Unit, showBackBar: Boole
     if (showRestartDialog) {
         AlertDialog(
             onDismissRequest = { showRestartDialog = false },
+            shape = McShape.Dialog,
             title = { Text(stringResource(R.string.s581), fontWeight = FontWeight.Bold) },
             text = { Text(stringResource(R.string.s1001)) },
             confirmButton = {
-                TextButton(onClick = {
-                    showRestartDialog = false
-                    vm.saveServerProperties(props)
-                }) { Text(stringResource(R.string.s1002), color = Indigo) }
+                TextButton(
+                    onClick = {
+                        showRestartDialog = false
+                        vm.saveServerProperties(props)
+                    },
+                    modifier = Modifier.heightIn(min = 44.dp)
+                ) { Text(stringResource(R.string.s1002), color = Indigo) }
             },
             dismissButton = {
-                TextButton(onClick = { showRestartDialog = false }) {
+                TextButton(onClick = { showRestartDialog = false }, modifier = Modifier.heightIn(min = 44.dp)) {
                     Text(stringResource(R.string.s402), color = Coral)
                 }
             }
@@ -522,7 +527,7 @@ private fun PropertySwitch(
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(title, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-            Text(subtitle, color = Muted, fontSize = 11.sp)
+            Text(subtitle, color = Muted, fontSize = 12.sp)
         }
         Switch(
             checked = checked,
@@ -545,7 +550,7 @@ private fun LabeledNumberField(
     enabled: Boolean = true
 ) {
     Text(label, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-    if (desc.isNotEmpty()) Text(desc, color = Muted, fontSize = 10.sp)
+    if (desc.isNotEmpty()) Text(desc, color = Muted, fontSize = 12.sp)
     Spacer(Modifier.height(4.dp))
     DebouncedTextField(
         value = value,
@@ -611,7 +616,7 @@ private fun EnumField(
     enabled: Boolean = true
 ) {
     Text(label, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-    if (desc.isNotEmpty()) Text(desc, color = Muted, fontSize = 10.sp)
+    if (desc.isNotEmpty()) Text(desc, color = Muted, fontSize = 12.sp)
     Spacer(Modifier.height(4.dp))
     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         options.forEach { (displayRes, v) ->
@@ -633,7 +638,7 @@ private fun LabeledTextField(
     enabled: Boolean = true
 ) {
     Text(label, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-    if (desc.isNotEmpty()) Text(desc, color = Muted, fontSize = 10.sp)
+    if (desc.isNotEmpty()) Text(desc, color = Muted, fontSize = 12.sp)
     Spacer(Modifier.height(4.dp))
     DebouncedTextField(
         value = value,
@@ -746,21 +751,20 @@ private fun PropertiesNotGeneratedCard(
         Text(
             hint,
             color = Muted,
-            fontSize = 11.sp
+            fontSize = 12.sp
         )
         Spacer(Modifier.height(12.dp))
         if (onCreateDefaultNow != null && !isRunning) {
             Button(
                 onClick = onCreateDefaultNow,
-                colors = ButtonDefaults.buttonColors(containerColor = Indigo),
+                colors = ButtonDefaults.buttonColors(containerColor = Indigo, contentColor = MaterialTheme.colorScheme.onPrimary),
                 shape = McShape.Control,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
             ) {
                 Text(
-                    "⚡ Tạo ngay tệp cấu hình (Chỉnh Tầm nhìn & Cracked trước khi chạy)",
-                    color = Color.White,
+                    "Tạo ngay tệp cấu hình (Chỉnh Tầm nhìn & Cracked trước khi chạy)",
                     fontWeight = FontWeight.SemiBold,
-                    fontSize = 12.sp
+                    fontSize = 12.5.sp
                 )
             }
             Spacer(Modifier.height(8.dp))
@@ -775,13 +779,12 @@ private fun PropertiesNotGeneratedCard(
             Spacer(Modifier.height(8.dp))
             Button(
                 onClick = onRefresh,
-                colors = ButtonDefaults.buttonColors(containerColor = Indigo),
+                colors = ButtonDefaults.buttonColors(containerColor = Indigo, contentColor = MaterialTheme.colorScheme.onPrimary),
                 shape = McShape.Control,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
             ) {
                 Text(
                     stringResource(R.string.props_not_generated_refresh),
-                    color = Color.White,
                     fontWeight = FontWeight.SemiBold
                 )
             }
@@ -789,7 +792,7 @@ private fun PropertiesNotGeneratedCard(
             OutlinedButton(
                 onClick = onStartServer,
                 shape = McShape.Control,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
             ) {
                 Text(
                     stringResource(R.string.props_not_generated_start),
@@ -798,7 +801,7 @@ private fun PropertiesNotGeneratedCard(
                 )
             }
             Spacer(Modifier.height(6.dp))
-            TextButton(onClick = onRefresh, modifier = Modifier.fillMaxWidth()) {
+            TextButton(onClick = onRefresh, modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp)) {
                 Text(
                     stringResource(R.string.props_not_generated_refresh),
                     color = Indigo,
@@ -844,7 +847,7 @@ private fun PowerNukkitXPropertiesScreen(vm: McViewModel, onBack: () -> Unit, sh
             HeaderBlock("POWERNUKKITX", stringResource(R.string.props_pnx_title), statusBarPadding = !showBackBar)
             Text(
                 stringResource(R.string.props_pnx_source),
-                color = Coral, fontSize = 11.sp, modifier = Modifier.padding(horizontal = 16.dp)
+                color = Coral, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 16.dp)
             )
             ViewDistanceBoosterCard(
                 props = props,
@@ -865,21 +868,23 @@ private fun PowerNukkitXPropertiesScreen(vm: McViewModel, onBack: () -> Unit, sh
                 }
             }
             McCard(title = stringResource(R.string.props_advanced), compact = true) {
-                Text(stringResource(R.string.props_advanced_hint), color = Muted, fontSize = 11.sp)
+                Text(stringResource(R.string.props_advanced_hint), color = Muted, fontSize = 12.sp)
             }
             Spacer(Modifier.height(8.dp))
         }
         Button(
             onClick = { if (state.isRunning) restartConfirm = true else vm.saveServerProperties(props) },
-            colors = ButtonDefaults.buttonColors(containerColor = Indigo), shape = McShape.Control,
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)
-        ) { Text(stringResource(R.string.props_save), color = Color.White, fontWeight = FontWeight.Bold) }
+            colors = ButtonDefaults.buttonColors(containerColor = Indigo, contentColor = MaterialTheme.colorScheme.onPrimary), shape = McShape.Control,
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).heightIn(min = 48.dp)
+        ) { Text(stringResource(R.string.props_save), fontWeight = FontWeight.Bold) }
     }
     if (restartConfirm) AlertDialog(
-        onDismissRequest = { restartConfirm = false }, title = { Text(stringResource(R.string.props_save)) },
+        onDismissRequest = { restartConfirm = false },
+        shape = McShape.Dialog,
+        title = { Text(stringResource(R.string.props_save)) },
         text = { Text(stringResource(R.string.props_save_running)) },
-        confirmButton = { TextButton(onClick = { restartConfirm = false; vm.saveServerProperties(props) }) { Text(stringResource(R.string.props_save), color = Indigo) } },
-        dismissButton = { TextButton(onClick = { restartConfirm = false }) { Text(stringResource(R.string.props_cancel), color = Coral) } }
+        confirmButton = { TextButton(onClick = { restartConfirm = false; vm.saveServerProperties(props) }, modifier = Modifier.heightIn(min = 44.dp)) { Text(stringResource(R.string.props_save), color = Indigo) } },
+        dismissButton = { TextButton(onClick = { restartConfirm = false }, modifier = Modifier.heightIn(min = 44.dp)) { Text(stringResource(R.string.props_cancel), color = Coral) } }
     )
 }
 

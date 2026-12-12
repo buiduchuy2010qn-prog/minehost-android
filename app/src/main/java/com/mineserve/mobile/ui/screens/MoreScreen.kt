@@ -11,16 +11,16 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.HelpOutline
-import androidx.compose.material.icons.outlined.Backup
-import androidx.compose.material.icons.outlined.Cloud
-import androidx.compose.material.icons.outlined.FavoriteBorder
-import androidx.compose.material.icons.outlined.HealthAndSafety
-import androidx.compose.material.icons.outlined.Schedule
-import androidx.compose.material.icons.outlined.SmartToy
-import androidx.compose.material.icons.outlined.Storage
-import androidx.compose.material.icons.outlined.Warning
-import androidx.compose.material.icons.outlined.Widgets
+import androidx.compose.material.icons.automirrored.rounded.HelpOutline
+import androidx.compose.material.icons.rounded.Backup
+import androidx.compose.material.icons.rounded.Cloud
+import androidx.compose.material.icons.rounded.FavoriteBorder
+import androidx.compose.material.icons.rounded.HealthAndSafety
+import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material.icons.rounded.SmartToy
+import androidx.compose.material.icons.rounded.Storage
+import androidx.compose.material.icons.rounded.Warning
+import androidx.compose.material.icons.rounded.Widgets
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -47,16 +47,16 @@ private data class MoreEntry(val title: String, val description: String, val ico
 @Composable
 fun MoreScreen(onNetwork: () -> Unit, onBackup: () -> Unit, onDiagnostics: () -> Unit, onKeepAlive: () -> Unit, onHelp: () -> Unit, onCrashReports: () -> Unit, onWidgetSettings: () -> Unit, onMcp: () -> Unit, onFtp: () -> Unit, onAutomation: () -> Unit) {
     val entries = listOf(
-        MoreEntry(stringResource(R.string.more_network), stringResource(R.string.more_network_desc), Icons.Outlined.Cloud, onNetwork),
-        MoreEntry(stringResource(R.string.more_automation), stringResource(R.string.more_automation_desc), Icons.Outlined.Schedule, onAutomation),
-        MoreEntry(stringResource(R.string.more_backup), stringResource(R.string.more_backup_desc), Icons.Outlined.Backup, onBackup),
-        MoreEntry(stringResource(R.string.more_ftp), stringResource(R.string.more_ftp_desc), Icons.Outlined.Storage, onFtp),
-        MoreEntry(stringResource(R.string.more_diagnostics), stringResource(R.string.more_diagnostics_desc), Icons.Outlined.HealthAndSafety, onDiagnostics),
-        MoreEntry(stringResource(R.string.more_crash), stringResource(R.string.more_crash_desc), Icons.Outlined.Warning, onCrashReports),
-        MoreEntry(stringResource(R.string.more_keepalive), stringResource(R.string.more_keepalive_desc), Icons.Outlined.FavoriteBorder, onKeepAlive),
-        MoreEntry(stringResource(R.string.more_mcp), stringResource(R.string.more_mcp_desc), Icons.Outlined.SmartToy, onMcp),
-        MoreEntry(stringResource(R.string.more_help), stringResource(R.string.more_help_desc), Icons.AutoMirrored.Outlined.HelpOutline, onHelp),
-        MoreEntry(stringResource(R.string.more_widgets), stringResource(R.string.more_widgets_desc), Icons.Outlined.Widgets, onWidgetSettings)
+        MoreEntry(stringResource(R.string.more_network), stringResource(R.string.more_network_desc), Icons.Rounded.Cloud, onNetwork),
+        MoreEntry(stringResource(R.string.more_automation), stringResource(R.string.more_automation_desc), Icons.Rounded.Schedule, onAutomation),
+        MoreEntry(stringResource(R.string.more_backup), stringResource(R.string.more_backup_desc), Icons.Rounded.Backup, onBackup),
+        MoreEntry(stringResource(R.string.more_ftp), stringResource(R.string.more_ftp_desc), Icons.Rounded.Storage, onFtp),
+        MoreEntry(stringResource(R.string.more_diagnostics), stringResource(R.string.more_diagnostics_desc), Icons.Rounded.HealthAndSafety, onDiagnostics),
+        MoreEntry(stringResource(R.string.more_crash), stringResource(R.string.more_crash_desc), Icons.Rounded.Warning, onCrashReports),
+        MoreEntry(stringResource(R.string.more_keepalive), stringResource(R.string.more_keepalive_desc), Icons.Rounded.FavoriteBorder, onKeepAlive),
+        MoreEntry(stringResource(R.string.more_mcp), stringResource(R.string.more_mcp_desc), Icons.Rounded.SmartToy, onMcp),
+        MoreEntry(stringResource(R.string.more_help), stringResource(R.string.more_help_desc), Icons.AutoMirrored.Rounded.HelpOutline, onHelp),
+        MoreEntry(stringResource(R.string.more_widgets), stringResource(R.string.more_widgets_desc), Icons.Rounded.Widgets, onWidgetSettings)
     )
     Column(Modifier.fillMaxSize()) {
         HeaderBlock(stringResource(R.string.more_more), stringResource(R.string.more_more))
@@ -84,7 +84,7 @@ fun MoreScreen(onNetwork: () -> Unit, onBackup: () -> Unit, onDiagnostics: () ->
                     Column(Modifier.padding(McSpacing.CardInner), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Icon(entry.icon, null, tint = Indigo, modifier = Modifier.size(McIcon.Display))
                         Text(entry.title, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-                        Text(entry.description, fontSize = 11.sp, color = Muted, lineHeight = 16.sp)
+                        Text(entry.description, fontSize = 12.sp, color = Muted, lineHeight = 16.sp)
                     }
                 }
             }

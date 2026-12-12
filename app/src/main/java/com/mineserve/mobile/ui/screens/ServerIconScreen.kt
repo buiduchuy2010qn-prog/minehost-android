@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -62,6 +63,7 @@ import com.mineserve.mobile.ui.theme.McShape
 import com.mineserve.mobile.ui.theme.McSpacing
 import com.mineserve.mobile.ui.theme.Mint
 import com.mineserve.mobile.ui.theme.Muted
+import com.mineserve.mobile.ui.theme.mineHostColors
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -81,7 +83,7 @@ fun ServerIconScreen(vm: McViewModel, onBack: () -> Unit) {
     val activeCore = config.installedCores.firstOrNull { it.name == config.activeCoreName }
     if (config.installedCores.isEmpty() || activeCore == null) {
         Column(Modifier.fillMaxSize()) {
-            BackBar("🎨 Đổi Tên, Mô Tả & Ảnh Đại Diện Server", onBack)
+            BackBar("Đổi Tên, Mô Tả & Ảnh Đại Diện Server", onBack)
             Spacer(Modifier.height(12.dp))
             McCard(title = "Chưa có máy chủ — Hãy tạo một Server trước") {
                 Text(
@@ -94,7 +96,7 @@ fun ServerIconScreen(vm: McViewModel, onBack: () -> Unit) {
                 OutlinedButton(
                     onClick = onBack,
                     shape = McShape.Control,
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                 ) {
                     Text("Quay lại để tạo Server mới", color = Indigo, fontWeight = FontWeight.SemiBold)
                 }
@@ -127,8 +129,9 @@ fun ServerIconScreen(vm: McViewModel, onBack: () -> Unit) {
         it?.let(vm::setServerIcon)
     }
 
+    val semantic = MaterialTheme.mineHostColors
     Column(Modifier.fillMaxSize()) {
-        BackBar("🎨 Đổi Tên, Mô Tả & Ảnh Đại Diện Server", onBack)
+        BackBar("Đổi Tên, Mô Tả & Ảnh Đại Diện Server", onBack)
         Column(
             Modifier
                 .fillMaxSize()
@@ -136,13 +139,13 @@ fun ServerIconScreen(vm: McViewModel, onBack: () -> Unit) {
                 .padding(vertical = 8.dp)
         ) {
             // 1. Khung xem trước kiểu Danh Sách Máy Chủ Minecraft (Server List Preview)
-            McCard(title = "🖥️ Xem Trước Trong Danh Sách Server Minecraft") {
+            McCard(title = "Xem Trước Trong Danh Sách Server Minecraft") {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(Color(0xFF0D1318))
-                        .border(1.dp, Indigo.copy(alpha = 0.5f), RoundedCornerShape(10.dp))
+                        .clip(McShape.Control)
+                        .background(semantic.terminalSurface)
+                        .border(1.dp, Indigo.copy(alpha = 0.5f), McShape.Control)
                         .padding(12.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -152,8 +155,8 @@ fun ServerIconScreen(vm: McViewModel, onBack: () -> Unit) {
                             contentDescription = "server-icon.png",
                             modifier = Modifier
                                 .size(64.dp)
-                                .clip(RoundedCornerShape(8.dp))
-                                .border(1.dp, Color.White.copy(alpha = 0.25f), RoundedCornerShape(8.dp)),
+                                .clip(McShape.Small)
+                                .border(1.dp, semantic.terminalBorder, McShape.Small),
                             contentScale = ContentScale.Crop
                         )
                     } else {
@@ -168,29 +171,29 @@ fun ServerIconScreen(vm: McViewModel, onBack: () -> Unit) {
                         ) {
                             Text(
                                 serverDisplayName.ifBlank { "MineHost Server" },
-                                color = Color(0xFFF3F6F8),
+                                color = semantic.terminalText,
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
-                                "20/20 📶",
-                                color = Mint,
-                                fontSize = 11.sp,
+                                "20/20 Online",
+                                color = semantic.terminalCmd,
+                                fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold
                             )
                         }
                         Spacer(Modifier.height(4.dp))
                         Text(
                             motdText.ifBlank { "MineHost Server" },
-                            color = Color(0xFFA8B6C6),
+                            color = semantic.terminalMuted,
                             fontSize = 12.sp,
                             maxLines = 2
                         )
                         Spacer(Modifier.height(4.dp))
                         Text(
                             "${activeCore?.core?.displayName ?: "Fabric"} ${activeCore?.version ?: "1.21.11"} · server-icon.png (64×64 PNG)",
-                            color = Indigo,
-                            fontSize = 10.sp,
+                            color = semantic.terminalInfo,
+                            fontSize = 12.sp,
                             fontWeight = FontWeight.SemiBold
                         )
                     }
@@ -198,19 +201,19 @@ fun ServerIconScreen(vm: McViewModel, onBack: () -> Unit) {
             }
 
             // 2. Đổi tên hiển thị & Mô tả MOTD
-            McCard(title = "✏️ Đổi Tên Hiển Thị & Mô Tả Máy Chủ (MOTD)") {
+            McCard(title = "Đổi Tên Hiển Thị & Mô Tả Máy Chủ (MOTD)") {
                 Text(
                     "Đổi tên hiển thị giúp bạn dễ phân biệt các server trong MineHost mà không làm mất thế giới hay cài đặt. Dòng MOTD sẽ hiển thị trực tiếp trong danh sách Multiplayer của người chơi.",
                     color = Muted,
-                    fontSize = 11.sp,
+                    fontSize = 12.sp,
                     lineHeight = 16.sp
                 )
                 Spacer(Modifier.height(10.dp))
                 OutlinedTextField(
                     value = serverDisplayName,
                     onValueChange = { serverDisplayName = it },
-                    label = { Text("Tên hiển thị Server trong MineHost", fontSize = 11.sp) },
-                    placeholder = { Text("Ví dụ: Sinh Tồn 56 Mod Cùng Bạn Bè", fontSize = 11.sp) },
+                    label = { Text("Tên hiển thị Server trong MineHost", fontSize = 12.sp) },
+                    placeholder = { Text("Ví dụ: Sinh Tồn 56 Mod Cùng Bạn Bè", fontSize = 12.sp) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -218,8 +221,8 @@ fun ServerIconScreen(vm: McViewModel, onBack: () -> Unit) {
                 OutlinedTextField(
                     value = motdText,
                     onValueChange = { motdText = it },
-                    label = { Text("Mô tả Server trong game (MOTD)", fontSize = 11.sp) },
-                    placeholder = { Text("Chào mừng đến với thế giới Minecraft!", fontSize = 11.sp) },
+                    label = { Text("Mô tả Server trong game (MOTD)", fontSize = 12.sp) },
+                    placeholder = { Text("Chào mừng đến với thế giới Minecraft!", fontSize = 12.sp) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -227,24 +230,26 @@ fun ServerIconScreen(vm: McViewModel, onBack: () -> Unit) {
                 Button(
                     onClick = { vm.renameAndDescribeActiveServer(serverDisplayName, motdText) },
                     enabled = activeCore != null && serverDisplayName.isNotBlank(),
-                    colors = ButtonDefaults.buttonColors(containerColor = if (isNameAndMotdSaved) Mint else Indigo),
-                    shape = McShape.ControlCompact,
-                    modifier = Modifier.fillMaxWidth()
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = if (isNameAndMotdSaved) semantic.success else Indigo,
+                        contentColor = if (isNameAndMotdSaved) semantic.onSuccess else MaterialTheme.colorScheme.onPrimary
+                    ),
+                    shape = McShape.Control,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                 ) {
                     Text(
-                        if (isNameAndMotdSaved) "✅ Đã Lưu Tên Hiển Thị & Mô Tả MOTD" else "💾 Lưu Tên Hiển Thị & Mô Tả MOTD",
-                        color = Color.White,
+                        if (isNameAndMotdSaved) "Đã Lưu Tên Hiển Thị & Mô Tả MOTD" else "Lưu Tên Hiển Thị & Mô Tả MOTD",
                         fontWeight = FontWeight.Bold
                     )
                 }
             }
 
             // 3. Chọn từ 8 Biểu Tượng Pixel Art Minecraft có sẵn hoặc Ảnh từ Điện Thoại
-            McCard(title = "🖼️ Chọn Ảnh Đại Diện Server (Tự chuẩn hóa 64×64 PNG)") {
+            McCard(title = "Chọn Ảnh Đại Diện Server (Tự chuẩn hóa 64×64 PNG)") {
                 Text(
-                    "Chạm vào một biểu tượng Minecraft bên dưới để đặt làm `server-icon.png` (64×64) ngay lập tức, hoặc chọn ảnh bất kỳ từ thư viện điện thoại (ứng dụng sẽ tự động cắt vuông và thu phóng chuẩn 64×64 PNG):",
+                    "Chạm vào một biểu tượng Minecraft bên dưới để đặt làm server-icon.png (64×64) ngay lập tức, hoặc chọn ảnh bất kỳ từ thư viện điện thoại (ứng dụng sẽ tự động cắt vuông và thu phóng chuẩn 64×64 PNG):",
                     color = Muted,
-                    fontSize = 11.sp,
+                    fontSize = 12.sp,
                     lineHeight = 16.sp
                 )
                 Spacer(Modifier.height(10.dp))
@@ -257,9 +262,10 @@ fun ServerIconScreen(vm: McViewModel, onBack: () -> Unit) {
                         val isChosen = selectedArtKind == kind
                         Row(
                             modifier = Modifier
-                                .clip(RoundedCornerShape(10.dp))
+                                .heightIn(min = 48.dp)
+                                .clip(McShape.Control)
                                 .background(if (isChosen) Mint.copy(alpha = 0.16f) else FieldGray)
-                                .border(1.5.dp, if (isChosen) Mint else Indigo.copy(alpha = 0.3f), RoundedCornerShape(10.dp))
+                                .border(1.5.dp, if (isChosen) Mint else Indigo.copy(alpha = 0.3f), McShape.Control)
                                 .clickable {
                                     selectedArtKind = kind
                                     vm.setServerIconFromMinecraftArt(kind)
@@ -271,14 +277,14 @@ fun ServerIconScreen(vm: McViewModel, onBack: () -> Unit) {
                             Spacer(Modifier.width(8.dp))
                             Column {
                                 Text(
-                                    if (isChosen) "✅ ${kind.titleVi}" else kind.titleVi,
-                                    fontSize = 11.sp,
+                                    if (isChosen) "Đang chọn · ${kind.titleVi}" else kind.titleVi,
+                                    fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = if (isChosen) Mint else MaterialTheme.colorScheme.onSurface
                                 )
                                 Text(
                                     if (isChosen) "Đang dùng Icon này" else kind.subtitleVi,
-                                    fontSize = 9.sp,
+                                    fontSize = 12.sp,
                                     color = if (isChosen) Mint else Muted
                                 )
                             }
@@ -289,16 +295,16 @@ fun ServerIconScreen(vm: McViewModel, onBack: () -> Unit) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Button(
                         onClick = { launcher.launch("image/*") },
-                        colors = ButtonDefaults.buttonColors(containerColor = Indigo),
-                        shape = McShape.ControlCompact,
-                        modifier = Modifier.weight(1f)
+                        colors = ButtonDefaults.buttonColors(containerColor = Indigo, contentColor = MaterialTheme.colorScheme.onPrimary),
+                        shape = McShape.Control,
+                        modifier = Modifier.weight(1f).heightIn(min = 48.dp)
                     ) {
-                        Text("📱 Chọn Ảnh Điện Thoại", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                        Text("Chọn Ảnh Điện Thoại", fontWeight = FontWeight.Bold, fontSize = 12.sp)
                     }
                     OutlinedButton(
                         onClick = vm::removeServerIcon,
-                        shape = McShape.ControlCompact,
-                        modifier = Modifier.weight(1f)
+                        shape = McShape.Control,
+                        modifier = Modifier.weight(1f).heightIn(min = 48.dp)
                     ) {
                         Text(stringResource(R.string.ui_server_icon_reset), color = Coral, fontSize = 12.sp)
                     }

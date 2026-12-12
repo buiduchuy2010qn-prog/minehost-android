@@ -14,24 +14,27 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.outlined.Refresh
-import androidx.compose.material.icons.outlined.SwapHoriz
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -70,6 +73,7 @@ import com.mineserve.mobile.ui.theme.McShape
 import com.mineserve.mobile.ui.theme.Mint
 import com.mineserve.mobile.ui.theme.MintSoft
 import com.mineserve.mobile.ui.theme.Muted
+import com.mineserve.mobile.ui.theme.mineHostColors
 
 data class SelectedInventorySlot(
     val section: InventorySection,
@@ -122,21 +126,21 @@ fun PlayerInventoryTabContent(
                     }
                     Box(
                         modifier = Modifier
-                            .clip(RoundedCornerShape(4.dp))
+                            .clip(McShape.Chip)
                             .background(if (editionBadge == "BEDROCK") MintSoft else Indigo.copy(alpha = 0.15f))
                             .padding(horizontal = 6.dp, vertical = 2.dp)
                     ) {
                         Text(
                             editionBadge,
                             color = if (editionBadge == "BEDROCK") Mint else Indigo,
-                            fontSize = 9.sp,
+                            fontSize = 12.sp,
                             fontWeight = FontWeight.ExtraBold
                         )
                     }
                     Spacer(Modifier.width(6.dp))
                     Text(
                         text = snapshot?.sourceMode?.labelVi ?: support.summaryVi,
-                        fontSize = 11.sp,
+                        fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
                         color = Indigo,
                         maxLines = 2,
@@ -146,24 +150,24 @@ fun PlayerInventoryTabContent(
                 val effUuid = snapshot?.playerUuid ?: playerUuid
                 val effXuid = snapshot?.playerXuid ?: playerXuid
                 if (!effUuid.isNullOrBlank()) {
-                    Text("UUID: $effUuid", color = Muted, fontSize = 9.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text("UUID: $effUuid", color = Muted, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 if (!effXuid.isNullOrBlank()) {
-                    Text("XUID (Xbox/Floodgate): $effXuid", color = Muted, fontSize = 9.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text("XUID (Xbox/Floodgate): $effXuid", color = Muted, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 if (snapshot != null) {
                     Text(
                         "Cập nhật lúc: ${snapshot.capturedAtText} • Đang chứa ${snapshot.totalOccupiedSlots}/41 ô",
                         color = Muted,
-                        fontSize = 10.sp
+                        fontSize = 12.sp
                     )
                     val notice = snapshot.statusNoticeVi
                     if (!notice.isNullOrBlank()) {
                         Text(
                             notice,
                             color = Muted,
-                            fontSize = 9.sp,
-                            lineHeight = 12.sp
+                            fontSize = 12.sp,
+                            lineHeight = 16.sp
                         )
                     }
                 }
@@ -175,7 +179,7 @@ fun PlayerInventoryTabContent(
                 if (isLoading || isMutating) {
                     CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp, color = Indigo)
                 } else {
-                    Icon(Icons.Outlined.Refresh, contentDescription = "Làm mới túi đồ", tint = Indigo)
+                    Icon(Icons.Rounded.Refresh, contentDescription = "Làm mới túi đồ", tint = Indigo)
                 }
             }
         }
@@ -190,14 +194,14 @@ fun PlayerInventoryTabContent(
                 OutlinedButton(
                     onClick = onForceSaveAndRefresh ?: onRefresh,
                     enabled = !isLoading && !isMutating,
-                    shape = McShape.ControlCompact,
-                    contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 4.dp),
-                    modifier = Modifier.weight(1f).height(32.dp)
+                    shape = McShape.Control,
+                    contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+                    modifier = Modifier.weight(1f).heightIn(min = 44.dp)
                 ) {
                     Text(
-                        "💾 Lưu & Đồng bộ túi đồ",
+                        "Lưu & Đồng bộ túi đồ",
                         color = Indigo,
-                        fontSize = 10.sp,
+                        fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -207,15 +211,17 @@ fun PlayerInventoryTabContent(
                     Button(
                         onClick = { onEquipStarterKit(true) },
                         enabled = !isLoading && !isMutating,
-                        colors = ButtonDefaults.buttonColors(containerColor = Indigo),
-                        shape = McShape.ControlCompact,
-                        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 4.dp),
-                        modifier = Modifier.weight(1f).height(32.dp)
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            contentColor = MaterialTheme.colorScheme.onPrimary
+                        ),
+                        shape = McShape.Control,
+                        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+                        modifier = Modifier.weight(1f).heightIn(min = 44.dp)
                     ) {
                         Text(
-                            "💎 Trang bị Bộ Netherite",
-                            color = Color.White,
-                            fontSize = 10.sp,
+                            "Trang bị Bộ Netherite",
+                            fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
@@ -236,9 +242,9 @@ fun PlayerInventoryTabContent(
                     .padding(8.dp)
             ) {
                 Text(
-                    "⚠️ ${snapshot.staleReason}",
+                    snapshot.staleReason,
                     color = Coral,
-                    fontSize = 10.sp,
+                    fontSize = 12.sp,
                     fontWeight = FontWeight.SemiBold
                 )
             }
@@ -249,14 +255,14 @@ fun PlayerInventoryTabContent(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(8.dp))
+                    .clip(McShape.Control)
                     .background(CoralSoft)
                     .padding(10.dp)
             ) {
                 Column {
-                    Text("❌ Không thể đọc/cập nhật túi đồ", color = Coral, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    Text("Không thể đọc/cập nhật túi đồ", color = Coral, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height(2.dp))
-                    Text(errorMessage, color = Coral, fontSize = 10.sp)
+                    Text(errorMessage, color = Coral, fontSize = 12.sp)
                 }
             }
         }
@@ -267,14 +273,14 @@ fun PlayerInventoryTabContent(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(10.dp))
+                    .clip(McShape.Control)
                     .background(CoralSoft)
                     .padding(12.dp)
             ) {
                 Column {
-                    Text("🚫 Chưa hỗ trợ túi đồ trên ${support.core.displayName}", color = Coral, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                    Text("Chưa hỗ trợ túi đồ trên ${support.core.displayName}", color = Coral, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                     Spacer(Modifier.height(4.dp))
-                    Text(support.limitationsVi, color = Muted, fontSize = 11.sp)
+                    Text(support.limitationsVi, color = Muted, fontSize = 12.sp)
                 }
             }
             return@Column
@@ -292,13 +298,17 @@ fun PlayerInventoryTabContent(
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         CircularProgressIndicator(modifier = Modifier.size(26.dp), strokeWidth = 2.5.dp, color = Indigo)
                         Spacer(Modifier.height(8.dp))
-                        Text("Đang đọc dữ liệu túi đồ thật từ Server...", color = Muted, fontSize = 11.sp)
+                        Text("Đang đọc dữ liệu túi đồ thật từ Server...", color = Muted, fontSize = 12.sp)
                     }
                 } else {
-                    OutlinedButton(onClick = onRefresh, shape = McShape.ControlCompact) {
-                        Icon(Icons.Outlined.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
+                    OutlinedButton(
+                        onClick = onRefresh,
+                        shape = McShape.Control,
+                        modifier = Modifier.heightIn(min = 44.dp)
+                    ) {
+                        Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("Tải túi đồ của $playerName", fontSize = 11.sp)
+                        Text("Tải túi đồ của $playerName", fontSize = 12.sp)
                     }
                 }
             }
@@ -311,22 +321,25 @@ fun PlayerInventoryTabContent(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(8.dp))
+                    .clip(McShape.Control)
                     .background(MintSoft)
                     .padding(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(Icons.Outlined.SwapHoriz, contentDescription = null, tint = Mint, modifier = Modifier.size(16.dp))
+                Icon(Icons.Rounded.SwapHoriz, contentDescription = null, tint = Mint, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(6.dp))
                 Text(
                     "Đang chọn chuyển từ ${InventoryItemStack.slotLabelVi(src.section, src.slot)}. Hãy chạm vào 1 ô bất kỳ bên dưới để chuyển/hoán đổi!",
                     color = Mint,
-                    fontSize = 10.sp,
+                    fontSize = 12.sp,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.weight(1f)
                 )
-                TextButton(onClick = { pendingMoveSource = null }) {
-                    Text("Hủy", color = Coral, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                TextButton(
+                    onClick = { pendingMoveSource = null },
+                    modifier = Modifier.heightIn(min = 44.dp)
+                ) {
+                    Text("Hủy", color = Coral, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 }
             }
         }
@@ -346,17 +359,17 @@ fun PlayerInventoryTabContent(
 
         // ── 3. Hàng Trang bị Giáp (4 ô) + Tay phụ Offhand (1 ô) ──
         Text(
-            "🛡️ Giáp & Tay phụ • Ô Hotbar đang cầm: #${snapshot.selectedHotbarSlot + 1}",
+            "Giáp & Tay phụ • Ô Hotbar đang cầm: #${snapshot.selectedHotbarSlot + 1}",
             color = Indigo,
-            fontSize = 11.sp,
+            fontSize = 12.sp,
             fontWeight = FontWeight.SemiBold
         )
         Spacer(Modifier.height(4.dp))
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(8.dp))
-                .background(Color(0xFF1E222D))
+                .clip(McShape.Control)
+                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                 .padding(8.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
@@ -382,7 +395,7 @@ fun PlayerInventoryTabContent(
             }
             if (snapshot.offhandSupported) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Tay phụ", color = Color(0xFF94A3B8), fontSize = 9.sp, modifier = Modifier.padding(end = 4.dp))
+                    Text("Tay phụ", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp, modifier = Modifier.padding(end = 4.dp))
                     MinecraftInventorySlotBox(
                         item = snapshot.offhand,
                         placeholderLabel = "Khiên",
@@ -400,17 +413,17 @@ fun PlayerInventoryTabContent(
 
         // ── 4. Lưới Túi đồ chính (27 ô: 3 hàng x 9 cột, slot 9..35) + Thanh Hotbar (9 ô: slot 0..8) ──
         Text(
-            "🎒 Túi đồ chính (27 ô) & Thanh công cụ Hotbar (9 ô)",
+            "Túi đồ chính (27 ô) & Thanh công cụ Hotbar (9 ô)",
             color = Indigo,
-            fontSize = 11.sp,
+            fontSize = 12.sp,
             fontWeight = FontWeight.SemiBold
         )
         Spacer(Modifier.height(4.dp))
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(8.dp))
-                .background(Color(0xFF1E222D))
+                .clip(McShape.Control)
+                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                 .padding(6.dp),
             verticalArrangement = Arrangement.spacedBy(3.dp)
         ) {
@@ -466,23 +479,23 @@ fun PlayerInventoryTabContent(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(Color(0xFF261C35))
+                    .clip(McShape.Control)
+                    .background(MaterialTheme.colorScheme.tertiaryContainer)
                     .clickable { showEnderChest = !showEnderChest }
                     .padding(horizontal = 10.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    "🟣 Rương Ender (${snapshot.enderOccupiedSlots}/27 ô có vật phẩm)",
-                    color = Color(0xFFD8B4FE),
-                    fontSize = 11.sp,
+                    "Rương Ender (${snapshot.enderOccupiedSlots}/27 ô có vật phẩm)",
+                    color = MaterialTheme.colorScheme.onTertiaryContainer,
+                    fontSize = 12.sp,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.weight(1f)
                 )
                 Text(
-                    if (showEnderChest) "Thu gọn ▲" else "Mở rương ▼",
-                    color = Color(0xFFC084FC),
-                    fontSize = 10.sp,
+                    if (showEnderChest) "Thu gọn" else "Mở rương",
+                    color = MaterialTheme.colorScheme.tertiary,
+                    fontSize = 12.sp,
                     fontWeight = FontWeight.SemiBold
                 )
             }
@@ -491,8 +504,8 @@ fun PlayerInventoryTabContent(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(Color(0xFF1F162B))
+                        .clip(McShape.Control)
+                        .background(MaterialTheme.colorScheme.surfaceContainer)
                         .padding(6.dp),
                     verticalArrangement = Arrangement.spacedBy(3.dp)
                 ) {
@@ -590,6 +603,7 @@ fun PlayerInventoryTabContent(
     if (showClearSlotConfirm && activeSel != null) {
         val existingItem = snapshot?.itemAt(activeSel.section, activeSel.slot)
         AlertDialog(
+            shape = McShape.Dialog,
             onDismissRequest = { showClearSlotConfirm = false },
             title = { Text("Xác nhận xóa vật phẩm?", fontWeight = FontWeight.Bold, fontSize = 15.sp) },
             text = {
@@ -628,18 +642,20 @@ private fun MinecraftInventorySlotBox(
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
+    val scheme = MaterialTheme.colorScheme
+    val semantic = MaterialTheme.mineHostColors
     val bgColor = when {
-        isMoveSource -> Color(0xFF065F46)
-        isSelected -> Color(0xFF334155)
-        item != null -> Color(0xFF2B303C)
-        else -> Color(0xFF161922)
+        isMoveSource -> semantic.successContainer
+        isSelected -> scheme.primaryContainer
+        item != null -> scheme.surfaceContainerHighest
+        else -> scheme.surfaceContainerLow
     }
     val borderColor = when {
-        isMoveSource -> Mint
-        isSelected -> Color(0xFF38BDF8)
-        isActiveHotbarSlot -> Color(0xFFFACC15)
-        item?.enchantments?.isNotEmpty() == true -> Color(0xFFA855F7)
-        else -> Color(0xFF3F4756)
+        isMoveSource -> semantic.success
+        isSelected -> scheme.primary
+        isActiveHotbarSlot -> semantic.warning
+        item?.enchantments?.isNotEmpty() == true -> scheme.tertiary
+        else -> scheme.outlineVariant
     }
     val borderWidth = if (isSelected || isActiveHotbarSlot || isMoveSource) 1.8.dp else 1.dp
 
@@ -655,7 +671,7 @@ private fun MinecraftInventorySlotBox(
         if (item == null) {
             Text(
                 text = placeholderLabel,
-                color = Color(0xFF475569),
+                color = scheme.onSurfaceVariant.copy(alpha = 0.72f),
                 fontSize = 7.sp,
                 fontFamily = FontFamily.Monospace
             )
@@ -669,19 +685,20 @@ private fun MinecraftInventorySlotBox(
             )
             // Chỉ báo vật phẩm có Phù phép (Enchanted)
             if (item.enchantments.isNotEmpty()) {
-                Text(
-                    text = "✨",
-                    fontSize = 6.sp,
+                Box(
                     modifier = Modifier
                         .align(Alignment.TopStart)
-                        .padding(1.dp)
+                        .padding(2.dp)
+                        .size(5.dp)
+                        .clip(CircleShape)
+                        .background(scheme.tertiary)
                 )
             }
             // Số lượng vật phẩm ở góc dưới phải
             if (item.count > 1) {
                 Text(
                     text = item.count.toString(),
-                    color = Color.White,
+                    color = scheme.onSurface,
                     fontSize = 8.sp,
                     fontWeight = FontWeight.ExtraBold,
                     fontFamily = FontFamily.Monospace,
@@ -694,9 +711,9 @@ private fun MinecraftInventorySlotBox(
             val dur = item.durabilityFraction
             if (dur != null && dur < 1.0f) {
                 val barColor = when {
-                    dur > 0.5f -> Color(0xFF22C55E)
-                    dur > 0.2f -> Color(0xFFEAB308)
-                    else -> Color(0xFFEF4444)
+                    dur > 0.5f -> semantic.success
+                    dur > 0.2f -> semantic.warning
+                    else -> scheme.error
                 }
                 Box(
                     modifier = Modifier
@@ -704,7 +721,7 @@ private fun MinecraftInventorySlotBox(
                         .padding(horizontal = 2.dp, vertical = 1.dp)
                         .fillMaxWidth()
                         .height(2.dp)
-                        .background(Color(0xFF0F172A))
+                        .background(scheme.surfaceContainerLowest.copy(alpha = 0.85f))
                 ) {
                     Box(
                         modifier = Modifier
@@ -898,26 +915,29 @@ private fun SelectedSlotDetailCard(
             .padding(10.dp)
     ) {
         Text(
-            text = "📍 ${InventoryItemStack.slotLabelVi(section, slot)}",
+            text = InventoryItemStack.slotLabelVi(section, slot),
             color = Indigo,
-            fontSize = 11.sp,
+            fontSize = 12.sp,
             fontWeight = FontWeight.ExtraBold
         )
         Spacer(Modifier.height(4.dp))
 
         if (item == null) {
-            Text("Ô này hiện đang trống.", color = Muted, fontSize = 11.sp)
+            Text("Ô này hiện đang trống.", color = Muted, fontSize = 12.sp)
             if (canEdit) {
                 Spacer(Modifier.height(8.dp))
                 Button(
                     onClick = onOpenSetItem,
-                    shape = McShape.ControlCompact,
-                    colors = ButtonDefaults.buttonColors(containerColor = Indigo),
-                    modifier = Modifier.fillMaxWidth()
+                    shape = McShape.Control,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary
+                    ),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp)
                 ) {
-                    Icon(Icons.Outlined.Add, contentDescription = null, tint = Color.White, modifier = Modifier.size(15.dp))
+                    Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("Thêm / Đặt vật phẩm vào ô này", color = Color.White, fontSize = 11.sp)
+                    Text("Thêm / Đặt vật phẩm vào ô này", fontSize = 12.sp)
                 }
             }
         } else {
@@ -925,8 +945,8 @@ private fun SelectedSlotDetailCard(
                 Box(
                     modifier = Modifier
                         .size(34.dp)
-                        .clip(RoundedCornerShape(6.dp))
-                        .background(Color(0xFF1E222D))
+                        .clip(McShape.Control)
+                        .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                         .padding(4.dp)
                 ) {
                     MinecraftItemPixelIcon(
@@ -945,7 +965,7 @@ private fun SelectedSlotDetailCard(
                     Text(
                         text = "ID: ${item.id}",
                         color = Muted,
-                        fontSize = 10.sp,
+                        fontSize = 12.sp,
                         fontFamily = FontFamily.Monospace
                     )
                 }
@@ -953,7 +973,7 @@ private fun SelectedSlotDetailCard(
 
             if (!item.customName.isNullOrBlank()) {
                 Spacer(Modifier.height(4.dp))
-                Text("🏷️ Tên tùy chỉnh: ${item.customName}", fontSize = 10.sp, color = Indigo)
+                Text("Tên tùy chỉnh: ${item.customName}", fontSize = 12.sp, color = Indigo)
             }
 
             val maxDur = item.resolvedMaxDamage
@@ -961,36 +981,36 @@ private fun SelectedSlotDetailCard(
                 val remaining = (maxDur - item.damage).coerceIn(0, maxDur)
                 Spacer(Modifier.height(2.dp))
                 Text(
-                    "🔨 Độ bền: $remaining / $maxDur (Hao mòn: ${item.damage})${if (item.unbreakable) " • Không thể vỡ (Unbreakable)" else ""}",
-                    fontSize = 10.sp,
+                    "Độ bền: $remaining / $maxDur (Hao mòn: ${item.damage})${if (item.unbreakable) " • Không thể vỡ (Unbreakable)" else ""}",
+                    fontSize = 12.sp,
                     color = Muted
                 )
             } else if (item.unbreakable) {
                 Spacer(Modifier.height(2.dp))
-                Text("🛡️ Không thể vỡ (Unbreakable)", fontSize = 10.sp, color = Mint)
+                Text("Không thể vỡ (Unbreakable)", fontSize = 12.sp, color = Mint)
             }
 
             if (item.enchantments.isNotEmpty()) {
                 Spacer(Modifier.height(4.dp))
-                Text("✨ Phù phép (Enchantments):", fontSize = 10.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF7C3AED))
+                Text("Phù phép (Enchantments):", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.tertiary)
                 item.enchantments.forEach { ench ->
-                    Text("  • ${ench.displayNameVi} (${ench.id})", fontSize = 10.sp, color = Color(0xFF6D28D9))
+                    Text("  • ${ench.displayNameVi} (${ench.id})", fontSize = 12.sp, color = MaterialTheme.colorScheme.tertiary)
                 }
             }
 
             if (item.lore.isNotEmpty()) {
                 Spacer(Modifier.height(4.dp))
-                Text("📜 Mô tả (Lore):", fontSize = 10.sp, fontWeight = FontWeight.SemiBold, color = Muted)
+                Text("Mô tả (Lore):", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Muted)
                 item.lore.forEach { line ->
-                    Text("  \"$line\"", fontSize = 10.sp, color = Muted)
+                    Text("  \"$line\"", fontSize = 12.sp, color = Muted)
                 }
             }
 
             if (item.extraMetadata.isNotEmpty() || item.rawNbtCompoundBase64 != null || item.rawSnbtMetadata != null) {
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    "🔒 Metadata / NBT gốc của vật phẩm được bảo toàn khi chuyển ô hoặc sửa số lượng.",
-                    fontSize = 9.sp,
+                    "Metadata / NBT gốc của vật phẩm được bảo toàn khi chuyển ô hoặc sửa số lượng.",
+                    fontSize = 12.sp,
                     color = Mint
                 )
             }
@@ -1003,39 +1023,39 @@ private fun SelectedSlotDetailCard(
                 ) {
                     OutlinedButton(
                         onClick = onStartMove,
-                        shape = McShape.ControlCompact,
-                        modifier = Modifier.weight(1f)
+                        shape = McShape.Control,
+                        modifier = Modifier.weight(1f).heightIn(min = 44.dp)
                     ) {
-                        Text("⇄ Chuyển ô", fontSize = 10.sp, color = Indigo)
+                        Text("Chuyển ô", fontSize = 12.sp, color = Indigo)
                     }
                     OutlinedButton(
                         onClick = onOpenChangeCount,
-                        shape = McShape.ControlCompact,
-                        modifier = Modifier.weight(1f)
+                        shape = McShape.Control,
+                        modifier = Modifier.weight(1f).heightIn(min = 44.dp)
                     ) {
-                        Text("🔢 Số lượng", fontSize = 10.sp, color = Indigo)
+                        Text("Số lượng", fontSize = 12.sp, color = Indigo)
                     }
                 }
-                Spacer(Modifier.height(4.dp))
+                Spacer(Modifier.height(6.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     OutlinedButton(
                         onClick = onOpenSetItem,
-                        shape = McShape.ControlCompact,
-                        modifier = Modifier.weight(1f)
+                        shape = McShape.Control,
+                        modifier = Modifier.weight(1f).heightIn(min = 44.dp)
                     ) {
-                        Text("✏️ Đổi vật phẩm", fontSize = 10.sp, color = Indigo)
+                        Text("Đổi vật phẩm", fontSize = 12.sp, color = Indigo)
                     }
                     OutlinedButton(
                         onClick = onOpenClearConfirm,
-                        shape = McShape.ControlCompact,
-                        modifier = Modifier.weight(1f)
+                        shape = McShape.Control,
+                        modifier = Modifier.weight(1f).heightIn(min = 44.dp)
                     ) {
-                        Icon(Icons.Outlined.Delete, contentDescription = null, tint = Coral, modifier = Modifier.size(13.dp))
-                        Spacer(Modifier.width(3.dp))
-                        Text("Xóa ô", fontSize = 10.sp, color = Coral)
+                        Icon(Icons.Rounded.Delete, contentDescription = null, tint = Coral, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(4.dp))
+                        Text("Xóa ô", fontSize = 12.sp, color = Coral)
                     }
                 }
             }
@@ -1044,9 +1064,9 @@ private fun SelectedSlotDetailCard(
         if (!canEdit && !editDisabledReason.isNullOrBlank()) {
             Spacer(Modifier.height(6.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Outlined.Info, contentDescription = null, tint = Muted, modifier = Modifier.size(13.dp))
+                Icon(Icons.Rounded.Info, contentDescription = null, tint = Muted, modifier = Modifier.size(15.dp))
                 Spacer(Modifier.width(4.dp))
-                Text(editDisabledReason, color = Muted, fontSize = 9.sp)
+                Text(editDisabledReason, color = Muted, fontSize = 12.sp)
             }
         }
     }
@@ -1073,6 +1093,7 @@ private fun SetSlotItemDialog(
     }
 
     AlertDialog(
+        shape = McShape.Dialog,
         onDismissRequest = onDismiss,
         title = { Text("Đặt vật phẩm • $slotLabel", fontWeight = FontWeight.Bold, fontSize = 14.sp) },
         text = {
@@ -1125,8 +1146,8 @@ private fun SetSlotItemDialog(
                             }
                             Spacer(Modifier.width(8.dp))
                             Column(modifier = Modifier.weight(1f)) {
-                                Text(opt.nameVi, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
-                                Text(opt.id, fontSize = 9.sp, color = Muted, fontFamily = FontFamily.Monospace)
+                                Text(opt.nameVi, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                                Text(opt.id, fontSize = 12.sp, color = Muted, fontFamily = FontFamily.Monospace)
                             }
                         }
                     }
@@ -1157,11 +1178,12 @@ private fun ChangeItemCountDialog(
 ) {
     var count by remember { mutableStateOf(item.count.coerceIn(1, 64)) }
     AlertDialog(
+        shape = McShape.Dialog,
         onDismissRequest = onDismiss,
         title = { Text("Số lượng • ${item.displayNameVi}", fontWeight = FontWeight.Bold, fontSize = 14.sp) },
         text = {
             Column(modifier = Modifier.fillMaxWidth()) {
-                Text(slotLabel, color = Muted, fontSize = 11.sp)
+                Text(slotLabel, color = Muted, fontSize = 12.sp)
                 Spacer(Modifier.height(10.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),

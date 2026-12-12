@@ -46,17 +46,21 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.outlined.ContentCopy
-import androidx.compose.material.icons.outlined.ExpandLess
-import androidx.compose.material.icons.outlined.ExpandMore
-import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.outlined.Public
-import androidx.compose.material.icons.outlined.Refresh
-import androidx.compose.material.icons.outlined.WarningAmber
 import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Dns
+import androidx.compose.material.icons.rounded.ErrorOutline
+import androidx.compose.material.icons.rounded.ExpandLess
+import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Public
+import androidx.compose.material.icons.rounded.RadioButtonChecked
+import androidx.compose.material.icons.rounded.RadioButtonUnchecked
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -109,12 +113,15 @@ import com.mineserve.mobile.data.ProotDistro
 import com.mineserve.mobile.data.ServerState
 import com.mineserve.mobile.data.StepStatus
 import kotlinx.coroutines.delay
+import com.mineserve.mobile.ui.components.stripLeadingDecorEmoji
 import com.mineserve.mobile.ui.theme.Coral
 import com.mineserve.mobile.ui.theme.FieldBg
 import com.mineserve.mobile.ui.theme.FieldGray
 import com.mineserve.mobile.ui.theme.IndigoSoft
+import com.mineserve.mobile.ui.theme.JetBrainsMonoFamily
 import com.mineserve.mobile.ui.theme.LightIndigo
 import com.mineserve.mobile.ui.theme.LightIndigoDark
+import com.mineserve.mobile.ui.theme.LocalReducedMotion
 import com.mineserve.mobile.ui.theme.McIcon
 import com.mineserve.mobile.ui.theme.McShape
 import com.mineserve.mobile.ui.theme.McSpacing
@@ -122,6 +129,7 @@ import com.mineserve.mobile.ui.theme.Mint
 import com.mineserve.mobile.ui.theme.MintBright
 import com.mineserve.mobile.ui.theme.MintSoft
 import com.mineserve.mobile.ui.theme.Muted
+import com.mineserve.mobile.ui.theme.ObsidianSemanticColors
 
 /**
  * 顶部 Header：参考界面 eyebrow + h1。
@@ -291,7 +299,7 @@ fun HeroBlock(
                             .clip(CircleShape)
                             .background(
                                 when {
-                                    isStarting -> Color(0xFFFFA726)
+                                    isStarting -> ObsidianSemanticColors.warning
                                     state.isRunning -> MintBright
                                     else -> Color.White.copy(alpha = 0.5f)
                                 }
@@ -331,7 +339,7 @@ fun HeroBlock(
                             modifier = Modifier.size(McIcon.TouchCompact)
                         ) {
                             Icon(
-                                imageVector = Icons.Outlined.Refresh,
+                                imageVector = Icons.Rounded.Refresh,
                                 contentDescription = stringResource(R.string.hero_refresh),
                                 tint = Color.White.copy(alpha = 0.85f),
                                 modifier = Modifier.size(McIcon.Action)
@@ -383,7 +391,7 @@ fun HeroBlock(
                 Spacer(Modifier.height(6.dp))
                 Text(
                     stringResource(R.string.hero_online_mode_warning),
-                    color = Color(0xFFFF8A80),
+                    color = ObsidianSemanticColors.terminalError,
                     fontSize = 14.sp
                 )
             }
@@ -391,7 +399,7 @@ fun HeroBlock(
                 Spacer(Modifier.height(6.dp))
                 Text(
                     stringResource(R.string.hero_whitelist_on),
-                    color = Color(0xFFFFD180),
+                    color = ObsidianSemanticColors.onWarningContainer,
                     fontSize = 14.sp
                 )
             }
@@ -401,7 +409,7 @@ fun HeroBlock(
                 LinearProgressIndicator(
                     progress = { state.startupPhase.progress },
                     modifier = Modifier.fillMaxWidth(),
-                    color = Color(0xFFFFC857),
+                    color = ObsidianSemanticColors.warning,
                     trackColor = Color.White.copy(alpha = 0.2f)
                 )
                 Spacer(Modifier.height(5.dp))
@@ -868,10 +876,10 @@ fun StepRow(
             },
         verticalAlignment = Alignment.CenterVertically
     ) {
-        val (bg, fg, text) = when (status) {
-            StepStatus.Done -> Triple(MintSoft, MaterialTheme.colorScheme.onSecondaryContainer, "✓")
-            StepStatus.Active -> Triple(IndigoSoft, MaterialTheme.colorScheme.onPrimaryContainer, "•")
-            StepStatus.Wait -> Triple(FieldGray, Muted, "○")
+        val (bg, fg, icon) = when (status) {
+            StepStatus.Done -> Triple(MintSoft, MaterialTheme.colorScheme.onSecondaryContainer, Icons.Rounded.Check)
+            StepStatus.Active -> Triple(IndigoSoft, MaterialTheme.colorScheme.onPrimaryContainer, Icons.Rounded.RadioButtonChecked)
+            StepStatus.Wait -> Triple(FieldGray, Muted, Icons.Rounded.RadioButtonUnchecked)
         }
         Box(
             modifier = Modifier
@@ -880,7 +888,7 @@ fun StepRow(
                 .background(bg),
             contentAlignment = Alignment.Center
         ) {
-            Text(text, color = fg, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            Icon(icon, contentDescription = null, tint = fg, modifier = Modifier.size(14.dp))
         }
         Spacer(Modifier.size(10.dp))
         Text(
@@ -1074,7 +1082,7 @@ fun AddressCopyRow(
     label: String,
     value: String,
     onCopy: () -> Unit,
-    icon: ImageVector = Icons.Outlined.Public,
+    icon: ImageVector = Icons.Rounded.Public,
     accent: Color = MaterialTheme.colorScheme.primary,
     containerColor: Color = FieldBg,
     borderColor: Color? = null
@@ -1099,17 +1107,17 @@ fun AddressCopyRow(
             Spacer(Modifier.height(2.dp))
             Text(
                 value,
-                fontSize = 16.sp,
+                fontSize = 15.sp,
                 fontWeight = FontWeight.Medium,
-                fontFamily = FontFamily.Monospace,
-                maxLines = 1,
+                fontFamily = JetBrainsMonoFamily,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
         }
         if (value.isNotBlank()) {
             IconButton(onClick = onCopy, modifier = Modifier.size(McIcon.Touch)) {
                 Icon(
-                    Icons.Outlined.ContentCopy,
+                    Icons.Rounded.ContentCopy,
                     contentDescription = stringResource(R.string.s388),
                     tint = accent,
                     modifier = Modifier.size(McIcon.Item)
@@ -1144,7 +1152,7 @@ fun StatLine(icon: ImageVector, text: String) {
  * 用来讲清「这个功能只在什么条件下有效」，避免用户在不支持的环境下反复尝试。
  */
 @Composable
-fun HintNote(text: String, icon: ImageVector = Icons.Outlined.Info) {
+fun HintNote(text: String, icon: ImageVector = Icons.Rounded.Info) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -1173,7 +1181,7 @@ fun WarnNote(text: String) {
             .padding(12.dp)
     ) {
         Icon(
-            Icons.Outlined.WarningAmber,
+            Icons.Rounded.WarningAmber,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onErrorContainer,
             modifier = Modifier.size(McIcon.Inline)
@@ -1290,7 +1298,7 @@ fun QqGroupDialog(onDismiss: () -> Unit) {
                     }
                     TextButton(onClick = { clipboard.setText(AnnotatedString(QQ_GROUP_NUMBER)) }) {
                         Icon(
-                            Icons.Outlined.ContentCopy,
+                            Icons.Rounded.ContentCopy,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(16.dp)
@@ -1366,7 +1374,7 @@ fun RuntimeGroupHeader(
         Icon(
             // 展开时朝上、折叠时朝下：箭头指向「点下去会发生什么」的相反方向是常态，
             // 但这里用「当前状态」语义更直观 —— 朝下代表内容被收起。
-            imageVector = if (expanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
+            imageVector = if (expanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.primary,
             modifier = Modifier.size(McIcon.Item)
@@ -1399,6 +1407,7 @@ fun SegmentedTabs(
 ) {
     if (options.isEmpty()) return
     val safeIndex = selectedIndex.coerceIn(0, options.lastIndex)
+    val reducedMotion = LocalReducedMotion.current
     val tabHeight = maxOf(48.dp, with(LocalDensity.current) { 36.sp.toDp() } + 12.dp)
     BoxWithConstraints(
         modifier = modifier
@@ -1412,7 +1421,7 @@ fun SegmentedTabs(
         val segmentWidth = maxWidth / options.size
         val highlightOffset by animateDpAsState(
             targetValue = segmentWidth * safeIndex,
-            animationSpec = tween(durationMillis = 240, easing = FastOutSlowInEasing),
+            animationSpec = tween(durationMillis = if (reducedMotion) 0 else 240, easing = FastOutSlowInEasing),
             label = "segmented-tabs-highlight"
         )
         Box(
@@ -1698,6 +1707,7 @@ fun SwipeableInstantSnackbarHost(
         val isError = data.visuals.message.contains("Lỗi", ignoreCase = true) ||
             data.visuals.message.contains("thất bại", ignoreCase = true) ||
             data.visuals.message.contains("⚠️")
+        val cleanMsg = stripLeadingDecorEmoji(data.visuals.message).ifBlank { data.visuals.message }
         val accentColor = if (isError) Coral else Mint
 
         Box(
@@ -1729,23 +1739,25 @@ fun SwipeableInstantSnackbarHost(
                             }
                         )
                     }
-                    .clip(RoundedCornerShape(18.dp))
-                    .background(Color(0xFF141E19).copy(alpha = 0.94f))
-                    .border(1.dp, accentColor.copy(alpha = 0.85f), RoundedCornerShape(18.dp))
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.96f))
+                    .border(1.dp, accentColor.copy(alpha = 0.72f), RoundedCornerShape(16.dp))
                     .clickable { data.dismiss() }
-                    .padding(horizontal = 11.dp, vertical = 7.dp)
+                    .padding(horizontal = 12.dp, vertical = 6.dp)
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    MinecraftPixelArtIcon(
-                        kind = if (isError) MinecraftArtKind.REDSTONE else MinecraftArtKind.GRASS,
-                        size = 16.dp
+                    Icon(
+                        imageVector = if (isError) Icons.Rounded.ErrorOutline else Icons.Rounded.CheckCircle,
+                        contentDescription = null,
+                        tint = accentColor,
+                        modifier = Modifier.size(18.dp)
                     )
                     Text(
-                        text = data.visuals.message,
-                        color = Color(0xFFF1F8F3),
+                        text = cleanMsg,
+                        color = MaterialTheme.colorScheme.onSurface,
                         style = MaterialTheme.typography.bodyMedium,
                         maxLines = 3,
                         overflow = TextOverflow.Ellipsis,
@@ -1755,7 +1767,12 @@ fun SwipeableInstantSnackbarHost(
                         onClick = { data.dismiss() },
                         modifier = Modifier.size(McIcon.Touch)
                     ) {
-                        Text("✕", color = accentColor, fontSize = 18.sp)
+                        Icon(
+                            imageVector = Icons.Rounded.Close,
+                            contentDescription = "Đóng thông báo",
+                            tint = accentColor,
+                            modifier = Modifier.size(18.dp)
+                        )
                     }
                 }
             }

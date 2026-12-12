@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -18,17 +19,17 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.Archive
-import androidx.compose.material.icons.outlined.Campaign
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material.icons.outlined.PlayArrow
-import androidx.compose.material.icons.outlined.PowerSettingsNew
-import androidx.compose.material.icons.outlined.RestartAlt
-import androidx.compose.material.icons.outlined.Schedule
-import androidx.compose.material.icons.outlined.Terminal
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Archive
+import androidx.compose.material.icons.rounded.Campaign
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.PowerSettingsNew
+import androidx.compose.material.icons.rounded.RestartAlt
+import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material.icons.rounded.Terminal
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -76,6 +77,7 @@ import com.mineserve.mobile.ui.theme.McShape
 import com.mineserve.mobile.ui.theme.McSpacing
 import com.mineserve.mobile.ui.theme.Mint
 import com.mineserve.mobile.ui.theme.Muted
+import com.mineserve.mobile.ui.theme.mineHostColors
 import java.util.Calendar
 import java.util.Locale
 import java.util.UUID
@@ -109,29 +111,30 @@ fun AutomationScreen(vm: McViewModel, onBack: () -> Unit) {
             )
 
             // NÂNG CẤP 3: HẸN GIỜ TỰ ĐỘNG HÓA SERVER 1 CHẠM (AUTO-BACKUP, AUTO-RESTART COUNTDOWN & AUTO-BROADCAST)
-            McCard(title = "⚡ Bật Nhanh Lịch Tự Động Hóa & Đếm Ngược Restart 1 Chạm") {
+            val semantic = MaterialTheme.mineHostColors
+            McCard(title = "Bật Nhanh Lịch Tự Động Hóa & Đếm Ngược Restart 1 Chạm") {
                 Text(
                     "Bấm 1 chạm để thiết lập ngay lịch Sao lưu tự xóa bản cũ (chống đầy bộ nhớ), Tự khởi động lại hoặc Phát thông báo định kỳ vào game:",
                     color = Muted,
-                    fontSize = 11.sp
+                    fontSize = 12.sp
                 )
                 Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                     Button(
                         onClick = { vm.enableQuickAutomationPreset("backup_30m") },
-                        colors = ButtonDefaults.buttonColors(containerColor = Indigo),
+                        colors = ButtonDefaults.buttonColors(containerColor = Indigo, contentColor = MaterialTheme.colorScheme.onPrimary),
                         shape = McShape.Control,
-                        modifier = Modifier.weight(1f)
+                        modifier = Modifier.weight(1f).heightIn(min = 48.dp)
                     ) {
-                        Text("💾 Sao lưu 30p (Giữ 5 bản)", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        Text("Sao lưu 30p (Giữ 5 bản)", fontSize = 12.sp, fontWeight = FontWeight.Bold)
                     }
                     Button(
                         onClick = { vm.enableQuickAutomationPreset("backup_60m") },
-                        colors = ButtonDefaults.buttonColors(containerColor = Indigo),
+                        colors = ButtonDefaults.buttonColors(containerColor = Indigo, contentColor = MaterialTheme.colorScheme.onPrimary),
                         shape = McShape.Control,
-                        modifier = Modifier.weight(1f)
+                        modifier = Modifier.weight(1f).heightIn(min = 48.dp)
                     ) {
-                        Text("💾 Sao lưu 60p (Giữ 3 bản)", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        Text("Sao lưu 60p (Giữ 3 bản)", fontSize = 12.sp, fontWeight = FontWeight.Bold)
                     }
                 }
                 Spacer(Modifier.height(6.dp))
@@ -139,26 +142,26 @@ fun AutomationScreen(vm: McViewModel, onBack: () -> Unit) {
                     OutlinedButton(
                         onClick = { vm.enableQuickAutomationPreset("restart_4h") },
                         shape = McShape.Control,
-                        modifier = Modifier.weight(1f)
+                        modifier = Modifier.weight(1f).heightIn(min = 48.dp)
                     ) {
-                        Text("🔄 Lịch Restart mỗi 4 tiếng", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        Text("Lịch Restart mỗi 4 tiếng", fontSize = 12.sp, fontWeight = FontWeight.Bold)
                     }
                     OutlinedButton(
                         onClick = { vm.enableQuickAutomationPreset("broadcast_15m") },
                         shape = McShape.Control,
-                        modifier = Modifier.weight(1f)
+                        modifier = Modifier.weight(1f).heightIn(min = 48.dp)
                     ) {
-                        Text("📢 Tự Broadcast mỗi 15p", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        Text("Tự Broadcast mỗi 15p", fontSize = 12.sp, fontWeight = FontWeight.Bold)
                     }
                 }
                 Spacer(Modifier.height(6.dp))
                 Button(
                     onClick = { vm.runCountdownServerRestart(countdownSec = 30) },
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0D9488)),
+                    colors = ButtonDefaults.buttonColors(containerColor = semantic.rust, contentColor = semantic.onRust),
                     shape = McShape.Control,
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                 ) {
-                    Text("🔄 Khởi Động Lại Ngay Kèm Đếm Ngược 30s Báo Trong Game", fontSize = 11.5.sp, fontWeight = FontWeight.ExtraBold)
+                    Text("Khởi Động Lại Ngay Kèm Đếm Ngược 30s Báo Trong Game", fontSize = 12.5.sp, fontWeight = FontWeight.ExtraBold)
                 }
             }
 
@@ -167,16 +170,16 @@ fun AutomationScreen(vm: McViewModel, onBack: () -> Unit) {
                 trailing = {
                     IconButton(
                         onClick = { editing = null; showEditor = true },
-                        modifier = Modifier.size(McIcon.TouchCompact)
+                        modifier = Modifier.size(McIcon.Touch)
                     ) {
-                        Icon(Icons.Outlined.Add, contentDescription = stringResource(R.string.automation_add_task), tint = Indigo)
+                        Icon(Icons.Rounded.Add, contentDescription = stringResource(R.string.automation_add_task), tint = Indigo)
                     }
                 }
             ) {
-                Text(stringResource(R.string.automation_tasks_hint), color = Muted, fontSize = 11.sp)
+                Text(stringResource(R.string.automation_tasks_hint), color = Muted, fontSize = 12.sp)
                 Spacer(Modifier.height(10.dp))
                 if (tasks.isEmpty()) {
-                    EmptyHint(Icons.Outlined.Schedule, stringResource(R.string.automation_task_empty))
+                    EmptyHint(Icons.Rounded.Schedule, stringResource(R.string.automation_task_empty))
                 } else {
                     tasks.forEach { task ->
                         AutomationTaskCard(
@@ -192,11 +195,11 @@ fun AutomationScreen(vm: McViewModel, onBack: () -> Unit) {
                 Spacer(Modifier.height(4.dp))
                 Button(
                     onClick = { editing = null; showEditor = true },
-                    colors = ButtonDefaults.buttonColors(containerColor = Indigo),
+                    colors = ButtonDefaults.buttonColors(containerColor = Indigo, contentColor = MaterialTheme.colorScheme.onPrimary),
                     shape = McShape.Control,
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                 ) {
-                    Icon(Icons.Outlined.Add, contentDescription = null, modifier = Modifier.size(McIcon.Action))
+                    Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(McIcon.Action))
                     Spacer(Modifier.width(6.dp))
                     Text(stringResource(R.string.automation_add_task), fontSize = 13.sp)
                 }
@@ -207,7 +210,7 @@ fun AutomationScreen(vm: McViewModel, onBack: () -> Unit) {
                 Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(stringResource(R.string.set_stop_backup), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                        Text(stringResource(R.string.set_stop_backup_hint), color = Muted, fontSize = 11.sp)
+                        Text(stringResource(R.string.set_stop_backup_hint), color = Muted, fontSize = 12.sp)
                     }
                     Switch(checked = config.stopAutoBackup, onCheckedChange = { vm.setStopAutoBackup(it) })
                 }
@@ -261,13 +264,13 @@ private fun AutomationTaskCard(
                     Text(
                         stringResource(taskTypeLabelRes(task.type)) + " · " + automationFrequencyLabel(task),
                         color = Muted,
-                        fontSize = 11.sp
+                        fontSize = 12.sp
                     )
                     if (task.lastRunMs > 0L) {
                         Text(
                             stringResource(R.string.automation_last_run, formatTimestamp(task.lastRunMs)),
                             color = Muted,
-                            fontSize = 10.sp
+                            fontSize = 12.sp
                         )
                     }
                 }
@@ -275,9 +278,9 @@ private fun AutomationTaskCard(
             }
             Spacer(Modifier.height(4.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                CardAction(Icons.Outlined.PlayArrow, stringResource(R.string.automation_run_now), Indigo, onRunNow)
-                CardAction(Icons.Outlined.Edit, stringResource(R.string.automation_edit), Indigo, onEdit)
-                CardAction(Icons.Outlined.Delete, stringResource(R.string.automation_delete), Coral, onDelete)
+                CardAction(Icons.Rounded.PlayArrow, stringResource(R.string.automation_run_now), Indigo, onRunNow)
+                CardAction(Icons.Rounded.Edit, stringResource(R.string.automation_edit), Indigo, onEdit)
+                CardAction(Icons.Rounded.Delete, stringResource(R.string.automation_delete), Coral, onDelete)
             }
         }
     }
@@ -285,7 +288,7 @@ private fun AutomationTaskCard(
 
 @Composable
 private fun CardAction(icon: ImageVector, description: String, tint: Color, onClick: () -> Unit) {
-    IconButton(onClick = onClick, modifier = Modifier.size(McIcon.TouchCompact)) {
+    IconButton(onClick = onClick, modifier = Modifier.size(McIcon.Touch)) {
         Icon(icon, contentDescription = description, tint = tint, modifier = Modifier.size(McIcon.Item))
     }
 }
@@ -373,8 +376,8 @@ private fun AutomationTaskEditorDialog(
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.weight(1f)
                     )
-                    IconButton(onClick = onDismiss, modifier = Modifier.size(McIcon.TouchCompact)) {
-                        Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.automation_cancel))
+                    IconButton(onClick = onDismiss, modifier = Modifier.size(McIcon.Touch)) {
+                        Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.automation_cancel))
                     }
                 }
 
@@ -445,7 +448,7 @@ private fun AutomationTaskEditorDialog(
                                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Icon(Icons.Outlined.Schedule, contentDescription = null, tint = Indigo, modifier = Modifier.size(McIcon.Inline))
+                                Icon(Icons.Rounded.Schedule, contentDescription = null, tint = Indigo, modifier = Modifier.size(McIcon.Inline))
                                 Spacer(Modifier.width(8.dp))
                                 Text(
                                     stringResource(R.string.automation_resolved, automationFrequencyLabel(previewTask)),
@@ -569,7 +572,7 @@ private fun AutomationTaskEditorDialog(
                                 Text(
                                     stringResource(if (cronValid) R.string.automation_cron_valid else R.string.automation_cron_invalid),
                                     color = if (cronValid) Mint else Coral,
-                                    fontSize = 11.sp
+                                    fontSize = 12.sp
                                 )
                                 Spacer(Modifier.height(8.dp))
                                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -595,15 +598,15 @@ private fun AutomationTaskEditorDialog(
                         .padding(horizontal = McSpacing.Page, vertical = 10.dp),
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    OutlinedButton(onClick = onDismiss, shape = McShape.Control, modifier = Modifier.weight(1f)) {
+                    OutlinedButton(onClick = onDismiss, shape = McShape.Control, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
                         Text(stringResource(R.string.automation_cancel))
                     }
                     Button(
                         onClick = save,
                         enabled = canSave,
-                        colors = ButtonDefaults.buttonColors(containerColor = Indigo),
+                        colors = ButtonDefaults.buttonColors(containerColor = Indigo, contentColor = MaterialTheme.colorScheme.onPrimary),
                         shape = McShape.Control,
-                        modifier = Modifier.weight(1f)
+                        modifier = Modifier.weight(1f).heightIn(min = 48.dp)
                     ) {
                         Text(stringResource(R.string.automation_save))
                     }
@@ -705,14 +708,15 @@ private fun taskTypeLabelRes(type: AutomationTaskType): Int = when (type) {
 }
 
 private fun taskTypeIcon(type: AutomationTaskType): ImageVector = when (type) {
-    AutomationTaskType.StartServer -> Icons.Outlined.PlayArrow
-    AutomationTaskType.StopServer -> Icons.Outlined.PowerSettingsNew
-    AutomationTaskType.WorldBackup, AutomationTaskType.FullBackup -> Icons.Outlined.Archive
-    AutomationTaskType.RestartServer -> Icons.Outlined.RestartAlt
-    AutomationTaskType.BroadcastMessage -> Icons.Outlined.Campaign
-    AutomationTaskType.CustomCommand -> Icons.Outlined.Terminal
+    AutomationTaskType.StartServer -> Icons.Rounded.PlayArrow
+    AutomationTaskType.StopServer -> Icons.Rounded.PowerSettingsNew
+    AutomationTaskType.WorldBackup, AutomationTaskType.FullBackup -> Icons.Rounded.Archive
+    AutomationTaskType.RestartServer -> Icons.Rounded.RestartAlt
+    AutomationTaskType.BroadcastMessage -> Icons.Rounded.Campaign
+    AutomationTaskType.CustomCommand -> Icons.Rounded.Terminal
 }
 
+@Composable
 private fun taskTypeAccent(type: AutomationTaskType): Color = when (type) {
     AutomationTaskType.StartServer -> Mint
     AutomationTaskType.StopServer -> Coral
